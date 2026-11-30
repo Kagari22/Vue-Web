@@ -1,0 +1,3458 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>考研数据结构（408 / 802）· 排序全章交互式可视化</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '"Noto Sans SC"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            paper: '#F8FAFC',
+            ink: '#0F172A',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 自定义学术笔记风格微调与动画 */
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    @keyframes pulseHole {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(139, 92, 246, 0.45); border-color: #8B5CF6; }
+      50% { box-shadow: 0 0 0 6px rgba(139, 92, 246, 0.12); border-color: #6D28D9; }
+    }
+    .hole-pulse {
+      animation: pulseHole 1.1s infinite ease-in-out;
+    }
+    .bar-transition {
+      transition: height 0.22s ease, background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+    .code-line {
+      transition: background-color 0.15s ease, border-left-color 0.15s ease;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col lg:flex-row">
+
+  <!-- 移动端顶部栏 -->
+  <header class="lg:hidden sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <button id="mobileMenuBtn" class="p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="展开目录">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div>
+        <div class="text-sm font-bold text-slate-900">考研数据结构 · 排序全章</div>
+        <div id="mobileChapterTitle" class="text-xs text-indigo-600 font-medium">(一) 排序的基本概念</div>
+      </div>
+    </div>
+    <span class="text-xs font-mono px-2 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">408 / 802</span>
+  </header>
+
+  <!-- 移动端遮罩 -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden"></div>
+
+  <!-- 左侧固定导航栏 -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <div class="p-5 border-b border-slate-200">
+      <div class="flex items-center justify-between">
+        <span class="inline-flex items-center gap-1.5 text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+          408 / 802 考研大纲
+        </span>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="关闭目录">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <h1 class="mt-2.5 text-lg font-bold text-slate-900 tracking-tight">排序算法全章可视化</h1>
+      <p class="mt-1 text-xs text-slate-500 leading-relaxed">严蔚敏 / 王道标准 · 帧级步进演示 · 考点精讲</p>
+    </div>
+
+    <nav id="chapterNav" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-1">
+      <!-- 由 JS 渲染 12 个章节入口 -->
+    </nav>
+
+    <div class="p-3.5 border-t border-slate-200 bg-slate-50 text-xs text-slate-500">
+      <div class="flex items-center justify-between">
+        <span>快捷键支持</span>
+        <span class="font-mono text-[11px] text-slate-600">← / → / Space</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右侧主内容区 -->
+  <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto w-full">
+    <!-- 轻量全局提示条（严禁使用 alert） -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2.5">
+      <span id="toastIcon" class="text-amber-400 font-bold">!</span>
+      <span id="toastMsg"></span>
+    </div>
+
+    <!-- 动态渲染区域 -->
+    <div id="appContent" class="space-y-6"></div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 全局常量与章节配置
+    // =========================================================================
+    const CHAPTERS = [
+      { id: 'concepts', num: '一', title: '排序的基本概念', sub: '稳定性 · 内外排 · 分类导图', type: 'concepts' },
+      { id: 'insertion', num: '二·1', title: '直接插入排序', sub: '哨兵暂存 · 逐步后移', type: 'algo' },
+      { id: 'binary_insertion', num: '二·2', title: '折半插入排序', sub: 'low/mid/high · 比较O(nlogn)', type: 'algo' },
+      { id: 'bubble', num: '三', title: '冒泡排序', sub: '相邻交换 · flag提前结束', type: 'algo' },
+      { id: 'selection', num: '四', title: '简单选择排序', sub: 'minIdx扫描 · 不稳定反例', type: 'algo' },
+      { id: 'shell', num: '五', title: '希尔排序', sub: '增量分组 · 真题d=5演示', type: 'algo' },
+      { id: 'quick', num: '六', title: '快速排序', sub: '双指针挖坑 · 划分递归树', type: 'algo' },
+      { id: 'heap', num: '七', title: '堆排序', sub: 'SVG树+1起始数组 · 大小根堆', type: 'algo' },
+      { id: 'merge', num: '八', title: '二路归并排序', sub: '分治归并树 · 辅助数组B[]', type: 'algo' },
+      { id: 'radix', num: '九', title: '基数排序 (LSD)', sub: '0~9链队列桶 · 分配与收集', type: 'algo' },
+      { id: 'external', num: '十', title: '外部排序', sub: 'I/O计算 · 败者树 · 虚段归并树', type: 'external' },
+      { id: 'applications', num: '十一', title: '排序算法应用', sub: '全表筛选 · 场景决策 · 408自测', type: 'applications' }
+    ];
+
+    // 考研预设数据集
+    const PRESETS = {
+      random: { label: '随机数组', data: [49, 38, 65, 97, 76, 13, 27, 49] },
+      nearly: { label: '基本有序 (最好)', data: [12, 18, 25, 31, 42, 38, 55, 67, 74] },
+      reversed: { label: '逆序 (最坏)', data: [88, 76, 64, 52, 41, 33, 25, 14] },
+      duplicates: { label: '含重复元素 (看稳定性)', data: [5, 3, 5, 2, 8, 2, 6, 3] },
+      exam: { label: '真题示例数组', data: [93, 946, 372, 9, 146, 151, 301, 485, 236, 372, 43, 892] }
+    };
+
+    // 希尔排序子序列配色
+    const SHELL_GROUP_COLORS = [
+      { bg: '#DBEAFE', border: '#2563EB', text: '#1D4ED8', bar: '#3B82F6' },
+      { bg: '#FEF3C7', border: '#D97706', text: '#B45309', bar: '#F59E0B' },
+      { bg: '#D1FAE5', border: '#059669', text: '#047857', bar: '#10B981' },
+      { bg: '#FCE7F3', border: '#DB2777', text: '#BE185D', bar: '#EC4899' },
+      { bg: '#EDE9FE', border: '#7C3AED', text: '#6D28D9', bar: '#8B5CF6' },
+      { bg: '#FFEDD5', border: '#EA580C', text: '#C2410C', bar: '#F97316' },
+      { bg: '#CFFAFE', border: '#0891B2', text: '#0E7490', bar: '#06B6D4' }
+    ];
+
+    // 全局应用状态
+    const state = {
+      activeChapter: 'concepts',
+      // 通用排序算法可视化状态
+      currentArray: [...PRESETS.random.data],
+      activePreset: 'random',
+      steps: [],
+      stepIndex: 0,
+      isPlaying: false,
+      timerId: null,
+      speedMs: 700,
+      // 专属参数
+      shellIncrementsStr: '', // 留空则自动 n/2, n/4, ..., 1
+      heapMode: 'max', // 'max' | 'min'
+      // 概念页稳定性实验室状态
+      conceptLabAlgo: 'both', // 'both' | 'insertion' | 'selection'
+      conceptLabStep: 0,
+      // 外部排序子标签状态
+      extSubTab: 'io', // 'io' | 'loser' | 'repl_huff'
+      extIO: { r: 16, k: 4, B: 200 },
+      loserState: null,
+      replState: null,
+      huffInput: { weights: '2, 3, 6, 9, 12, 17, 18, 24', k: 3 },
+      // 应用页状态
+      matrixFilters: new Set(),
+      activeScenario: 0,
+      quizAnswers: {}
+    };
+
+    // =========================================================================
+    // 工具函数：Toast 提示 & 数据项打标（自动生成 5a, 5b 观察稳定性）
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastBox');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMsg');
+      text.textContent = msg;
+      icon.textContent = type === 'error' ? '✕' : '✓';
+      icon.className = type === 'error' ? 'text-rose-400 font-bold' : 'text-emerald-400 font-bold';
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
+    }
+
+    /**
+     * 将原始整数数组转换为带唯一 id 与重复标记（如 5a, 5b）的对象数组
+     */
+    function buildTaggedItems(nums) {
+      const counts = {};
+      nums.forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+      const seen = {};
+      const letters = 'abcdefghijklmn';
+      return nums.map((val, idx) => {
+        let label = String(val);
+        let tag = '';
+        if (counts[val] > 1) {
+          const ord = seen[val] || 0;
+          seen[val] = ord + 1;
+          tag = letters[ord] || String(ord + 1);
+          label = `${val}${tag}`;
+        }
+        return { id: `item_${idx}_${val}`, val, tag, label };
+      });
+    }
+
+    function cloneItems(arr) {
+      return arr.map(x => (x ? { ...x } : null));
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      const btn = document.getElementById('playPauseBtn');
+      if (btn) {
+        btn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span>播放</span>`;
+      }
+    }
+
+    // =========================================================================
+    // 考研高频考点卡与精简 C / 严蔚敏风格伪代码定义
+    // =========================================================================
+    const ALGO_META = {
+      insertion: {
+        name: '直接插入排序 (Straight Insertion Sort)',
+        badge: '插入类 · 稳定 · 原地',
+        code: [
+          'void InsertSort(ElemType A[], int n) {',
+          '  int i, j; ElemType temp;',
+          '  for (i = 1; i < n; i++) {',
+          '    if (A[i] < A[i-1]) {',
+          '      temp = A[i]; // 存入哨兵/暂存槽',
+          '      for (j = i-1; j >= 0 && A[j] > temp; j--)',
+          '        A[j+1] = A[j]; // 大于temp的元素逐个后移',
+          '      A[j+1] = temp; // 插入腾出的空位',
+          '    }',
+          '  }',
+          '}'
+        ],
+        exam: {
+          best: 'O(n)（基本有序/正序）',
+          avg: 'O(n²)',
+          worst: 'O(n²)（逆序）',
+          space: 'O(1)',
+          stable: '稳定（A[j] > temp 严格大于才后移）',
+          finalPos: '否（最后一个元素插入前，所有元素都可能继续后移）',
+          linkedList: '适用（链式存储下移动指针即可，无需顺序移动元素）',
+          tips: '408高频考点：① 对基本有序或 n 较小的数据极快；② 最好情况比较 n-1 次、移动 0 次；③ 每一趟并不保证把某元素放到最终位置。'
+        }
+      },
+      binary_insertion: {
+        name: '折半插入排序 (Binary Insertion Sort)',
+        badge: '插入类 · 稳定 · 二分定位',
+        code: [
+          'void BInsertSort(ElemType A[], int n) {',
+          '  for (int i = 1; i < n; i++) {',
+          '    ElemType temp = A[i];',
+          '    int low = 0, high = i - 1;',
+          '    while (low <= high) {',
+          '      int mid = (low + high) / 2;',
+          '      if (A[mid] > temp) high = mid - 1;',
+          '      else low = mid + 1; // 相等时low右移保稳定',
+          '    }',
+          '    for (int j = i - 1; j >= low; j--)',
+          '      A[j + 1] = A[j]; // 统一后移腾位',
+          '    A[low] = temp; // 插入到 low（即 high+1）',
+          '  }',
+          '}'
+        ],
+        exam: {
+          best: 'O(n log₂n)（移动0次，但仍需折半查找）',
+          avg: 'O(n²)',
+          worst: 'O(n²)',
+          space: 'O(1)',
+          stable: '稳定（A[mid]==temp 时令 low=mid+1）',
+          finalPos: '否',
+          linkedList: '不适用（折半查找强依赖顺序表的随机存取特性）',
+          tips: '经典陷阱题：折半插入排序仅把【比较次数】降到了 O(n log₂n)（且与初始序列无关），但【元素移动次数】仍为 O(n²)，故总时间复杂度依然是 O(n²)！'
+        }
+      },
+      bubble: {
+        name: '冒泡排序 (Bubble Sort)',
+        badge: '交换类 · 稳定 · 可提前终止',
+        code: [
+          'void BubbleSort(ElemType A[], int n) {',
+          '  for (int i = 0; i < n - 1; i++) {',
+          '    bool flag = false; // 本趟是否发生交换',
+          '    for (int j = 0; j < n - 1 - i; j++) {',
+          '      if (A[j] > A[j + 1]) {',
+          '        swap(A[j], A[j + 1]);',
+          '        flag = true;',
+          '      }',
+          '    }',
+          '    if (!flag) return; // 无交换则已有序，提前结束',
+          '  }',
+          '}'
+        ],
+        exam: {
+          best: 'O(n)（已有序，1趟比较n-1次，flag=false退出）',
+          avg: 'O(n²)',
+          worst: 'O(n²)（逆序，比较 n(n-1)/2 次，交换 n(n-1)/2 次）',
+          space: 'O(1)',
+          stable: '稳定（仅严格大于 A[j] > A[j+1] 才交换）',
+          finalPos: '是（每趟至少确定 1 个最大或最小元素的最终位置）',
+          linkedList: '适用（只需相邻结点比较与交换）',
+          tips: '408高频考点：① 冒泡排序产生的有序子序列一定是全局有序的；② 逆序时每次 swap 涉及 3 次元素移动，总移动次数为 3n(n-1)/2；③ 比较次数与初始序列有关（因 flag 存在）。'
+        }
+      },
+      selection: {
+        name: '简单选择排序 (Simple Selection Sort)',
+        badge: '选择类 · 不稳定 · 比较次数固定',
+        code: [
+          'void SelectSort(ElemType A[], int n) {',
+          '  for (int i = 0; i < n - 1; i++) {',
+          '    int minIdx = i; // 记录最小元素下标',
+          '    for (int j = i + 1; j < n; j++) {',
+          '      if (A[j] < A[minIdx]) minIdx = j;',
+          '    }',
+          '    if (minIdx != i)',
+          '      swap(A[i], A[minIdx]); // 每趟最多交换1次',
+          '  }',
+          '}'
+        ],
+        exam: {
+          best: 'O(n²)',
+          avg: 'O(n²)',
+          worst: 'O(n²)',
+          space: 'O(1)',
+          stable: '不稳定（经典反例：[2a, 2b, 1] → 第1趟交换 2a 与 1 得 [1, 2b, 2a]）',
+          finalPos: '是（每趟确定 1 个最小元素的最终位置）',
+          linkedList: '适用',
+          tips: '408必考性质：① 比较次数恒为 n(n-1)/2，完全与初始序列无关！② 移动次数很少，最多仅交换 n-1 次（移动 3(n-1) 次），适合单个记录体积很大的场景。'
+        }
+      },
+      shell: {
+        name: '希尔排序 (Shell Sort / 缩小增量排序)',
+        badge: '插入类 · 不稳定 · 增量分组',
+        code: [
+          'void ShellSort(ElemType A[], int n) {',
+          '  for (int d = n/2; d >= 1; d /= 2) { // 增量序列',
+          '    for (int i = d; i < n; i++) { // 对各子表直接插排',
+          '      if (A[i] < A[i - d]) {',
+          '        ElemType temp = A[i];',
+          '        int j = i - d;',
+          '        for (; j >= 0 && A[j] > temp; j -= d)',
+          '          A[j + d] = A[j];',
+          '        A[j + d] = temp;',
+          '      }',
+          '    }',
+          '  }',
+          '}'
+        ],
+        exam: {
+          best: '依赖增量序列（约为 O(n^1.3)）',
+          avg: '约 O(n^1.3)（数学上尚未有统一闭式解）',
+          worst: 'O(n²)（如希尔原始增量 n/2^k）',
+          space: 'O(1)',
+          stable: '不稳定（相同关键字可能被分到不同子表，发生跨越交换）',
+          finalPos: '否（最后一趟 d=1 前不保证任何元素已在最终位置）',
+          linkedList: '不适用（需要按增量 d 随机跳步访问）',
+          tips: '大题手算高频考点：① 增量序列最后一个增量必须为 1；② 仅适用于顺序表；③ 某趟结束后“全局未必有序”，但“每个间距为 d 的子序列均已有序”。'
+        }
+      },
+      quick: {
+        name: '快速排序 (Quick Sort)',
+        badge: '交换类 · 不稳定 · 内部排序平均最快',
+        code: [
+          'int Partition(ElemType A[], int low, int high) {',
+          '  ElemType pivot = A[low]; // 首元素作枢轴，low成坑',
+          '  while (low < high) {',
+          '    while (low < high && A[high] >= pivot) high--;',
+          '    A[low] = A[high]; // 小于枢轴者填左坑，high成新坑',
+          '    while (low < high && A[low] <= pivot) low++;',
+          '    A[high] = A[low]; // 大于枢轴者填右坑，low成新坑',
+          '  }',
+          '  A[low] = pivot; // 枢轴落入最终位置',
+          '  return low;',
+          '}'
+        ],
+        exam: {
+          best: 'O(n log₂n)（每次划分尽量平衡）',
+          avg: 'O(n log₂n)（所有内部排序中平均性能最优）',
+          worst: 'O(n²)（初始序列基本有序或完全逆序，退化为单支树）',
+          space: '平均 O(log₂n)，最坏 O(n)（递归工作栈深度）',
+          stable: '不稳定（反例：[3, 2a, 2b] 以3为枢轴，2b填到0号位导致2b在2a前）',
+          finalPos: '是（每趟 Partition 至少确定 1 个枢轴的最终位置；按递归层算则每层确定多个）',
+          linkedList: '一般不适用（双指针逆向扫描依赖顺序表或双链表）',
+          tips: '408绝对重点：① 最怕“基本有序”！优化方案：三数取中或随机选枢轴；② 判别“快速排序第2趟结果”：看是否至少有2个（或3个）元素处于最终位置且左小右大。'
+        }
+      },
+      heap: {
+        name: '堆排序 (Heap Sort)',
+        badge: '选择类 · 不稳定 · 建堆 O(n)',
+        code: [
+          'void HeadAdjust(ElemType A[], int k, int len) {',
+          '  A[0] = A[k]; // 暂存待下坠结点 (1-indexed)',
+          '  for (int i = 2*k; i <= len; i *= 2) {',
+          '    if (i < len && cmp(A[i], A[i+1])) i++; // 选极值孩子',
+          '    if (!cmp(A[0], A[i])) break; // 已满足堆性质',
+          '    A[k] = A[i]; k = i; // 孩子上移，继续向下筛选',
+          '  }',
+          '  A[k] = A[0]; // 放入最终位置',
+          '}',
+          '// 建堆: for(i=n/2; i>=1; i--) HeadAdjust(A, i, n);',
+          '// 排序: for(i=n; i>1; i--){ swap(A[1],A[i]); HeadAdjust(A,1,i-1); }'
+        ],
+        exam: {
+          best: 'O(n log₂n)',
+          avg: 'O(n log₂n)',
+          worst: 'O(n log₂n)（与初始序列无关，极稳健）',
+          space: 'O(1)',
+          stable: '不稳定（反例：[1, 2a, 2b] 建大根堆或筛选时同值次序可能翻转）',
+          finalPos: '是（排序阶段每趟将堆顶与堆尾交换，确定 1 个元素的最终位置）',
+          linkedList: '不适用（强依赖完全二叉树 2i / 2i+1 顺序映射）',
+          tips: '408高频大题：① 初始建堆时间复杂度为 O(n)（关键字比较次数不超过 4n）；② 升序用大根堆，降序用小根堆；③ 海量数据求 Top-K 最大值：建大小为 K 的【小根堆】，复杂度 O(n log K)！'
+        }
+      },
+      merge: {
+        name: '二路归并排序 (2-Way Merge Sort)',
+        badge: '归并类 · 稳定 · 分治 O(n log n)',
+        code: [
+          'void Merge(ElemType A[], int low, int mid, int high) {',
+          '  for (int k = low; k <= high; k++) B[k] = A[k];',
+          '  int i = low, j = mid + 1, k = low;',
+          '  while (i <= mid && j <= high) {',
+          '    if (B[i] <= B[j]) A[k++] = B[i++]; // <= 保证稳定性',
+          '    else A[k++] = B[j++];',
+          '  }',
+          '  while (i <= mid) A[k++] = B[i++];',
+          '  while (j <= high) A[k++] = B[j++];',
+          '}'
+        ],
+        exam: {
+          best: 'O(n log₂n)',
+          avg: 'O(n log₂n)',
+          worst: 'O(n log₂n)（与初始序列无关）',
+          space: 'O(n)（辅助数组 B[]，递归栈 O(log₂n) 被覆盖）',
+          stable: '稳定（相等时优先取左半段 B[i] <= B[j]）',
+          finalPos: '否（最后一趟合并前不保证任何元素已归位）',
+          linkedList: '非常适用！（链表归并无需 O(n) 额外节点空间，仅需改指针）',
+          tips: '408考点：① 归并趟数为 ⌈log₂n⌉；② 每趟归并时间复杂度 O(n)；③ 唯一同时满足“最坏 O(n log n) 且稳定”的基于比较的排序算法，也是外部排序的基础。'
+        }
+      },
+      radix: {
+        name: '基数排序 (LSD 最低位优先)',
+        badge: '分配类 · 稳定 · 非比较排序',
+        code: [
+          'void RadixSort_LSD(ElemType A[], int n, int d) {',
+          '  Queue Q[10]; // 基数 r = 10 个链队列（桶）',
+          '  for (int p = 0; p < d; p++) { // 从个位到最高位共 d 趟',
+          '    // 1. 分配：按当前数位入对应队列尾',
+          '    for (int i = 0; i < n; i++) {',
+          '      int digit = getDigit(A[i], p);',
+          '      EnQueue(Q[digit], A[i]);',
+          '    }',
+          '    // 2. 收集：按 0~9 顺序依次串接回数组',
+          '    int idx = 0;',
+          '    for (int r = 0; r < 10; r++)',
+          '      while (!IsEmpty(Q[r])) A[idx++] = DeQueue(Q[r]);',
+          '  }',
+          '}'
+        ],
+        exam: {
+          best: 'O(d(n + r))',
+          avg: 'O(d(n + r))',
+          worst: 'O(d(n + r))（与初始序列完全无关）',
+          space: 'O(r)（链式存储需 r 个队头/队尾指针；顺序桶需 O(n+r)）',
+          stable: '稳定（先进先出队列 + 从低位到高位必须稳定）',
+          finalPos: '否（最后一趟收集前无法保证某元素在最终位置）',
+          linkedList: '非常适用（链式基数排序收集只需 O(r) 改指针，省去移动）',
+          tips: '408易错点：① 不基于关键字比较！② d 是关键字位数，r 是基数（如十进制 r=10）；③ 一趟分配 O(n)，一趟收集 O(r)（链式），共 d 趟 → O(d(n+r))；④ 适合 n 很大但 d 和 r 较小（如身份证/日期/学号排序）。'
+        }
+      }
+    };
+
+    // =========================================================================
+    // 预计算帧序列生成器（Step Snapshots Engine）
+    // =========================================================================
+
+    // 1. 直接插入排序
+    function generateInsertionSteps(rawArr) {
+      const A = buildTaggedItems(rawArr);
+      const n = A.length;
+      const steps = [];
+      let comps = 0, moves = 0;
+
+      const push = (desc, line, extra = {}) => {
+        steps.push({
+          arr: cloneItems(A),
+          comps, moves,
+          pass: extra.pass ?? 0,
+          line, desc,
+          sortedEnd: extra.sortedEnd ?? 0,
+          comparing: extra.comparing || [],
+          swapping: extra.swapping || [],
+          temp: extra.temp ? { ...extra.temp } : null,
+          holeIdx: extra.holeIdx ?? -1,
+          pointers: extra.pointers || {}
+        });
+      };
+
+      push('初始状态：将 A[0] 视为长度 1 的已排序区，从 i = 1 开始依次向有序区插入。', 2, { sortedEnd: 0 });
+
+      for (let i = 1; i < n; i++) {
+        comps++;
+        push(`第 ${i} 趟：比较待插入元素 A[${i}]=${A[i].label} 与有序区末尾 A[${i-1}]=${A[i-1].label}。`, 3, {
+          pass: i, sortedEnd: i - 1, comparing: [i - 1, i], pointers: { i }
+        });
+
+        if (A[i].val < A[i - 1].val) {
+          const temp = { ...A[i] };
+          moves++;
+          push(`因为 ${temp.label} < ${A[i-1].label}，将 A[${i}]=${temp.label} 取出放入暂存槽 temp（哨兵位），位置 ${i} 腾空。`, 4, {
+            pass: i, sortedEnd: i - 1, temp, holeIdx: i, pointers: { i }
+          });
+
+          let j = i - 1;
+          while (j >= 0) {
+            comps++;
+            push(`比较 A[${j}]=${A[j].label} 与 temp=${temp.label}（严格大于才后移，保证稳定性）。`, 5, {
+              pass: i, sortedEnd: i - 1, temp, comparing: [j], holeIdx: j + 1, pointers: { i, j }
+            });
+            if (A[j].val > temp.val) {
+              A[j + 1] = { ...A[j] };
+              moves++;
+              push(`A[${j}]=${A[j].label} > ${temp.label}，将其后移一位到 A[${j+1}]，空位左移至 ${j}。`, 6, {
+                pass: i, sortedEnd: i - 1, temp, swapping: [j + 1], holeIdx: j, pointers: { i, j }
+              });
+              j--;
+            } else {
+              push(`A[${j}]=${A[j].label} ≤ ${temp.label}，停止后移，确定插入位置为 j+1 = ${j+1}。`, 5, {
+                pass: i, sortedEnd: i - 1, temp, holeIdx: j + 1, pointers: { i, j }
+              });
+              break;
+            }
+          }
+          A[j + 1] = temp;
+          moves++;
+          push(`将 temp=${temp.label} 写入 A[${j+1}]，第 ${i} 趟完成，已排序区扩展为 [0..${i}]。`, 7, {
+            pass: i, sortedEnd: i, swapping: [j + 1], pointers: { i }
+          });
+        } else {
+          push(`因为 ${A[i].label} ≥ ${A[i-1].label}，无需移动，直接并入已排序区 [0..${i}]。`, 3, {
+            pass: i, sortedEnd: i, pointers: { i }
+          });
+        }
+      }
+
+      push(`直接插入排序完成！共比较 ${comps} 次，移动 ${moves} 次。注意观察相同关键字的字母后缀顺序保持不变（稳定）。`, 10, {
+        pass: n - 1, sortedEnd: n - 1
+      });
+      return steps;
+    }
+
+    // 2. 折半插入排序
+    function generateBinaryInsertionSteps(rawArr) {
+      const A = buildTaggedItems(rawArr);
+      const n = A.length;
+      const steps = [];
+      let comps = 0, moves = 0;
+
+      const push = (desc, line, extra = {}) => {
+        steps.push({
+          arr: cloneItems(A),
+          comps, moves,
+          pass: extra.pass ?? 0,
+          line, desc,
+          sortedEnd: extra.sortedEnd ?? 0,
+          comparing: extra.comparing || [],
+          swapping: extra.swapping || [],
+          temp: extra.temp ? { ...extra.temp } : null,
+          holeIdx: extra.holeIdx ?? -1,
+          pointers: extra.pointers || {}
+        });
+      };
+
+      push('初始状态：A[0] 为有序区，后续每趟在有序区 [0..i-1] 中通过折半查找确定插入点。', 1, { sortedEnd: 0 });
+
+      for (let i = 1; i < n; i++) {
+        const temp = { ...A[i] };
+        moves++;
+        let low = 0, high = i - 1;
+        push(`第 ${i} 趟：取出 A[${i}]=${temp.label} 存入 temp，初始化二分范围 low=0, high=${high}。`, 3, {
+          pass: i, sortedEnd: i - 1, temp, holeIdx: i, pointers: { low, high, i }
+        });
+
+        while (low <= high) {
+          const mid = Math.floor((low + high) / 2);
+          comps++;
+          const equalHint = A[mid].val === temp.val ? '（注意：A[mid] == temp 时令 low = mid + 1，以维持稳定性！）' : '';
+          push(`计算 mid = ⌊(${low}+${high})/2⌋ = ${mid}，比较 A[${mid}]=${A[mid].label} 与 temp=${temp.label}。${equalHint}`, 5, {
+            pass: i, sortedEnd: i - 1, temp, holeIdx: i, comparing: [mid], pointers: { low, mid, high, i }
+          });
+
+          if (A[mid].val > temp.val) {
+            high = mid - 1;
+            push(`A[${mid}]=${A[mid].label} > ${temp.label}，插入点在左半区，更新 high = mid - 1 = ${high}。`, 6, {
+              pass: i, sortedEnd: i - 1, temp, holeIdx: i, pointers: { low, mid, high, i }
+            });
+          } else {
+            low = mid + 1;
+            push(`A[${mid}]=${A[mid].label} ≤ ${temp.label}，插入点在右半区，更新 low = mid + 1 = ${low}。`, 7, {
+              pass: i, sortedEnd: i - 1, temp, holeIdx: i, pointers: { low, mid, high, i }
+            });
+          }
+        }
+
+        push(`二分结束（low > high），锁定插入位置 low = ${low}。接下来将 [${low}..${i-1}] 统一后移一位。`, 9, {
+          pass: i, sortedEnd: i - 1, temp, holeIdx: i, pointers: { low, i }
+        });
+
+        for (let j = i - 1; j >= low; j--) {
+          A[j + 1] = { ...A[j] };
+          moves++;
+          push(`顺序后移：A[${j}]=${A[j].label} → A[${j+1}]。`, 10, {
+            pass: i, sortedEnd: i - 1, temp, swapping: [j + 1], holeIdx: j, pointers: { low, j }
+          });
+        }
+
+        A[low] = temp;
+        moves++;
+        push(`将 temp=${temp.label} 放入 A[${low}]，第 ${i} 趟完成，有序区扩展至 [0..${i}]。`, 11, {
+          pass: i, sortedEnd: i, swapping: [low], pointers: { low }
+        });
+      }
+
+      push(`折半插入排序完成！共比较 ${comps} 次（仅 O(n log n)），移动 ${moves} 次（仍为 O(n²)）。`, 13, {
+        pass: n - 1, sortedEnd: n - 1
+      });
+      return steps;
+    }
+
+    // 3. 冒泡排序
+    function generateBubbleSteps(rawArr) {
+      const A = buildTaggedItems(rawArr);
+      const n = A.length;
+      const steps = [];
+      let comps = 0, moves = 0;
+
+      const push = (desc, line, extra = {}) => {
+        steps.push({
+          arr: cloneItems(A),
+          comps, moves,
+          pass: extra.pass ?? 0,
+          line, desc,
+          sortedFrom: extra.sortedFrom ?? n,
+          comparing: extra.comparing || [],
+          swapping: extra.swapping || [],
+          flag: extra.flag,
+          pointers: extra.pointers || {}
+        });
+      };
+
+      push('初始状态：每趟从左向右两两比较相邻元素，将本趟最大元素“冒”到末尾最终位置。', 1, { sortedFrom: n, flag: false });
+
+      for (let i = 0; i < n - 1; i++) {
+        let flag = false;
+        push(`第 ${i + 1} 趟开始：重置提前结束标志 flag = false，扫描区间 [0..${n - 1 - i}]。`, 2, {
+          pass: i + 1, sortedFrom: n - i, flag
+        });
+
+        for (let j = 0; j < n - 1 - i; j++) {
+          comps++;
+          push(`比较相邻元素 A[${j}]=${A[j].label} 与 A[${j+1}]=${A[j+1].label}。`, 4, {
+            pass: i + 1, sortedFrom: n - i, comparing: [j, j + 1], flag, pointers: { j }
+          });
+
+          if (A[j].val > A[j + 1].val) {
+            [A[j], A[j + 1]] = [A[j + 1], A[j]];
+            moves += 3;
+            flag = true;
+            push(`${A[j+1].label} > ${A[j].label}，交换 A[${j}] 与 A[${j+1}]（3次移动），置 flag = true。`, 5, {
+              pass: i + 1, sortedFrom: n - i, swapping: [j, j + 1], flag, pointers: { j }
+            });
+          }
+        }
+
+        if (!flag) {
+          push(`第 ${i + 1} 趟结束且 flag == false（全程无交换），说明序列已完全有序，提前终止排序！`, 9, {
+            pass: i + 1, sortedFrom: 0, flag
+          });
+          return steps;
+        } else {
+          push(`第 ${i + 1} 趟结束：最大元素 A[${n - 1 - i}]=${A[n - 1 - i].label} 已落入最终位置！`, 1, {
+            pass: i + 1, sortedFrom: n - 1 - i, flag
+          });
+        }
+      }
+
+      push(`冒泡排序完成！共比较 ${comps} 次，元素移动 ${moves} 次（每次 swap 计 3 次移动）。`, 11, {
+        pass: n - 1, sortedFrom: 0, flag: false
+      });
+      return steps;
+    }
+
+    // 4. 简单选择排序
+    function generateSelectionSteps(rawArr) {
+      const A = buildTaggedItems(rawArr);
+      const n = A.length;
+      const steps = [];
+      let comps = 0, moves = 0;
+
+      const push = (desc, line, extra = {}) => {
+        steps.push({
+          arr: cloneItems(A),
+          comps, moves,
+          pass: extra.pass ?? 0,
+          line, desc,
+          sortedEnd: extra.sortedEnd ?? -1,
+          comparing: extra.comparing || [],
+          swapping: extra.swapping || [],
+          minIdx: extra.minIdx ?? -1,
+          pointers: extra.pointers || {}
+        });
+      };
+
+      push('初始状态：每趟在未排序区 [i..n-1] 中扫描找出最小元素下标 minIdx，与 A[i] 交换（每趟最多交换 1 次）。', 1, { sortedEnd: -1 });
+
+      for (let i = 0; i < n - 1; i++) {
+        let minIdx = i;
+        push(`第 ${i + 1} 趟：假设当前首位 A[${i}]=${A[i].label} 最小，令 minIdx = ${i}。`, 2, {
+          pass: i + 1, sortedEnd: i - 1, minIdx, pointers: { i, minIdx }
+        });
+
+        for (let j = i + 1; j < n; j++) {
+          comps++;
+          push(`比较 A[${j}]=${A[j].label} 与当前最小 A[${minIdx}]=${A[minIdx].label}。`, 4, {
+            pass: i + 1, sortedEnd: i - 1, comparing: [j, minIdx], minIdx, pointers: { i, j, minIdx }
+          });
+
+          if (A[j].val < A[minIdx].val) {
+            minIdx = j;
+            push(`发现更小元素 A[${j}]=${A[j].label}，更新 minIdx = ${minIdx}。`, 4, {
+              pass: i + 1, sortedEnd: i - 1, minIdx, pointers: { i, j, minIdx }
+            });
+          }
+        }
+
+        if (minIdx !== i) {
+          const aLabel = A[i].label, bLabel = A[minIdx].label;
+          [A[i], A[minIdx]] = [A[minIdx], A[i]];
+          moves += 3;
+          push(`本趟扫描结束，将 A[${i}]=${aLabel} 与最小元素 A[${minIdx}]=${bLabel} 交换，A[${i}]=${bLabel} 落入最终位置！（长距离交换可能破坏稳定性）`, 7, {
+            pass: i + 1, sortedEnd: i, swapping: [i, minIdx], pointers: { i }
+          });
+        } else {
+          push(`minIdx == ${i}，A[${i}]=${A[i].label} 本身已是未排序区最小，无需交换，直接归位。`, 6, {
+            pass: i + 1, sortedEnd: i, pointers: { i }
+          });
+        }
+      }
+
+      push(`简单选择排序完成！比较次数恒为 n(n-1)/2 = ${comps} 次，移动仅 ${moves} 次。`, 9, {
+        pass: n - 1, sortedEnd: n - 1
+      });
+      return steps;
+    }
+
+    // 5. 希尔排序
+    function generateShellSteps(rawArr, customIncStr) {
+      const A = buildTaggedItems(rawArr);
+      const n = A.length;
+      const steps = [];
+      let comps = 0, moves = 0;
+
+      // 解析增量序列
+      let increments = [];
+      if (customIncStr && customIncStr.trim()) {
+        increments = customIncStr
+          .split(/[,，\s]+/)
+          .map(s => parseInt(s, 10))
+          .filter(v => Number.isInteger(v) && v >= 1 && v < n);
+        if (increments.length === 0 || increments[increments.length - 1] !== 1) {
+          increments.push(1);
+        }
+      } else {
+        for (let d = Math.floor(n / 2); d >= 1; d = Math.floor(d / 2)) {
+          increments.push(d);
+        }
+      }
+
+      const push = (desc, line, extra = {}) => {
+        steps.push({
+          arr: cloneItems(A),
+          comps, moves,
+          pass: extra.pass ?? 0,
+          line, desc,
+          d: extra.d ?? null,
+          activeGroup: extra.activeGroup ?? -1,
+          comparing: extra.comparing || [],
+          swapping: extra.swapping || [],
+          temp: extra.temp ? { ...extra.temp } : null,
+          holeIdx: extra.holeIdx ?? -1,
+          sortedAll: extra.sortedAll || false,
+          increments
+        });
+      };
+
+      push(`初始状态：增量序列设为 [${increments.join(', ')}]。每趟按当前增量 d 将数组分为 d 个子序列，分别执行直接插入排序。`, 1, { d: increments[0] });
+
+      increments.forEach((d, passIdx) => {
+        const passNum = passIdx + 1;
+        push(`第 ${passNum} 趟开始（增量 d = ${d}）：相同颜色标签属于同一个间距为 ${d} 的子序列。`, 1, {
+          pass: passNum, d
+        });
+
+        // 为了教学直观，按组依次进行或按标准交叉扫描；这里按考研标准 i=d..n-1 交叉推进，同时高亮当前子组
+        for (let i = d; i < n; i++) {
+          const g = i % d;
+          comps++;
+          push(`增量 d=${d}，子组 #${g}：比较 A[${i}]=${A[i].label} 与同组前驱 A[${i-d}]=${A[i-d].label}。`, 3, {
+            pass: passNum, d, activeGroup: g, comparing: [i - d, i]
+          });
+
+          if (A[i].val < A[i - d].val) {
+            const temp = { ...A[i] };
+            moves++;
+            push(`A[${i}]=${temp.label} < A[${i-d}]=${A[i-d].label}，暂存 temp=${temp.label}，在子组 #${g} 内向前寻找插入位。`, 4, {
+              pass: passNum, d, activeGroup: g, temp, holeIdx: i
+            });
+
+            let j = i - d;
+            while (j >= 0) {
+              comps++;
+              if (A[j].val > temp.val) {
+                A[j + d] = { ...A[j] };
+                moves++;
+                push(`子组 #${g} 内后移：A[${j}]=${A[j].label} → A[${j+d}]（步长 ${d}）。`, 7, {
+                  pass: passNum, d, activeGroup: g, temp, swapping: [j + d], holeIdx: j
+                });
+                j -= d;
+              } else {
+                break;
+              }
+            }
+            A[j + d] = temp;
+            moves++;
+            push(`将 temp=${temp.label} 插入子组位置 A[${j+d}]。`, 8, {
+              pass: passNum, d, activeGroup: g, swapping: [j + d]
+            });
+          }
+        }
+
+        push(`第 ${passNum} 趟（d = ${d}）结束！此时数组为：[${A.map(x => x.val).join(', ')}]。每个间距为 ${d} 的子序列均已有序。`, 1, {
+          pass: passNum, d, sortedAll: d === 1
+        });
+      });
+
+      push(`希尔排序完成！共比较 ${comps} 次，移动 ${moves} 次。`, 12, {
+        pass: increments.length, d: 1, sortedAll: true
+      });
+      return steps;
+    }
+
+    // 6. 快速排序（严蔚敏/王道标准：首元素作枢轴 + 双指针挖坑法）
+    function generateQuickSteps(rawArr) {
+      const A = buildTaggedItems(rawArr);
+      const n = A.length;
+      const steps = [];
+      let comps = 0, moves = 0, passCount = 0;
+      const fixedIndices = new Set();
+      // 记录递归树节点用于底部展示
+      const treeNodes = [];
+
+      const push = (desc, line, extra = {}) => {
+        steps.push({
+          arr: cloneItems(A),
+          comps, moves,
+          pass: passCount,
+          line, desc,
+          fixed: Array.from(fixedIndices),
+          range: extra.range || null,
+          pivot: extra.pivot ? { ...extra.pivot } : null,
+          holeIdx: extra.holeIdx ?? -1,
+          low: extra.low ?? -1,
+          high: extra.high ?? -1,
+          comparing: extra.comparing || [],
+          swapping: extra.swapping || [],
+          treeNodes: treeNodes.map(nd => ({ ...nd }))
+        });
+      };
+
+      push('初始状态：采用考研标准【首元素作枢轴 + 双指针挖坑法】，每次 Partition 确定枢轴的最终位置。', 0, {});
+
+      function qsort(L, R, depth) {
+        if (L > R) return;
+        if (L === R) {
+          fixedIndices.add(L);
+          treeNodes.push({ L, R, pivotPos: L, pivotVal: A[L].label, depth, done: true, single: true });
+          push(`子区间 [${L}..${R}] 仅含单元素 A[${L}]=${A[L].label}，直接确定其最终位置。`, 9, { range: [L, R] });
+          return;
+        }
+
+        passCount++;
+        const nodeIdx = treeNodes.length;
+        treeNodes.push({ L, R, pivotPos: null, pivotVal: A[L].label, depth, done: false, single: false });
+
+        let low = L, high = R;
+        const pivot = { ...A[low] };
+        moves++;
+        let hole = low;
+
+        push(`第 ${passCount} 次划分 [${L}..${R}]：取首元素 A[${low}]=${pivot.label} 存入枢轴槽 pivot，位置 ${low} 成为初始坑位。`, 1, {
+          range: [L, R], pivot, holeIdx: hole, low, high
+        });
+
+        while (low < high) {
+          while (low < high) {
+            comps++;
+            push(`high=${high} 从右向左扫描：比较 A[${high}]=${A[high].label} 与 pivot=${pivot.label}。`, 3, {
+              range: [L, R], pivot, holeIdx: hole, low, high, comparing: [high]
+            });
+            if (A[high].val >= pivot.val) {
+              high--;
+            } else {
+              break;
+            }
+          }
+          if (low < high) {
+            A[low] = { ...A[high] };
+            moves++;
+            hole = high;
+            push(`找到 A[${high}]=${A[high].label} < ${pivot.label}，将其填入左坑 A[${low}]，位置 ${high} 成为新坑！`, 4, {
+              range: [L, R], pivot, holeIdx: hole, low, high, swapping: [low]
+            });
+          }
+
+          while (low < high) {
+            comps++;
+            push(`low=${low} 从左向右扫描：比较 A[${low}]=${A[low].label} 与 pivot=${pivot.label}。`, 5, {
+              range: [L, R], pivot, holeIdx: hole, low, high, comparing: [low]
+            });
+            if (A[low].val <= pivot.val) {
+              low++;
+            } else {
+              break;
+            }
+          }
+          if (low < high) {
+            A[high] = { ...A[low] };
+            moves++;
+            hole = low;
+            push(`找到 A[${low}]=${A[low].label} > ${pivot.label}，将其填入右坑 A[${high}]，位置 ${low} 成为新坑！`, 6, {
+              range: [L, R], pivot, holeIdx: hole, low, high, swapping: [high]
+            });
+          }
+        }
+
+        A[low] = pivot;
+        moves++;
+        fixedIndices.add(low);
+        treeNodes[nodeIdx].pivotPos = low;
+        treeNodes[nodeIdx].done = true;
+
+        push(`low 与 high 在下标 ${low} 相遇！将枢轴 pivot=${pivot.label} 填入最终位置 A[${low}]。第 ${passCount} 次划分结束，数组为 [${A.map(x => x.val).join(', ')}]。`, 8, {
+          range: [L, R], pivot: null, holeIdx: -1, low, high, swapping: [low]
+        });
+
+        qsort(L, low - 1, depth + 1);
+        qsort(low + 1, R, depth + 1);
+      }
+
+      qsort(0, n - 1, 0);
+      push(`快速排序完成！共划分 ${passCount} 次，比较 ${comps} 次，移动 ${moves} 次。`, 9, {});
+      return steps;
+    }
+
+    // 7. 堆排序（1-indexed，支持大根堆 / 小根堆）
+    function generateHeapSteps(rawArr, mode = 'max') {
+      const items = buildTaggedItems(rawArr);
+      const n = items.length;
+      // 1-indexed 数组：A[1..n]，A[0] 作暂存槽
+      const A = [null, ...items];
+      const steps = [];
+      let comps = 0, moves = 0, pass = 0;
+
+      // cmp(a, b) 返回 true 表示 b 比 a 更适合上浮当父结点
+      const isMax = mode === 'max';
+      const better = (parentVal, childVal) => isMax ? (childVal > parentVal) : (childVal < parentVal);
+      const heapName = isMax ? '大根堆（最终升序）' : '小根堆（最终降序 / Top-K）';
+
+      const push = (desc, line, extra = {}) => {
+        steps.push({
+          arr: cloneItems(A), // 长度 n+1，下标 1..n
+          comps, moves, pass, line, desc,
+          phase: extra.phase || 'build', // 'build' | 'sort' | 'done'
+          heapSize: extra.heapSize ?? n,
+          activeNode: extra.activeNode ?? -1,
+          comparing: extra.comparing || [],
+          swapping: extra.swapping || [],
+          temp: extra.temp ? { ...extra.temp } : null,
+          mode
+        });
+      };
+
+      push(`初始状态（1-indexed）：共 ${n} 个结点，目标构建${heapName}。最后一个非叶结点为 ⌊${n}/2⌋ = ${Math.floor(n / 2)}。`, 9, {
+        phase: 'build', heapSize: n
+      });
+
+      function heapAdjust(k, len, phase) {
+        const temp = { ...A[k] };
+        A[0] = temp;
+        moves++;
+        push(`${phase === 'build' ? '【建堆筛选】' : '【排序下坠】'}对结点 k=${k} (${temp.label}) 向下调整，存入暂存位 A[0]。`, 1, {
+          phase, heapSize: len, activeNode: k, temp
+        });
+
+        let cur = k;
+        for (let i = 2 * cur; i <= len; i *= 2) {
+          if (i < len) {
+            comps++;
+            push(`比较左右孩子 A[${i}]=${A[i].label} 与 A[${i+1}]=${A[i+1].label}，选出${isMax ? '较大' : '较小'}者。`, 3, {
+              phase, heapSize: len, activeNode: cur, comparing: [i, i + 1], temp
+            });
+            if (better(A[i].val, A[i + 1].val)) {
+              i++;
+            }
+          }
+
+          comps++;
+          push(`比较暂存值 A[0]=${temp.label} 与极值孩子 A[${i}]=${A[i].label}。`, 4, {
+            phase, heapSize: len, activeNode: cur, comparing: [cur, i], temp
+          });
+
+          if (!better(temp.val, A[i].val)) {
+            push(`A[0]=${temp.label} 已满足${isMax ? '大根堆' : '小根堆'}性质，停止下坠！`, 4, {
+              phase, heapSize: len, activeNode: cur, temp
+            });
+            break;
+          } else {
+            A[cur] = { ...A[i] };
+            moves++;
+            push(`孩子 A[${i}]=${A[i].label} 上移至父位 A[${cur}]，指针 k 下移至 ${i} 继续检查。`, 5, {
+              phase, heapSize: len, activeNode: i, swapping: [cur, i], temp
+            });
+            cur = i;
+          }
+        }
+        A[cur] = temp;
+        moves++;
+        push(`将暂存值 A[0]=${temp.label} 落位于 A[${cur}]，本次调整结束。`, 7, {
+          phase, heapSize: len, activeNode: cur, swapping: [cur], temp: null
+        });
+      }
+
+      // 阶段一：自底向上建堆
+      for (let i = Math.floor(n / 2); i >= 1; i--) {
+        heapAdjust(i, n, 'build');
+      }
+
+      push(`★ 阶段一【初始建堆】完成！当前${isMax ? '大根堆' : '小根堆'}序列为：[${A.slice(1).map(x => x.val).join(', ')}]。接下来进入阶段二：逐趟输出堆顶。`, 10, {
+        phase: 'sort', heapSize: n
+      });
+
+      // 阶段二：堆顶与堆尾交换并重新筛选
+      for (let i = n; i > 1; i--) {
+        pass++;
+        const topLabel = A[1].label, tailLabel = A[i].label;
+        [A[1], A[i]] = [A[i], A[1]];
+        moves += 3;
+        push(`第 ${pass} 趟排序：交换堆顶 A[1]=${topLabel} 与堆尾 A[${i}]=${tailLabel}，${topLabel} 已确定最终位置，堆规模缩小为 ${i - 1}。`, 10, {
+          phase: 'sort', heapSize: i - 1, swapping: [1, i]
+        });
+
+        heapAdjust(1, i - 1, 'sort');
+      }
+
+      push(`堆排序全部完成！共比较 ${comps} 次，移动 ${moves} 次。`, 10, {
+        phase: 'done', heapSize: 0
+      });
+      return steps;
+    }
+
+    // 8. 二路归并排序
+    function generateMergeSteps(rawArr) {
+      const A = buildTaggedItems(rawArr);
+      const n = A.length;
+      const B = new Array(n).fill(null);
+      const steps = [];
+      let comps = 0, moves = 0, mergeCount = 0;
+
+      // 预构建归并树节点列表（用于上方分治树视图）
+      const treeLevels = [];
+      function buildTreeMeta(l, r, depth) {
+        if (!treeLevels[depth]) treeLevels[depth] = [];
+        treeLevels[depth].push({ l, r, merged: l === r });
+        if (l < r) {
+          const mid = Math.floor((l + r) / 2);
+          buildTreeMeta(l, mid, depth + 1);
+          buildTreeMeta(mid + 1, r, depth + 1);
+        }
+      }
+      buildTreeMeta(0, n - 1, 0);
+
+      const mergedSet = new Set();
+
+      const push = (desc, line, extra = {}) => {
+        steps.push({
+          arr: cloneItems(A),
+          aux: cloneItems(B),
+          comps, moves,
+          pass: mergeCount,
+          line, desc,
+          activeRange: extra.activeRange || null, // { l, mid, r }
+          ptrI: extra.ptrI ?? -1,
+          ptrJ: extra.ptrJ ?? -1,
+          ptrK: extra.ptrK ?? -1,
+          comparing: extra.comparing || [],
+          writing: extra.writing ?? -1,
+          treeLevels,
+          mergedKeys: Array.from(mergedSet),
+          done: extra.done || false
+        });
+      };
+
+      push('初始状态：二路归并排序采用“分治 + 合并”策略，需借助长度为 n 的辅助数组 B[] 实现稳定归并。', 0, {});
+
+      function mergeSort(l, r) {
+        if (l >= r) return;
+        const mid = Math.floor((l + r) / 2);
+        mergeSort(l, mid);
+        mergeSort(mid + 1, r);
+
+        mergeCount++;
+        // 复制到 B[]
+        for (let t = l; t <= r; t++) {
+          B[t] = { ...A[t] };
+          moves++;
+        }
+        push(`第 ${mergeCount} 次归并：将左有序段 [${l}..${mid}] 与右有序段 [${mid+1}..${r}] 复制到辅助数组 B[]，初始化三指针 i=${l}, j=${mid+1}, k=${l}。`, 1, {
+          activeRange: { l, mid, r }, ptrI: l, ptrJ: mid + 1, ptrK: l
+        });
+
+        let i = l, j = mid + 1, k = l;
+        while (i <= mid && j <= r) {
+          comps++;
+          push(`比较 B[${i}]=${B[i].label} 与 B[${j}]=${B[j].label}（若相等优先取左段 B[i] 以保证稳定性）。`, 4, {
+            activeRange: { l, mid, r }, ptrI: i, ptrJ: j, ptrK: k, comparing: [i, j]
+          });
+          if (B[i].val <= B[j].val) {
+            A[k] = { ...B[i] };
+            moves++;
+            push(`B[${i}]=${B[i].label} ≤ B[${j}]=${B[j].label}，写回 A[${k}]，i 与 k 右移。`, 4, {
+              activeRange: { l, mid, r }, ptrI: i, ptrJ: j, ptrK: k, writing: k
+            });
+            i++; k++;
+          } else {
+            A[k] = { ...B[j] };
+            moves++;
+            push(`B[${j}]=${B[j].label} < B[${i}]=${B[i].label}，写回 A[${k}]，j 与 k 右移。`, 5, {
+              activeRange: { l, mid, r }, ptrI: i, ptrJ: j, ptrK: k, writing: k
+            });
+            j++; k++;
+          }
+        }
+
+        while (i <= mid) {
+          A[k] = { ...B[i] };
+          moves++;
+          push(`右段已耗尽，将左段剩余元素 B[${i}]=${B[i].label} 直接写回 A[${k}]。`, 7, {
+            activeRange: { l, mid, r }, ptrI: i, ptrJ: -1, ptrK: k, writing: k
+          });
+          i++; k++;
+        }
+
+        while (j <= r) {
+          A[k] = { ...B[j] };
+          moves++;
+          push(`左段已耗尽，将右段剩余元素 B[${j}]=${B[j].label} 直接写回 A[${k}]。`, 8, {
+            activeRange: { l, mid, r }, ptrI: -1, ptrJ: j, ptrK: k, writing: k
+          });
+          j++; k++;
+        }
+
+        mergedSet.add(`${l}-${r}`);
+        push(`区间 [${l}..${r}] 归并完成，现已局部有序：[${A.slice(l, r + 1).map(x => x.val).join(', ')}]。`, 9, {
+          activeRange: { l, mid, r }
+        });
+      }
+
+      mergeSort(0, n - 1);
+      push(`二路归并排序完成！共比较 ${comps} 次，移动 ${moves} 次，辅助空间 O(n)。`, 9, { done: true });
+      return steps;
+    }
+
+    // 9. 基数排序 (LSD 最低位优先)
+    function generateRadixSteps(rawArr) {
+      // 基数排序需非负整数
+      const sanitized = rawArr.map(v => Math.max(0, Math.abs(Math.trunc(v))));
+      const A = buildTaggedItems(sanitized);
+      const n = A.length;
+      const maxVal = Math.max(...sanitized, 0);
+      const d = Math.max(1, String(maxVal).length);
+      const steps = [];
+      let moves = 0;
+
+      const emptyBuckets = () => Array.from({ length: 10 }, () => []);
+      let buckets = emptyBuckets();
+
+      const digitNames = ['个位', '十位', '百位', '千位', '万位'];
+
+      const push = (desc, line, extra = {}) => {
+        steps.push({
+          arr: cloneItems(A),
+          buckets: buckets.map(b => cloneItems(b)),
+          comps: 0, // 非基于比较！
+          moves,
+          pass: extra.pass ?? 0,
+          line, desc,
+          digitPos: extra.digitPos ?? -1, // 0=个位, 1=十位...
+          maxDigits: d,
+          activeArrIdx: extra.activeArrIdx ?? -1,
+          activeBucket: extra.activeBucket ?? -1,
+          phase: extra.phase || 'init', // 'init' | 'distribute' | 'collect' | 'done'
+        });
+      };
+
+      push(`初始状态：最大关键字为 ${maxVal}，共 d = ${d} 位，基数 r = 10。LSD 基数排序全程【不进行关键字比较】，共执行 ${d} 趟“分配 → 收集”。`, 2, {
+        phase: 'init', digitPos: -1
+      });
+
+      for (let p = 0; p < d; p++) {
+        const exp = Math.pow(10, p);
+        const dName = digitNames[p] || `第 ${p + 1} 位`;
+        buckets = emptyBuckets();
+
+        push(`第 ${p + 1} 趟开始（按【${dName}】分配）：依次查看每个元素的${dName}，送入对应编号 0~9 的链队列尾部。`, 3, {
+          pass: p + 1, digitPos: p, phase: 'distribute'
+        });
+
+        // 分配阶段
+        for (let i = 0; i < n; i++) {
+          const digit = Math.floor(A[i].val / exp) % 10;
+          buckets[digit].push({ ...A[i] });
+          moves++;
+          push(`【分配】元素 ${A[i].label} 的${dName}是 ${digit} → 进入 ${digit} 号桶队尾。`, 6, {
+            pass: p + 1, digitPos: p, phase: 'distribute', activeArrIdx: i, activeBucket: digit
+          });
+        }
+
+        push(`第 ${p + 1} 趟分配完毕！接下来按 0 号桶 → 9 号桶的顺序依次【收集】回数组（保持队列先进先出，确保稳定性）。`, 8, {
+          pass: p + 1, digitPos: p, phase: 'collect'
+        });
+
+        // 收集阶段
+        let idx = 0;
+        for (let r = 0; r < 10; r++) {
+          if (buckets[r].length === 0) continue;
+          while (buckets[r].length > 0) {
+            const item = buckets[r].shift();
+            A[idx] = item;
+            moves++;
+            push(`【收集】从 ${r} 号桶队头取出 ${item.label}，写回数组 A[${idx}]。`, 11, {
+              pass: p + 1, digitPos: p, phase: 'collect', activeArrIdx: idx, activeBucket: r
+            });
+            idx++;
+          }
+        }
+
+        push(`★ 第 ${p + 1} 趟（${dName}）收集完成！此时序列为：[${A.map(x => x.val).join(', ')}]。`, 2, {
+          pass: p + 1, digitPos: p, phase: 'init'
+        });
+      }
+
+      push(`LSD 基数排序全部完成！共 ${d} 趟，总时间复杂度 O(d(n+r)) = O(${d}×(${n}+10))，比较次数恒为 0！`, 13, {
+        pass: d, digitPos: -1, phase: 'done'
+      });
+      return steps;
+    }
+
+    // 统一重建当前算法的帧序列
+    function rebuildAlgorithmSteps() {
+      stopPlayback();
+      const ch = state.activeChapter;
+      const arr = state.currentArray;
+      if (ch === 'insertion') state.steps = generateInsertionSteps(arr);
+      else if (ch === 'binary_insertion') state.steps = generateBinaryInsertionSteps(arr);
+      else if (ch === 'bubble') state.steps = generateBubbleSteps(arr);
+      else if (ch === 'selection') state.steps = generateSelectionSteps(arr);
+      else if (ch === 'shell') state.steps = generateShellSteps(arr, state.shellIncrementsStr);
+      else if (ch === 'quick') state.steps = generateQuickSteps(arr);
+      else if (ch === 'heap') state.steps = generateHeapSteps(arr, state.heapMode);
+      else if (ch === 'merge') state.steps = generateMergeSteps(arr);
+      else if (ch === 'radix') state.steps = generateRadixSteps(arr);
+      state.stepIndex = 0;
+    }
+
+    // =========================================================================
+    // 导航栏渲染与路由切换
+    // =========================================================================
+    function renderSidebar() {
+      const nav = document.getElementById('chapterNav');
+      nav.innerHTML = CHAPTERS.map(ch => {
+        const active = ch.id === state.activeChapter;
+        return `
+          <button data-chapter="${ch.id}" class="chapter-btn w-full text-left px-3 py-2.5 rounded-xl transition flex items-start gap-2.5 ${
+            active
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'text-slate-700 hover:bg-slate-100'
+          }">
+            <span class="shrink-0 font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-md mt-0.5 ${
+              active ? 'bg-indigo-500 text-white' : 'bg-slate-100 text-slate-500'
+            }">${ch.num}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold truncate">${ch.title}</div>
+              <div class="text-[11px] truncate ${active ? 'text-indigo-100' : 'text-slate-400'}">${ch.sub}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      nav.querySelectorAll('.chapter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchChapter(btn.dataset.chapter);
+          closeMobileSidebar();
+        });
+      });
+
+      const cur = CHAPTERS.find(c => c.id === state.activeChapter);
+      const mobTitle = document.getElementById('mobileChapterTitle');
+      if (mobTitle && cur) mobTitle.textContent = `(${cur.num}) ${cur.title}`;
+    }
+
+    function switchChapter(chapterId) {
+      stopPlayback();
+      state.activeChapter = chapterId;
+      renderSidebar();
+      const ch = CHAPTERS.find(c => c.id === chapterId);
+      if (ch.type === 'concepts') renderConceptsPage();
+      else if (ch.type === 'algo') {
+        rebuildAlgorithmSteps();
+        renderAlgoPage();
+      } else if (ch.type === 'external') {
+        initExternalLabsIfNeeded();
+        renderExternalPage();
+      } else if (ch.type === 'applications') {
+        renderApplicationsPage();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 模块 (一) 排序的基本概念
+    // =========================================================================
+    const STABILITY_STEPS = [
+      {
+        desc: '初始数组：[5a, 3, 5b, 2]。注意两个相等元素 5a（蓝色角标 a）原本在 5b（紫色角标 b）之前。',
+        ins: { arr: [{v:5,t:'a'},{v:3,t:''},{v:5,t:'b'},{v:2,t:''}], hi: [], note: '有序区：[5a]' },
+        sel: { arr: [{v:5,t:'a'},{v:3,t:''},{v:5,t:'b'},{v:2,t:''}], hi: [], note: '待扫描：[5a, 3, 5b, 2]' }
+      },
+      {
+        desc: '第 1 趟：直接插入把 3 插到 5a 前；简单选择找到全局最小 2，直接与首位 5a 长距离交换！',
+        ins: { arr: [{v:3,t:''},{v:5,t:'a'},{v:5,t:'b'},{v:2,t:''}], hi: [0,1], note: '3 < 5a，5a后移一位，3插入首位' },
+        sel: { arr: [{v:2,t:''},{v:3,t:''},{v:5,t:'b'},{v:5,t:'a'}], hi: [0,3], note: '⚠️ 5a 与 2 交换后被抛到 5b 后面！次序已翻转' }
+      },
+      {
+        desc: '第 2 趟：直接插入遇到 5b 时发现 5a == 5b 不后移，保持 5a 在前；简单选择确定 3 归位。',
+        ins: { arr: [{v:3,t:''},{v:5,t:'a'},{v:5,t:'b'},{v:2,t:''}], hi: [1,2], note: '5b 不小于 5a，原地并入，次序完好' },
+        sel: { arr: [{v:2,t:''},{v:3,t:''},{v:5,t:'b'},{v:5,t:'a'}], hi: [1], note: '3 已是最小，无需交换（5b 仍在 5a 前）' }
+      },
+      {
+        desc: '最终结果对比：直接插入得到 [2, 3, 5a, 5b]（稳定 ✓）；简单选择得到 [2, 3, 5b, 5a]（不稳定 ✕）！',
+        ins: { arr: [{v:2,t:''},{v:3,t:''},{v:5,t:'a'},{v:5,t:'b'}], hi: [2,3], note: '✓ 5a 仍在 5b 之前 → 稳定排序' },
+        sel: { arr: [{v:2,t:''},{v:3,t:''},{v:5,t:'b'},{v:5,t:'a'}], hi: [2,3], note: '✕ 5b 跑到了 5a 之前 → 不稳定排序' }
+      }
+    ];
+
+    function renderConceptsPage() {
+      const container = document.getElementById('appContent');
+      const st = STABILITY_STEPS[state.conceptLabStep];
+
+      const renderMiniRow = (obj, isUnstableEnd) => `
+        <div class="flex items-center justify-center gap-2.5 my-3">
+          ${obj.arr.map((el, idx) => {
+            const is5a = el.t === 'a';
+            const is5b = el.t === 'b';
+            const isHi = obj.hi.includes(idx);
+            let cls = 'bg-slate-100 border-slate-300 text-slate-800';
+            if (is5a) cls = 'bg-blue-100 border-blue-500 text-blue-900 ring-2 ring-blue-200';
+            if (is5b) cls = 'bg-violet-100 border-violet-500 text-violet-900 ring-2 ring-violet-200';
+            if (isUnstableEnd && (is5a || is5b)) cls += ' ring-rose-400 border-rose-500';
+            return `
+              <div class="w-14 h-14 rounded-xl border-2 flex flex-col items-center justify-center font-mono font-bold text-lg transition-all ${cls} ${isHi ? 'scale-105 shadow-md' : ''}">
+                <span>${el.v}<sup class="text-xs ml-0.5">${el.t}</sup></span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <p class="text-xs text-center font-medium ${isUnstableEnd ? 'text-rose-600' : 'text-slate-600'}">${obj.note}</p>
+      `;
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold">Chapter 01 · Fundamentals</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">(一) 排序的基本概念</h2>
+          </div>
+          <span class="text-xs px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-medium self-start sm:self-auto">
+            考研必考：稳定性定义 · 内外排区别 · 5大评价指标
+          </span>
+        </div>
+
+        <!-- 1. 交互式稳定性对比实验室 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+                交互式稳定性对比实验室
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                若关键字 k<sub>i</sub> = k<sub>j</sub> 且排序前 i &lt; j，排序后仍保持 R<sub>i</sub> 领先于 R<sub>j</sub>，则称该排序算法是<strong>稳定的</strong>。
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="stabPrevBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 hover:bg-slate-50 disabled:opacity-40" ${state.conceptLabStep === 0 ? 'disabled' : ''}>上一步</button>
+              <span class="text-xs font-mono text-slate-500 px-1">${state.conceptLabStep + 1} / ${STABILITY_STEPS.length}</span>
+              <button id="stabNextBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40" ${state.conceptLabStep === STABILITY_STEPS.length - 1 ? 'disabled' : ''}>下一步</button>
+              <button id="stabResetBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 hover:bg-slate-50">重置</button>
+            </div>
+          </div>
+
+          <div class="mt-4 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-sm text-indigo-950 font-medium">
+            ${st.desc}
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+            <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/30">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-sm font-bold text-emerald-900">直接插入排序</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">稳定算法</span>
+              </div>
+              ${renderMiniRow(st.ins, false)}
+            </div>
+            <div class="p-4 rounded-xl border border-rose-200 bg-rose-50/30">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-sm font-bold text-rose-900">简单选择排序</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">不稳定算法</span>
+              </div>
+              ${renderMiniRow(st.sel, state.conceptLabStep >= 1)}
+            </div>
+          </div>
+
+          <div class="mt-4 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <strong>考研记忆口诀（不稳定的 4 个算法）：</strong>
+            <span class="text-rose-600 font-bold">“快些选堆”</span> → <strong>快</strong>速排序、<strong>希</strong>尔排序、简单<strong>选</strong>择排序、<strong>堆</strong>排序；其余（直插、折半插、冒泡、二路归并、基数）均为<strong>稳定排序</strong>。注：稳定性是算法固有性质，并非“越稳定越好”，但在多关键字排序（如先按总分再按数学）中必须稳定。
+          </div>
+        </section>
+
+        <!-- 2. 内部排序 vs 外部排序对比 -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-bold text-slate-900">内部排序 (Internal Sorting)</h3>
+              <span class="text-xs font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700">全部在内存中</span>
+            </div>
+            <svg viewBox="0 0 380 120" class="w-full h-28 bg-slate-50 rounded-xl border border-slate-200">
+              <rect x="20" y="18" width="340" height="84" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="34" y="38" font-size="11" font-weight="600" fill="#1D4ED8">主存 RAM（数据全部驻留，支持高速随机存取）</text>
+              <rect x="40" y="50" width="44" height="36" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+              <text x="62" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">49</text>
+              <rect x="96" y="50" width="44" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+              <text x="118" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">13</text>
+              <rect x="152" y="50" width="44" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
+              <text x="174" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="#92400E">65</text>
+              <rect x="208" y="50" width="44" height="36" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.5"/>
+              <text x="230" y="73" text-anchor="middle" font-size="13" font-weight="700" fill="#1E3A8A">27</text>
+              <rect x="264" y="50" width="76" height="36" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+              <text x="302" y="72" text-anchor="middle" font-size="11" font-weight="600" fill="#166534">CPU比较/移动</text>
+            </svg>
+            <ul class="mt-3 space-y-1.5 text-xs text-slate-600">
+              <li>• <strong>核心耗时指标</strong>：关键字【比较次数】与元素【移动次数】。</li>
+              <li>• <strong>适用场景</strong>：数据规模较小，可一次性装入内存。</li>
+              <li>• <strong>代表算法</strong>：插入、交换、选择、归并、基数排序。</li>
+            </ul>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-bold text-slate-900">外部排序 (External Sorting)</h3>
+              <span class="text-xs font-mono px-2 py-0.5 rounded bg-violet-50 text-violet-700">内存 ↔ 外存(磁盘)</span>
+            </div>
+            <svg viewBox="0 0 380 120" class="w-full h-28 bg-slate-50 rounded-xl border border-slate-200">
+              <rect x="14" y="20" width="88" height="80" rx="8" fill="#F1F5F9" stroke="#64748B" stroke-width="1.5"/>
+              <text x="58" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">外存磁盘</text>
+              <rect x="24" y="50" width="68" height="16" rx="4" fill="#CBD5E1"/><text x="58" y="62" text-anchor="middle" font-size="9" fill="#1E293B">归并段 R1..Rk</text>
+              <rect x="24" y="72" width="68" height="16" rx="4" fill="#CBD5E1"/><text x="58" y="84" text-anchor="middle" font-size="9" fill="#1E293B">磁盘块 Block</text>
+
+              <path d="M104 45 L136 45" stroke="#7C3AED" stroke-width="2" marker-end="url(#arrowV)"/>
+              <path d="M244 75 L276 75" stroke="#059669" stroke-width="2"/>
+              <text x="120" y="38" text-anchor="middle" font-size="9" font-weight="600" fill="#7C3AED">读I/O</text>
+              <text x="260" y="68" text-anchor="middle" font-size="9" font-weight="600" fill="#059669">写I/O</text>
+
+              <rect x="138" y="20" width="104" height="80" rx="8" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.5"/>
+              <text x="190" y="38" text-anchor="middle" font-size="10" font-weight="700" fill="#5B21B6">内存缓冲区</text>
+              <rect x="146" y="46" width="88" height="18" rx="4" fill="#DDD6FE"/><text x="190" y="58" text-anchor="middle" font-size="9" fill="#4C1D95">k 个输入缓冲区</text>
+              <rect x="146" y="70" width="88" height="18" rx="4" fill="#BBF7D0"/><text x="190" y="82" text-anchor="middle" font-size="9" fill="#166534">输出缓冲区</text>
+
+              <rect x="278" y="20" width="88" height="80" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+              <text x="322" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#065F46">有序归并段</text>
+              <text x="322" y="72" text-anchor="middle" font-size="9" fill="#047857">写回外存文件</text>
+            </svg>
+            <ul class="mt-3 space-y-1.5 text-xs text-slate-600">
+              <li>• <strong>核心耗时指标</strong>：<span class="text-violet-700 font-semibold">磁盘读写 I/O 次数</span>（远大于内存内部归并耗时）。</li>
+              <li>• <strong>优化三大法宝</strong>：多路平衡归并、败者树、置换-选择排序 + 最佳归并树。</li>
+              <li>• <strong>入口直达</strong>：可点击左侧 <strong>(十) 外部排序</strong> 进行交互实验。</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 3. 排序分类思维导图 & 五大评价指标 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <h3 class="text-lg font-bold text-slate-900 mb-4">内部排序五大类别思维导图（点击直达演练）</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            ${[
+              { cat: '1. 插入类', color: 'blue', items: [
+                { id: 'insertion', name: '直接插入排序', tag: '稳定' },
+                { id: 'binary_insertion', name: '折半插入排序', tag: '稳定' },
+                { id: 'shell', name: '希尔排序', tag: '不稳定' }
+              ]},
+              { cat: '2. 交换类', color: 'amber', items: [
+                { id: 'bubble', name: '冒泡排序', tag: '稳定' },
+                { id: 'quick', name: '快速排序', tag: '不稳定' }
+              ]},
+              { cat: '3. 选择类', color: 'emerald', items: [
+                { id: 'selection', name: '简单选择排序', tag: '不稳定' },
+                { id: 'heap', name: '堆排序', tag: '不稳定' }
+              ]},
+              { cat: '4. 归并类', color: 'violet', items: [
+                { id: 'merge', name: '二路归并排序', tag: '稳定' }
+              ]},
+              { cat: '5. 分配类 (非比较)', color: 'rose', items: [
+                { id: 'radix', name: '基数排序 (LSD)', tag: '稳定' }
+              ]}
+            ].map(g => `
+              <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 flex flex-col gap-2">
+                <div class="text-xs font-bold text-slate-800 pb-1.5 border-b border-slate-200">${g.cat}</div>
+                ${g.items.map(it => `
+                  <button data-jump="${it.id}" class="jump-algo-btn flex items-center justify-between text-left px-2.5 py-2 rounded-lg bg-white border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition text-xs font-medium text-slate-800">
+                    <span>${it.name}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded ${it.tag === '稳定' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${it.tag}</span>
+                  </button>
+                `).join('')}
+              </div>
+            `).join('')}
+          </div>
+
+          <h3 class="text-base font-bold text-slate-900 mt-6 mb-3">考研评价排序算法的五大核心维度</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-indigo-700 mb-1">① 时间复杂度</div>
+              <p class="text-slate-600 leading-relaxed">区分最好、平均、最坏；基于比较的排序下界为 Ω(n log₂n)。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-indigo-700 mb-1">② 空间复杂度</div>
+              <p class="text-slate-600 leading-relaxed">原地排序 O(1)；快排递归栈 O(log n)~O(n)；归并 O(n)；基数 O(r)。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-indigo-700 mb-1">③ 稳定性</div>
+              <p class="text-slate-600 leading-relaxed">等值元素相对次序不变；牢记“快些选堆”不稳定。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-indigo-700 mb-1">④ 适应性 (初态敏感)</div>
+              <p class="text-slate-600 leading-relaxed">选择、堆、归并、基数的比较/时间几乎不受初态影响；直插/冒泡/快排高度敏感。</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-bold text-indigo-700 mb-1">⑤ 每趟归位特性</div>
+              <p class="text-slate-600 leading-relaxed">每趟必确定至少 1 个元素最终位置：<strong>冒泡、简单选择、堆排、快排</strong>。</p>
+            </div>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('stabPrevBtn')?.addEventListener('click', () => {
+        if (state.conceptLabStep > 0) { state.conceptLabStep--; renderConceptsPage(); }
+      });
+      document.getElementById('stabNextBtn')?.addEventListener('click', () => {
+        if (state.conceptLabStep < STABILITY_STEPS.length - 1) { state.conceptLabStep++; renderConceptsPage(); }
+      });
+      document.getElementById('stabResetBtn')?.addEventListener('click', () => {
+        state.conceptLabStep = 0; renderConceptsPage();
+      });
+      container.querySelectorAll('.jump-algo-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchChapter(btn.dataset.jump));
+      });
+    }
+
+    // =========================================================================
+    // 模块 (二) ~ (九) 通用排序算法交互教学框架 + 专属可视化视图
+    // =========================================================================
+    function renderAlgoPage() {
+      const ch = state.activeChapter;
+      const meta = ALGO_META[ch];
+      const container = document.getElementById('appContent');
+
+      // 针对不同算法的快捷特色按钮
+      let extraControlsHTML = '';
+      if (ch === 'selection') {
+        extraControlsHTML = `
+          <button id="selUnstableBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+            ⚡ 一键演示不稳定反例 [2a, 2b, 1]
+          </button>
+        `;
+      } else if (ch === 'shell') {
+        extraControlsHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="text-xs font-medium text-slate-600">增量序列:</label>
+            <input id="shellIncInput" type="text" value="${state.shellIncrementsStr}" placeholder="默认 n/2, n/4, ..., 1"
+              class="w-36 px-2.5 py-1 text-xs font-mono rounded-lg border border-slate-300 focus:outline-none focus:border-indigo-500" />
+            <button id="shellApplyIncBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 text-white hover:bg-slate-700">应用增量</button>
+            <button id="shellExamD5Btn" class="px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+              ⚡ 真题数组 + 增量 d=5,2,1
+            </button>
+          </div>
+        `;
+      } else if (ch === 'heap') {
+        extraControlsHTML = `
+          <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100">
+            <button id="heapMaxBtn" class="px-3 py-1 rounded-md text-xs font-semibold transition ${state.heapMode === 'max' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">大根堆 (升序)</button>
+            <button id="heapMinBtn" class="px-3 py-1 rounded-md text-xs font-semibold transition ${state.heapMode === 'min' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">小根堆 (降序/建堆真题)</button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <!-- 顶部标题 -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono font-semibold text-indigo-600">${meta.badge}</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-0.5">${meta.name}</h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">${extraControlsHTML}</div>
+        </div>
+
+        <!-- 数据预设与自定义输入栏 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500 mr-1">数据预设：</span>
+            ${Object.entries(PRESETS).map(([key, p]) => `
+              <button data-preset="${key}" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium border transition ${
+                state.activePreset === key
+                  ? 'bg-indigo-600 text-white border-indigo-600'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              }">${p.label}</button>
+            `).join('')}
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+            <label for="customArrInput" class="text-xs font-semibold text-slate-500">自定义数组 (≤14个整数)：</label>
+            <input id="customArrInput" type="text" value="${state.currentArray.join(', ')}"
+              class="flex-1 min-w-[200px] px-3 py-1.5 text-xs font-mono rounded-lg border border-slate-300 focus:outline-none focus:border-indigo-500"
+              placeholder="例如: 49, 38, 65, 97, 76, 13, 27, 49" />
+            <button id="applyCustomArrBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition">载入数据</button>
+          </div>
+        </section>
+
+        <!-- 主体可视化舞台 + 侧边解说与伪代码 -->
+        <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+          <!-- 左侧可视化舞台 (8 cols) -->
+          <div class="xl:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <!-- 图例与趟数状态条 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+              <div id="stageLegend" class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>已排序/归位</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>比较中</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>交换/移动</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-violet-500"></span>枢轴/暂存/极值</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-mono">
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">趟数: <strong id="statPass">0</strong></span>
+                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800">比较: <strong id="statComps">0</strong></span>
+                <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-800">移动: <strong id="statMoves">0</strong></span>
+              </div>
+            </div>
+
+            <!-- 专属画布区域 -->
+            <div id="visualStage" class="min-h-[300px] flex flex-col justify-center"></div>
+
+            <!-- 教学解说框 -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5">
+              <span class="shrink-0 mt-0.5 px-2 py-0.5 rounded-md bg-indigo-600 text-white font-mono text-[11px] font-semibold" id="stepCounterBadge">0/0</span>
+              <p id="stepExplanation" class="text-sm text-slate-800 leading-relaxed font-medium"></p>
+            </div>
+
+            <!-- 播放控制条 -->
+            <div class="pt-2 border-t border-slate-100 space-y-3">
+              <div class="flex items-center gap-3">
+                <input id="stepSlider" type="range" min="0" max="${Math.max(0, state.steps.length - 1)}" value="${state.stepIndex}"
+                  class="flex-1 accent-indigo-600 cursor-pointer h-2 rounded-lg" />
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <button id="resetBtn" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">重置</button>
+                  <button id="prevStepBtn" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">上一步</button>
+                  <button id="playPauseBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition inline-flex items-center gap-1.5 shadow-sm">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    <span>播放</span>
+                  </button>
+                  <button id="nextStepBtn" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">下一步</button>
+                </div>
+                <div class="flex items-center gap-2 text-xs text-slate-600">
+                  <span>速度</span>
+                  <select id="speedSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-xs">
+                    <option value="1300" ${state.speedMs === 1300 ? 'selected' : ''}>0.5x 慢速</option>
+                    <option value="700" ${state.speedMs === 700 ? 'selected' : ''}>1.0x 标准</option>
+                    <option value="320" ${state.speedMs === 320 ? 'selected' : ''}>2.0x 快速</option>
+                    <option value="120" ${state.speedMs === 120 ? 'selected' : ''}>4.0x 极速</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧精简伪代码同步高亮面板 (4 cols) -->
+          <div class="xl:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 class="text-sm font-bold text-slate-900">严蔚敏 / 王道标准伪代码</h3>
+              <span class="text-[11px] font-mono text-slate-400">C / C++</span>
+            </div>
+            <div id="codePanel" class="mt-3 flex-1 overflow-x-auto custom-scroll font-mono text-xs leading-6 bg-slate-900 text-slate-200 rounded-xl p-3 space-y-0.5">
+              ${meta.code.map((line, idx) => `
+                <div data-code-line="${idx}" class="code-line px-2 py-0.5 rounded border-l-2 border-transparent whitespace-pre"><span class="inline-block w-5 text-slate-500 select-none">${idx + 1}</span>${escapeHtml(line)}</div>
+              `).join('')}
+            </div>
+            <div class="mt-3 p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+              <strong>考研避坑提示：</strong>${meta.exam.tips}
+            </div>
+          </div>
+        </section>
+
+        <!-- 底部考研高频考点卡 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            考研高频考点速查卡 · ${meta.name.split(' ')[0]}
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-slate-500 mb-1">时间复杂度（最好 / 平均 / 最坏）</div>
+              <div class="font-mono font-semibold text-slate-900">${meta.exam.best}</div>
+              <div class="font-mono text-slate-700 mt-0.5">平均: ${meta.exam.avg} ｜ 最坏: ${meta.exam.worst}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-slate-500 mb-1">空间复杂度 & 稳定性</div>
+              <div class="font-mono font-semibold text-slate-900">空间: ${meta.exam.space}</div>
+              <div class="mt-0.5 font-medium ${meta.exam.stable.startsWith('稳定') ? 'text-emerald-700' : 'text-rose-700'}">${meta.exam.stable}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-slate-500 mb-1">每趟确定最终位置？ / 适用链表？</div>
+              <div class="font-medium text-slate-900">每趟归位：${meta.exam.finalPos}</div>
+              <div class="mt-0.5 text-slate-700">链表适用：${meta.exam.linkedList}</div>
+            </div>
+          </div>
+        </section>
+      `;
+
+      bindAlgoPageEvents();
+      renderCurrentStep();
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function bindAlgoPageEvents() {
+      // 预设数据按钮
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.preset;
+          state.activePreset = key;
+          state.currentArray = [...PRESETS[key].data];
+          rebuildAlgorithmSteps();
+          renderAlgoPage();
+        });
+      });
+
+      // 自定义数组
+      document.getElementById('applyCustomArrBtn')?.addEventListener('click', () => {
+        const raw = document.getElementById('customArrInput').value;
+        const parsed = raw.split(/[,，\s]+/).filter(Boolean).map(Number);
+        if (parsed.length < 2 || parsed.length > 14 || parsed.some(v => !Number.isInteger(v))) {
+          showToast('请输入 2 到 14 个有效整数，用逗号或空格分隔！', 'error');
+          return;
+        }
+        if (state.activeChapter === 'radix' && parsed.some(v => v < 0)) {
+          showToast('LSD 基数排序演示仅支持非负整数，已自动转为非负值。', 'info');
+        }
+        state.activePreset = 'custom';
+        state.currentArray = parsed;
+        rebuildAlgorithmSteps();
+        renderAlgoPage();
+        showToast('自定义数组已载入！');
+      });
+
+      // 选择排序不稳定反例
+      document.getElementById('selUnstableBtn')?.addEventListener('click', () => {
+        state.activePreset = 'custom';
+        state.currentArray = [2, 2, 1];
+        rebuildAlgorithmSteps();
+        renderAlgoPage();
+        showToast('已载入经典反例 [2a, 2b, 1]，请点击下一步观察！');
+      });
+
+      // 希尔排序自定义增量
+      document.getElementById('shellApplyIncBtn')?.addEventListener('click', () => {
+        state.shellIncrementsStr = document.getElementById('shellIncInput').value;
+        rebuildAlgorithmSteps();
+        renderAlgoPage();
+        showToast('已按新增量序列重新生成步骤！');
+      });
+      document.getElementById('shellExamD5Btn')?.addEventListener('click', () => {
+        state.activePreset = 'exam';
+        state.currentArray = [...PRESETS.exam.data];
+        state.shellIncrementsStr = '5, 2, 1';
+        rebuildAlgorithmSteps();
+        renderAlgoPage();
+        showToast('已载入真题数组并设置增量 d=5, 2, 1！');
+      });
+
+      // 堆排序模式切换
+      document.getElementById('heapMaxBtn')?.addEventListener('click', () => {
+        if (state.heapMode !== 'max') { state.heapMode = 'max'; rebuildAlgorithmSteps(); renderAlgoPage(); }
+      });
+      document.getElementById('heapMinBtn')?.addEventListener('click', () => {
+        if (state.heapMode !== 'min') { state.heapMode = 'min'; rebuildAlgorithmSteps(); renderAlgoPage(); }
+      });
+
+      // 播放控制
+      document.getElementById('resetBtn')?.addEventListener('click', () => {
+        stopPlayback();
+        state.stepIndex = 0;
+        renderCurrentStep();
+      });
+      document.getElementById('prevStepBtn')?.addEventListener('click', () => {
+        stopPlayback();
+        if (state.stepIndex > 0) { state.stepIndex--; renderCurrentStep(); }
+      });
+      document.getElementById('nextStepBtn')?.addEventListener('click', () => {
+        stopPlayback();
+        if (state.stepIndex < state.steps.length - 1) { state.stepIndex++; renderCurrentStep(); }
+      });
+      document.getElementById('playPauseBtn')?.addEventListener('click', togglePlayPause);
+      document.getElementById('stepSlider')?.addEventListener('input', (e) => {
+        stopPlayback();
+        state.stepIndex = parseInt(e.target.value, 10);
+        renderCurrentStep();
+      });
+      document.getElementById('speedSelect')?.addEventListener('change', (e) => {
+        state.speedMs = parseInt(e.target.value, 10);
+        if (state.isPlaying) {
+          stopPlayback();
+          togglePlayPause();
+        }
+      });
+    }
+
+    function togglePlayPause() {
+      if (state.isPlaying) {
+        stopPlayback();
+        return;
+      }
+      if (state.stepIndex >= state.steps.length - 1) {
+        state.stepIndex = 0;
+      }
+      state.isPlaying = true;
+      const btn = document.getElementById('playPauseBtn');
+      if (btn) {
+        btn.innerHTML = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg><span>暂停</span>`;
+      }
+      state.timerId = setInterval(() => {
+        if (state.stepIndex < state.steps.length - 1) {
+          state.stepIndex++;
+          renderCurrentStep();
+        } else {
+          stopPlayback();
+        }
+      }, state.speedMs);
+    }
+
+    // 渲染当前帧（分发至各算法专属视图）
+    function renderCurrentStep() {
+      const step = state.steps[state.stepIndex];
+      if (!step) return;
+
+      // 更新顶部计数器 & 解说 & 进度条 & 伪代码高亮
+      const elPass = document.getElementById('statPass');
+      const elComps = document.getElementById('statComps');
+      const elMoves = document.getElementById('statMoves');
+      const elDesc = document.getElementById('stepExplanation');
+      const elBadge = document.getElementById('stepCounterBadge');
+      const elSlider = document.getElementById('stepSlider');
+
+      if (elPass) elPass.textContent = step.pass;
+      if (elComps) elComps.textContent = step.comps;
+      if (elMoves) elMoves.textContent = step.moves;
+      if (elDesc) elDesc.textContent = step.desc;
+      if (elBadge) elBadge.textContent = `${state.stepIndex + 1}/${state.steps.length}`;
+      if (elSlider) elSlider.value = state.stepIndex;
+
+      // 伪代码行高亮
+      document.querySelectorAll('#codePanel [data-code-line]').forEach(el => {
+        const lineNum = parseInt(el.dataset.codeLine, 10);
+        if (lineNum === step.line) {
+          el.classList.add('bg-indigo-600/35', 'border-indigo-400', 'text-white', 'font-semibold');
+          el.classList.remove('border-transparent');
+        } else {
+          el.classList.remove('bg-indigo-600/35', 'border-indigo-400', 'text-white', 'font-semibold');
+          el.classList.add('border-transparent');
+        }
+      });
+
+      const stage = document.getElementById('visualStage');
+      if (!stage) return;
+
+      const ch = state.activeChapter;
+      if (ch === 'insertion' || ch === 'binary_insertion' || ch === 'bubble' || ch === 'selection') {
+        stage.innerHTML = renderLinearBarsStage(ch, step);
+      } else if (ch === 'shell') {
+        stage.innerHTML = renderShellStage(step);
+      } else if (ch === 'quick') {
+        stage.innerHTML = renderQuickStage(step);
+      } else if (ch === 'heap') {
+        stage.innerHTML = renderHeapStage(step);
+      } else if (ch === 'merge') {
+        stage.innerHTML = renderMergeStage(step);
+      } else if (ch === 'radix') {
+        stage.innerHTML = renderRadixStage(step);
+      }
+    }
+
+    // 计算柱状图归一化高度（兼容负数与大数）
+    function calcBarHeight(val, arr) {
+      const vals = arr.filter(Boolean).map(x => x.val);
+      const minV = Math.min(...vals, 0);
+      const maxV = Math.max(...vals, 1);
+      const span = Math.max(1, maxV - minV);
+      return Math.round(32 + ((val - minV) / span) * 125);
+    }
+
+    // (1) 线性柱状图舞台：直接插入 / 折半插入 / 冒泡 / 简单选择
+    function renderLinearBarsStage(ch, step) {
+      const A = step.arr;
+      const n = A.length;
+
+      // 顶部状态槽（暂存槽 temp 或 flag 标志）
+      let topStrip = '';
+      if (ch === 'insertion' || ch === 'binary_insertion') {
+        topStrip = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="font-semibold text-slate-600">暂存槽 temp (哨兵位):</span>
+              <span class="px-3 py-1 rounded-lg font-mono font-bold text-sm ${
+                step.temp ? 'bg-violet-600 text-white shadow-sm' : 'bg-white text-slate-400 border border-dashed border-slate-300'
+              }">${step.temp ? step.temp.label : '空'}</span>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">已排序区: [0..${step.sortedEnd}]</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">待排序区: ${step.sortedEnd + 1 < n ? `[${step.sortedEnd + 1}..${n - 1}]` : '空'}</span>
+            </div>
+          </div>
+        `;
+      } else if (ch === 'bubble') {
+        topStrip = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-slate-600">提前结束标志 flag:</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono font-bold ${
+                step.flag ? 'bg-amber-100 text-amber-800 border border-amber-300' : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+              }">${step.flag ? 'true（本趟有交换）' : 'false（暂未交换）'}</span>
+            </div>
+            <span class="text-slate-500">已归位后缀: ${step.sortedFrom < n ? `[${step.sortedFrom}..${n - 1}]` : '暂无'}</span>
+          </div>
+        `;
+      } else if (ch === 'selection') {
+        topStrip = `
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-semibold text-slate-600">当前最小值指针 minIdx:</span>
+              <span class="px-2.5 py-1 rounded-lg font-mono font-bold ${
+                step.minIdx >= 0 ? 'bg-violet-600 text-white' : 'bg-white text-slate-400 border border-slate-200'
+              }">${step.minIdx >= 0 ? `${step.minIdx} (${A[step.minIdx].label})` : '-'}</span>
+            </div>
+            <span class="text-slate-500">已归位前缀: ${step.sortedEnd >= 0 ? `[0..${step.sortedEnd}]` : '暂无'}</span>
+          </div>
+        `;
+      }
+
+      const bars = A.map((item, idx) => {
+        const isHole = step.holeIdx === idx;
+        const isSwap = step.swapping.includes(idx);
+        const isComp = step.comparing.includes(idx);
+        const isMin = ch === 'selection' && step.minIdx === idx;
+        let isSorted = false;
+        if (ch === 'insertion' || ch === 'binary_insertion' || ch === 'selection') isSorted = idx <= step.sortedEnd;
+        if (ch === 'bubble') isSorted = idx >= step.sortedFrom;
+
+        let barColor = 'bg-blue-500 border-blue-600 text-white';
+        if (isSorted) barColor = 'bg-emerald-500 border-emerald-600 text-white';
+        if (isMin) barColor = 'bg-violet-500 border-violet-600 text-white';
+        if (isComp) barColor = 'bg-amber-400 border-amber-500 text-slate-900';
+        if (isSwap) barColor = 'bg-rose-500 border-rose-600 text-white';
+        if (isHole) barColor = 'bg-violet-50 border-2 border-dashed border-violet-500 text-violet-400 hole-pulse';
+
+        const h = calcBarHeight(item.val, A);
+
+        // 指针标签收集
+        const ptrTags = [];
+        if (step.pointers) {
+          Object.entries(step.pointers).forEach(([k, v]) => {
+            if (v === idx) ptrTags.push(k);
+          });
+        }
+
+        return `
+          <div class="flex-1 min-w-[36px] max-w-[74px] flex flex-col items-center justify-end">
+            <div class="text-[11px] font-mono font-bold mb-1 ${isHole ? 'text-violet-500' : 'text-slate-700'}">
+              ${isHole ? '空位' : item.label}
+            </div>
+            <div class="w-full rounded-t-lg border bar-transition flex items-end justify-center pb-1 ${barColor}" style="height:${h}px">
+            </div>
+            <div class="w-full text-center text-[10px] font-mono text-slate-400 border-t border-slate-200 pt-1">${idx}</div>
+            <div class="h-6 mt-0.5 flex flex-wrap justify-center gap-0.5">
+              ${ptrTags.map(p => {
+                let pCls = 'bg-slate-800 text-white';
+                if (p === 'low') pCls = 'bg-blue-600 text-white';
+                if (p === 'mid') pCls = 'bg-amber-500 text-white';
+                if (p === 'high') pCls = 'bg-rose-600 text-white';
+                if (p === 'minIdx') pCls = 'bg-violet-600 text-white';
+                return `<span class="px-1 rounded text-[10px] font-mono font-semibold leading-4 ${pCls}">${p}</span>`;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        ${topStrip}
+        <div class="w-full overflow-x-auto custom-scroll pb-1">
+          <div class="flex items-end justify-center gap-1.5 sm:gap-2.5 min-w-[320px] pt-2 px-2">
+            ${bars}
+          </div>
+        </div>
+      `;
+    }
+
+    // (2) 希尔排序专属舞台（同组色彩 + 组标签 + 暂存槽）
+    function renderShellStage(step) {
+      const A = step.arr;
+      const d = step.d || 1;
+
+      const topStrip = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-slate-600">当前增量:</span>
+            <span class="px-2.5 py-0.5 rounded-lg font-mono font-bold bg-indigo-600 text-white">d = ${d}</span>
+            <span class="text-slate-400 font-mono">（序列: ${step.increments.join(' → ')}）</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-slate-600">暂存 temp:</span>
+            <span class="px-2.5 py-0.5 rounded-lg font-mono font-bold ${step.temp ? 'bg-violet-600 text-white' : 'bg-white text-slate-400 border border-dashed border-slate-300'}">
+              ${step.temp ? step.temp.label : '空'}
+            </span>
+          </div>
+        </div>
+      `;
+
+      const bars = A.map((item, idx) => {
+        const g = idx % d;
+        const palette = SHELL_GROUP_COLORS[g % SHELL_GROUP_COLORS.length];
+        const isActiveGroup = step.activeGroup === -1 || step.activeGroup === g;
+        const isComp = step.comparing.includes(idx);
+        const isSwap = step.swapping.includes(idx);
+        const isHole = step.holeIdx === idx;
+        const h = calcBarHeight(item.val, A);
+
+        let barStyle = `background-color:${palette.bar}; border-color:${palette.border}; opacity:${isActiveGroup ? 1 : 0.35};`;
+        let extraCls = '';
+        if (step.sortedAll) {
+          barStyle = 'background-color:#10B981; border-color:#059669;';
+        } else if (isHole) {
+          barStyle = '';
+          extraCls = 'bg-violet-50 border-2 border-dashed border-violet-500 hole-pulse';
+        } else if (isSwap) {
+          barStyle = 'background-color:#F43F5E; border-color:#E11D48;';
+        } else if (isComp) {
+          barStyle = 'background-color:#F59E0B; border-color:#D97706;';
+        }
+
+        return `
+          <div class="flex-1 min-w-[34px] max-w-[68px] flex flex-col items-center justify-end">
+            <span class="mb-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono font-semibold border"
+              style="background:${palette.bg}; color:${palette.text}; border-color:${palette.border}; opacity:${isActiveGroup ? 1 : 0.45}">
+              组${g}
+            </span>
+            <div class="text-[11px] font-mono font-bold mb-1 text-slate-800">${isHole ? '空' : item.label}</div>
+            <div class="w-full rounded-t-lg border bar-transition ${extraCls}" style="height:${h}px; ${barStyle}"></div>
+            <div class="w-full text-center text-[10px] font-mono text-slate-400 border-t border-slate-200 pt-1">${idx}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        ${topStrip}
+        <div class="w-full overflow-x-auto custom-scroll pb-1">
+          <div class="flex items-end justify-center gap-1.5 sm:gap-2 min-w-[340px] px-2">
+            ${bars}
+          </div>
+        </div>
+      `;
+    }
+
+    // (3) 快速排序专属舞台（枢轴槽 + 挖坑闪烁 + 划分递归树）
+    function renderQuickStage(step) {
+      const A = step.arr;
+      const fixedSet = new Set(step.fixed);
+      const [rL, rR] = step.range || [-1, -1];
+
+      const topStrip = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-slate-600">当前枢轴槽 pivot:</span>
+            <span class="px-3 py-1 rounded-lg font-mono font-bold text-sm ${
+              step.pivot ? 'bg-violet-600 text-white shadow-sm' : 'bg-white text-slate-400 border border-dashed border-slate-300'
+            }">${step.pivot ? step.pivot.label : '无'}</span>
+          </div>
+          <div class="flex items-center gap-2 font-mono">
+            <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
+              当前划分区间: ${rL >= 0 ? `[${rL}..${rR}]` : '全部完成'}
+            </span>
+            ${step.holeIdx >= 0 ? `<span class="px-2 py-0.5 rounded bg-violet-100 text-violet-800 font-bold">当前坑位: ${step.holeIdx}</span>` : ''}
+          </div>
+        </div>
+      `;
+
+      const bars = A.map((item, idx) => {
+        const inRange = rL >= 0 && idx >= rL && idx <= rR;
+        const isFixed = fixedSet.has(idx);
+        const isHole = step.holeIdx === idx;
+        const isSwap = step.swapping.includes(idx);
+        const isComp = step.comparing.includes(idx);
+        const h = calcBarHeight(item.val, A);
+
+        let barCls = inRange ? 'bg-blue-500 border-blue-600' : 'bg-slate-300 border-slate-400 opacity-50';
+        if (isFixed) barCls = 'bg-emerald-500 border-emerald-600 opacity-100';
+        if (isComp) barCls = 'bg-amber-400 border-amber-500 opacity-100';
+        if (isSwap) barCls = 'bg-rose-500 border-rose-600 opacity-100';
+        if (isHole) barCls = 'bg-violet-50 border-2 border-dashed border-violet-600 hole-pulse opacity-100';
+
+        const ptrs = [];
+        if (step.low === idx) ptrs.push({ name: 'low', cls: 'bg-blue-600 text-white' });
+        if (step.high === idx) ptrs.push({ name: 'high', cls: 'bg-rose-600 text-white' });
+
+        return `
+          <div class="flex-1 min-w-[34px] max-w-[68px] flex flex-col items-center justify-end">
+            <div class="text-[11px] font-mono font-bold mb-1 ${isHole ? 'text-violet-700' : 'text-slate-700'}">
+              ${isHole ? '坑位' : item.label}
+            </div>
+            <div class="w-full rounded-t-lg border bar-transition ${barCls}" style="height:${h}px"></div>
+            <div class="w-full text-center text-[10px] font-mono text-slate-400 border-t border-slate-200 pt-1">${idx}</div>
+            <div class="h-6 mt-0.5 flex justify-center gap-0.5">
+              ${ptrs.map(p => `<span class="px-1 rounded text-[10px] font-mono font-bold leading-4 ${p.cls}">${p.name}</span>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 划分递归树/子区间历史卡片
+      const maxDepth = Math.max(0, ...step.treeNodes.map(x => x.depth));
+      let treeHTML = '';
+      if (step.treeNodes.length > 0) {
+        const rows = [];
+        for (let dp = 0; dp <= maxDepth; dp++) {
+          const nodes = step.treeNodes.filter(x => x.depth === dp);
+          rows.push(`
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-mono text-slate-400 w-10">层 ${dp + 1}:</span>
+              ${nodes.map(nd => `
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-mono border ${
+                  nd.done
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-violet-50 border-violet-300 text-violet-800 font-bold'
+                }">
+                  [${nd.L}..${nd.R}] ${nd.pivotPos !== null ? `→ 枢轴 ${nd.pivotVal}@${nd.pivotPos}` : `枢轴 ${nd.pivotVal} 划分中`}
+                </span>
+              `).join('')}
+            </div>
+          `);
+        }
+        treeHTML = `
+          <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+            <div class="text-[11px] font-bold text-slate-600">划分递归树（绿色表示枢轴已落入最终位置）：</div>
+            ${rows.join('')}
+          </div>
+        `;
+      }
+
+      return `
+        ${topStrip}
+        <div class="w-full overflow-x-auto custom-scroll">
+          <div class="flex items-end justify-center gap-1.5 sm:gap-2 min-w-[340px] px-2">${bars}</div>
+        </div>
+        ${treeHTML}
+      `;
+    }
+
+    // (4) 堆排序专属舞台（SVG 完全二叉树 + 下方 1-indexed 数组联动）
+    function renderHeapStage(step) {
+      const A = step.arr; // 1..n
+      const n = A.length - 1;
+      const heapSize = step.heapSize;
+
+      // 计算完全二叉树节点坐标 (viewBox 640 x 250)
+      const W = 640, H = 240;
+      const levels = Math.floor(Math.log2(Math.max(1, n))) + 1;
+      const pos = {};
+      for (let i = 1; i <= n; i++) {
+        const lv = Math.floor(Math.log2(i)); // 0-based
+        const indexInLevel = i - Math.pow(2, lv);
+        const totalInLevel = Math.pow(2, lv);
+        const x = ((indexInLevel + 0.5) / totalInLevel) * (W - 40) + 20;
+        const y = 30 + (levels > 1 ? (lv / (levels - 1)) * (H - 60) : 80);
+        pos[i] = { x, y };
+      }
+
+      let edgesSVG = '';
+      for (let i = 2; i <= n; i++) {
+        const p = Math.floor(i / 2);
+        const inHeap = i <= heapSize;
+        edgesSVG += `<line x1="${pos[p].x}" y1="${pos[p].y}" x2="${pos[i].x}" y2="${pos[i].y}"
+          stroke="${inHeap ? '#94A3B8' : '#E2E8F0'}" stroke-width="${inHeap ? 2 : 1.5}" ${inHeap ? '' : 'stroke-dasharray="4 3"'} />`;
+      }
+
+      let nodesSVG = '';
+      for (let i = 1; i <= n; i++) {
+        const item = A[i];
+        const inHeap = i <= heapSize;
+        const isSwap = step.swapping.includes(i);
+        const isComp = step.comparing.includes(i);
+        const isActive = step.activeNode === i;
+
+        let fill = inHeap ? '#EFF6FF' : '#ECFDF5';
+        let stroke = inHeap ? '#3B82F6' : '#10B981';
+        let textFill = inHeap ? '#1E3A8A' : '#065F46';
+
+        if (isActive) { fill = '#EDE9FE'; stroke = '#7C3AED'; textFill = '#4C1D95'; }
+        if (isComp) { fill = '#FEF3C7'; stroke = '#D97706'; textFill = '#92400E'; }
+        if (isSwap) { fill = '#FFE4E6'; stroke = '#E11D48'; textFill = '#881337'; }
+
+        nodesSVG += `
+          <g>
+            <circle cx="${pos[i].x}" cy="${pos[i].y}" r="20" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />
+            <text x="${pos[i].x}" y="${pos[i].y + 4}" text-anchor="middle" font-size="12" font-weight="700" font-family="JetBrains Mono, monospace" fill="${textFill}">${item.label}</text>
+            <text x="${pos[i].x}" y="${pos[i].y - 24}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="#64748B">${i}</text>
+          </g>
+        `;
+      }
+
+      const phaseBadge = step.phase === 'build'
+        ? `<span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-semibold">阶段一：自底向上建堆</span>`
+        : step.phase === 'sort'
+          ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold">阶段二：堆顶出堆 & 下坠调整（当前堆长 ${heapSize}）</span>`
+          : `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">排序完成</span>`;
+
+      const arrayBoxes = A.slice(1).map((item, idx0) => {
+        const idx = idx0 + 1;
+        const inHeap = idx <= heapSize;
+        const isSwap = step.swapping.includes(idx);
+        const isComp = step.comparing.includes(idx);
+        const isActive = step.activeNode === idx;
+        let cls = inHeap ? 'bg-blue-50 border-blue-300 text-blue-900' : 'bg-emerald-100 border-emerald-400 text-emerald-900';
+        if (isActive) cls = 'bg-violet-100 border-violet-500 text-violet-900 ring-2 ring-violet-200';
+        if (isComp) cls = 'bg-amber-100 border-amber-500 text-amber-900';
+        if (isSwap) cls = 'bg-rose-100 border-rose-500 text-rose-900';
+        return `
+          <div class="flex flex-col items-center">
+            <div class="w-11 h-10 rounded-lg border-2 flex items-center justify-center font-mono text-xs font-bold ${cls}">${item.label}</div>
+            <span class="text-[10px] font-mono text-slate-400 mt-0.5">${idx}</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+          ${phaseBadge}
+          <div class="flex items-center gap-2">
+            <span class="text-slate-600 font-semibold">暂存 A[0]:</span>
+            <span class="px-2.5 py-0.5 rounded-md font-mono font-bold ${step.temp ? 'bg-violet-600 text-white' : 'bg-white text-slate-400 border border-dashed border-slate-300'}">${step.temp ? step.temp.label : '空'}</span>
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto custom-scroll bg-slate-50/70 rounded-xl border border-slate-200 p-2">
+          <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[460px] h-56 sm:h-60">${edgesSVG}${nodesSVG}</svg>
+        </div>
+
+        <div class="mt-3">
+          <div class="text-[11px] font-semibold text-slate-500 mb-1.5">1-indexed 顺序存储数组 A[1..${n}]（绿色为已确定的最终位置）：</div>
+          <div class="flex flex-wrap gap-1.5">${arrayBoxes}</div>
+        </div>
+      `;
+    }
+
+    // (5) 二路归并排序专属舞台（上方分治树 + 下方主数组 A[] 与辅助数组 B[] 三指针）
+    function renderMergeStage(step) {
+      const A = step.arr;
+      const B = step.aux;
+      const ar = step.activeRange;
+      const mergedSet = new Set(step.mergedKeys);
+
+      // 分治树视图
+      const treeHTML = step.treeLevels.map((lv, d) => `
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          ${lv.map(nd => {
+            const key = `${nd.l}-${nd.r}`;
+            const isCur = ar && ar.l === nd.l && ar.r === nd.r;
+            const isDone = nd.l === nd.r || mergedSet.has(key);
+            let cls = 'bg-slate-50 border-slate-200 text-slate-500';
+            if (isDone) cls = 'bg-emerald-50 border-emerald-300 text-emerald-800';
+            if (isCur) cls = 'bg-indigo-600 border-indigo-700 text-white font-bold shadow-sm scale-105';
+            return `<span class="px-2 py-0.5 rounded-md border text-[11px] font-mono transition ${cls}">[${nd.l}..${nd.r}]</span>`;
+          }).join('')}
+        </div>
+      `).join('');
+
+      const renderCellRow = (arr, isAux) => arr.map((item, idx) => {
+        const inLeft = ar && idx >= ar.l && idx <= ar.mid;
+        const inRight = ar && idx >= ar.mid + 1 && idx <= ar.r;
+        let cls = 'bg-slate-50 border-slate-200 text-slate-600';
+        if (step.done && !isAux) cls = 'bg-emerald-100 border-emerald-400 text-emerald-900';
+        else if (inLeft) cls = 'bg-blue-50 border-blue-300 text-blue-900';
+        else if (inRight) cls = 'bg-violet-50 border-violet-300 text-violet-900';
+
+        if (isAux && step.comparing.includes(idx)) cls = 'bg-amber-100 border-amber-500 text-amber-900 ring-2 ring-amber-200';
+        if (!isAux && step.writing === idx) cls = 'bg-rose-100 border-rose-500 text-rose-900 ring-2 ring-rose-200';
+
+        const ptrs = [];
+        if (isAux && step.ptrI === idx) ptrs.push({ n: 'i', c: 'bg-blue-600 text-white' });
+        if (isAux && step.ptrJ === idx) ptrs.push({ n: 'j', c: 'bg-violet-600 text-white' });
+        if (!isAux && step.ptrK === idx) ptrs.push({ n: 'k', c: 'bg-rose-600 text-white' });
+
+        return `
+          <div class="flex flex-col items-center">
+            <div class="w-11 h-10 rounded-lg border-2 flex items-center justify-center font-mono text-xs font-bold ${cls}">
+              ${item ? item.label : '-'}
+            </div>
+            <span class="text-[10px] font-mono text-slate-400">${idx}</span>
+            <div class="h-4 flex gap-0.5">${ptrs.map(p => `<span class="px-1 rounded text-[10px] font-mono font-bold ${p.c}">${p.n}</span>`).join('')}</div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 mb-4">
+          <div class="text-[11px] font-bold text-slate-600 text-center mb-1">分治归并树（蓝色为当前正在归并的区间）</div>
+          ${treeHTML}
+        </div>
+
+        <div class="space-y-3">
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-bold text-slate-700">主数组 A[]（写回指针 <span class="font-mono text-rose-600">k</span>）</span>
+              ${ar ? `<span class="text-[11px] font-mono text-slate-500">左段 [${ar.l}..${ar.mid}] + 右段 [${ar.mid+1}..${ar.r}]</span>` : ''}
+            </div>
+            <div class="flex flex-wrap gap-1.5">${renderCellRow(A, false)}</div>
+          </div>
+
+          <div class="pt-2 border-t border-dashed border-slate-200">
+            <div class="text-xs font-bold text-slate-700 mb-1.5">
+              辅助数组 B[]（O(n) 额外空间 · 左指针 <span class="font-mono text-blue-600">i</span> / 右指针 <span class="font-mono text-violet-600">j</span>）
+            </div>
+            <div class="flex flex-wrap gap-1.5">${renderCellRow(B, true)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // (6) 基数排序 LSD 专属舞台（高亮数位 + 0~9 十个链队列桶）
+    function renderRadixStage(step) {
+      const A = step.arr;
+      const d = step.maxDigits;
+      const p = step.digitPos; // 0=个位
+
+      // 将数字按 maxDigits 补零并高亮当前位
+      const formatDigits = (item) => {
+        const s = String(item.val).padStart(d, '0');
+        const hiIdx = p >= 0 ? d - 1 - p : -1;
+        return s.split('').map((ch, idx) =>
+          idx === hiIdx
+            ? `<span class="text-rose-600 underline decoration-2 font-extrabold bg-rose-100 rounded px-0.5">${ch}</span>`
+            : `<span>${ch}</span>`
+        ).join('') + (item.tag ? `<sup class="text-[9px] text-indigo-600">${item.tag}</sup>` : '');
+      };
+
+      const arrStrip = A.map((item, idx) => {
+        const isAct = step.activeArrIdx === idx;
+        return `
+          <div class="px-2.5 py-1.5 rounded-lg border-2 font-mono text-xs font-semibold transition ${
+            step.phase === 'done'
+              ? 'bg-emerald-50 border-emerald-400 text-emerald-900'
+              : isAct
+                ? 'bg-amber-100 border-amber-500 text-amber-950 scale-105 shadow-sm'
+                : 'bg-white border-slate-200 text-slate-800'
+          }">${formatDigits(item)}</div>
+        `;
+      }).join('');
+
+      const bucketsHTML = step.buckets.map((bucket, r) => {
+        const isAct = step.activeBucket === r;
+        return `
+          <div class="rounded-xl border-2 p-2 flex flex-col min-h-[116px] transition ${
+            isAct ? 'border-indigo-500 bg-indigo-50/50 shadow-sm' : 'border-slate-200 bg-slate-50/70'
+          }">
+            <div class="text-center font-mono text-xs font-bold pb-1 mb-1.5 border-b ${
+              isAct ? 'text-indigo-700 border-indigo-200' : 'text-slate-600 border-slate-200'
+            }">桶 ${r}</div>
+            <div class="flex flex-col gap-1 flex-1">
+              ${bucket.length === 0
+                ? `<span class="text-[10px] text-slate-300 text-center my-auto font-mono">空</span>`
+                : bucket.map(it => `
+                    <div class="text-center py-0.5 px-1 rounded bg-white border border-slate-200 font-mono text-[11px] font-semibold text-slate-800 shadow-2xs">
+                      ${formatDigits(it)}
+                    </div>
+                  `).join('')
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
+              <span class="font-bold text-slate-700">当前数组序列（高位补 0 便于观察数位）：</span>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">
+                O(d(n+r)) ｜ d=${d}位, n=${A.length}, r=10
+              </span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">${arrStrip}</div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold text-slate-700 mb-2">0 ~ 9 号链队列桶（先进先出 FIFO，队尾入、队头出）：</div>
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">${bucketsHTML}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 模块 (十) 外部排序（三大交互子实验室）
+    // =========================================================================
+    function initExternalLabsIfNeeded() {
+      if (!state.loserState) resetLoserTree();
+      if (!state.replState) resetReplacementLab();
+    }
+
+    // --- 实验室 2：败者树逻辑 (k = 4) ---
+    function resetLoserTree() {
+      const runs = [
+        [10, 15, 28, 42],
+        [9, 20, 31, 50],
+        [6, 12, 19, 38],
+        [8, 17, 25, 45]
+      ];
+      const ptrs = [0, 0, 0, 0];
+      const b = runs.map((r, idx) => r[0]);
+      const k = 4;
+      const ls = new Array(k).fill(-1); // -1 表示极小哨兵 -∞
+
+      function adjust(s) {
+        let t = Math.floor((s + k) / 2);
+        while (t > 0) {
+          if (ls[t] !== -1) {
+            const curVal = b[s];
+            const loserVal = b[ls[t]];
+            if (curVal > loserVal) {
+              const tmp = s;
+              s = ls[t];
+              ls[t] = tmp;
+            }
+          } else {
+            // 初始哨兵 -∞ 永远胜出，s 留作败者
+            ls[t] = s;
+            s = -1;
+            break;
+          }
+          t = Math.floor(t / 2);
+        }
+        ls[0] = s;
+      }
+
+      // 标准初始化：用虚拟最小哨兵初始化 ls，再从 k-1 到 0 调用 adjust
+      // 为避免哨兵复杂性，直接用经典做法：b[k] = -Infinity, ls 填 k
+      b.push(-Infinity);
+      ls.fill(k);
+      function stdAdjust(s) {
+        let t = Math.floor((s + k) / 2);
+        while (t > 0) {
+          if (b[s] > b[ls[t]]) {
+            const tmp = s;
+            s = ls[t];
+            ls[t] = tmp;
+          }
+          t = Math.floor(t / 2);
+        }
+        ls[0] = s;
+      }
+      for (let i = k - 1; i >= 0; i--) stdAdjust(i);
+
+      state.loserState = {
+        k, runs, ptrs, b, ls,
+        output: [],
+        lastPath: [],
+        lastComparisons: 0,
+        log: '败者树初始化完毕！内部结点 ls[1..3] 记录各自比赛的【败者归并段号】，顶部的 ls[0] 记录全局【最终胜者】！'
+      };
+    }
+
+    function stepLoserTree() {
+      const st = state.loserState;
+      const { k, runs, ptrs, b, ls } = st;
+      const winRun = ls[0];
+      if (b[winRun] === Infinity) {
+        st.log = '全部 4 个归并段均已归并完毕！';
+        return;
+      }
+      const winVal = b[winRun];
+      st.output.push(winVal);
+
+      // 从胜者对应归并段读入下一个元素
+      ptrs[winRun]++;
+      const nextVal = ptrs[winRun] < runs[winRun].length ? runs[winRun][ptrs[winRun]] : Infinity;
+      b[winRun] = nextVal;
+
+      // 沿父路径向上调整
+      let s = winRun;
+      let t = Math.floor((s + k) / 2);
+      const path = [];
+      let compCnt = 0;
+      const trace = [];
+
+      while (t > 0) {
+        path.push(t);
+        compCnt++;
+        const oldLoser = ls[t];
+        if (b[s] > b[oldLoser]) {
+          trace.push(`ls[${t}]: 新晋(${formatInf(b[s])}) > 原败者R${oldLoser}(${formatInf(b[oldLoser])}) → 留下作败者，R${oldLoser}胜出上行`);
+          const tmp = s;
+          s = oldLoser;
+          ls[t] = tmp;
+        } else {
+          trace.push(`ls[${t}]: 新晋(${formatInf(b[s])}) ≤ 原败者R${oldLoser}(${formatInf(b[oldLoser])}) → 继续胜出上行`);
+        }
+        t = Math.floor(t / 2);
+      }
+      ls[0] = s;
+      st.lastPath = path;
+      st.lastComparisons = compCnt;
+      st.log = `输出全局最小 ${winVal}（来自 R${winRun}），读入新元素 ${formatInf(nextVal)}；仅经 ${compCnt} 次比较（⌈log₂4⌉=2）：${trace.join('；')}。新冠军为 R${ls[0]}(${formatInf(b[ls[0]])})。`;
+    }
+
+    function formatInf(v) {
+      return v === Infinity ? '∞' : String(v);
+    }
+
+    // --- 实验室 3A：置换-选择排序 (容量 w = 3) ---
+    function resetReplacementLab() {
+      const stream = [51, 49, 39, 46, 38, 29, 14, 61, 15, 30, 1, 48, 52, 3, 63, 27, 4, 13, 89, 24];
+      const w = 3;
+      const wa = stream.slice(0, w).map(v => ({ val: v, frozen: false }));
+      state.replState = {
+        w,
+        stream,
+        nextIdx: w,
+        wa,
+        minimax: -Infinity,
+        runs: [[]],
+        done: false,
+        log: `初始化：从输入流读入前 ${w} 个元素装满内存工作区 WA（容量=3），准备生成第 1 个初始归并段。`
+      };
+    }
+
+    function stepReplacementLab() {
+      const st = state.replState;
+      if (st.done) return;
+
+      // 找到未冻结元素中的最小值
+      const active = st.wa.filter(x => !x.frozen);
+      if (active.length === 0) {
+        if (st.wa.length === 0) {
+          st.done = true;
+          st.log = '全部输入记录处理完毕！观察生成的归并段长度，平均可达内存容量的 2 倍（2w = 6）！';
+          return;
+        }
+        // 解冻开启新归并段
+        st.wa.forEach(x => { x.frozen = false; });
+        st.minimax = -Infinity;
+        st.runs.push([]);
+        st.log = `WA 中所有元素均已冻结（都小于 MINIMAX），第 ${st.runs.length - 1} 个归并段结束！全部解冻，开启第 ${st.runs.length} 个归并段。`;
+        return;
+      }
+
+      let minItem = active[0];
+      for (const it of active) if (it.val < minItem.val) minItem = it;
+      const idxInWa = st.wa.indexOf(minItem);
+
+      // 输出到当前归并段，更新 MINIMAX
+      const curRun = st.runs[st.runs.length - 1];
+      curRun.push(minItem.val);
+      st.minimax = minItem.val;
+
+      let msg = `从 WA 未冻结区选出最小元素 ${minItem.val} 输出至归并段 R${st.runs.length}，更新 MINIMAX = ${st.minimax}。`;
+
+      // 从输入流补入新元素
+      if (st.nextIdx < st.stream.length) {
+        const incoming = st.stream[st.nextIdx++];
+        const isFrozen = incoming < st.minimax;
+        st.wa[idxInWa] = { val: incoming, frozen: isFrozen };
+        msg += ` 读入新记录 ${incoming}：${isFrozen ? `因为 ${incoming} < MINIMAX(${st.minimax})，被【冻结】留待下一段！` : `因为 ${incoming} ≥ MINIMAX(${st.minimax})，保持活跃可加入当前段。`}`;
+      } else {
+        st.wa.splice(idxInWa, 1);
+        msg += ' 输入流已空，WA 中不再补入新元素。';
+        if (st.wa.length === 0) {
+          st.done = true;
+          msg += ' 置换-选择排序全部完成！';
+        }
+      }
+      st.log = msg;
+    }
+
+    // --- 实验室 3B：最佳归并树 (k 叉哈夫曼树 + 虚段计算) ---
+    function computeOptimalMergeTree(weightsStr, kVal) {
+      const k = Math.max(2, Math.min(6, parseInt(kVal, 10) || 3));
+      const raw = weightsStr.split(/[,，\s]+/).map(Number).filter(v => Number.isFinite(v) && v > 0);
+      if (raw.length < 2) return null;
+
+      const r = raw.length;
+      const rem = (r - 1) % (k - 1);
+      const virtualCount = rem === 0 ? 0 : (k - 1) - rem;
+
+      let nodeId = 0;
+      const pool = raw.map(w => ({ id: nodeId++, weight: w, isVirtual: false, isLeaf: true, children: [] }));
+      for (let i = 0; i < virtualCount; i++) {
+        pool.push({ id: nodeId++, weight: 0, isVirtual: true, isLeaf: true, children: [] });
+      }
+
+      let wpl = 0;
+      while (pool.length > 1) {
+        pool.sort((a, b) => a.weight - b.weight || (a.isVirtual ? -1 : 1));
+        const picked = pool.splice(0, k);
+        const sum = picked.reduce((acc, c) => acc + c.weight, 0);
+        wpl += sum;
+        pool.push({
+          id: nodeId++,
+          weight: sum,
+          isVirtual: false,
+          isLeaf: false,
+          children: picked
+        });
+      }
+
+      return { root: pool[0], r, k, rem, virtualCount, wpl, totalMergeIO: 2 * wpl };
+    }
+
+    function renderOptimalTreeSVG(root) {
+      // 后序分配叶子 x 坐标，父节点取子节点的平均 x
+      let leafX = 0;
+      let maxDepth = 0;
+      function assignLayout(node, depth) {
+        maxDepth = Math.max(maxDepth, depth);
+        node.depth = depth;
+        if (node.children.length === 0) {
+          node.lx = leafX++;
+        } else {
+          node.children.forEach(c => assignLayout(c, depth + 1));
+          const first = node.children[0].lx;
+          const last = node.children[node.children.length - 1].lx;
+          node.lx = (first + last) / 2;
+        }
+      }
+      assignLayout(root, 0);
+
+      const W = Math.max(560, leafX * 52 + 40);
+      const H = Math.max(220, (maxDepth + 1) * 68 + 20);
+      const xScale = (lx) => 30 + (leafX > 1 ? (lx / (leafX - 1)) * (W - 60) : W / 2);
+      const yScale = (d) => 30 + (maxDepth > 0 ? (d / maxDepth) * (H - 64) : 60);
+
+      let edges = '', nodes = '';
+      function draw(node) {
+        const nx = xScale(node.lx), ny = yScale(node.depth);
+        node.children.forEach(c => {
+          const cx = xScale(c.lx), cy = yScale(c.depth);
+          edges += `<line x1="${nx}" y1="${ny}" x2="${cx}" y2="${cy}" stroke="${c.isVirtual ? '#CBD5E1' : '#94A3B8'}" stroke-width="1.8" ${c.isVirtual ? 'stroke-dasharray="4 3"' : ''}/>`;
+          draw(c);
+        });
+
+        let fill = '#EEF2FF', stroke = '#4F46E5', textFill = '#312E81';
+        if (node.isLeaf && !node.isVirtual) { fill = '#ECFDF5'; stroke = '#10B981'; textFill = '#065F46'; }
+        if (node.isVirtual) { fill = '#F8FAFC'; stroke = '#94A3B8'; textFill = '#64748B'; }
+
+        nodes += `
+          <g>
+            <circle cx="${nx}" cy="${ny}" r="${node.isLeaf ? 16 : 18}" fill="${fill}" stroke="${stroke}" stroke-width="2" ${node.isVirtual ? 'stroke-dasharray="3 2"' : ''}/>
+            <text x="${nx}" y="${ny + 4}" text-anchor="middle" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace" fill="${textFill}">${node.isVirtual ? '虚0' : node.weight}</text>
+          </g>
+        `;
+      }
+      draw(root);
+
+      return `<svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[500px] h-64">${edges}${nodes}</svg>`;
+    }
+
+    function renderExternalPage() {
+      const container = document.getElementById('appContent');
+      const tab = state.extSubTab;
+
+      let labContent = '';
+
+      if (tab === 'io') {
+        const { r, k, B } = state.extIO;
+        const S = Math.ceil(Math.log(Math.max(1, r)) / Math.log(Math.max(2, k)));
+        const initIO = 2 * B;
+        const mergeIO = 2 * B * S;
+        const totalIO = 2 * B * (S + 1);
+
+        labContent = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+              <h3 class="text-base font-bold text-slate-900">多路平衡归并 I/O 参数调节</h3>
+              <div class="space-y-3 text-xs">
+                <div>
+                  <div class="flex justify-between mb-1"><span class="font-semibold text-slate-700">初始归并段数 r</span><span class="font-mono font-bold text-indigo-600">${r} 个</span></div>
+                  <input id="extRSlider" type="range" min="2" max="64" value="${r}" class="w-full accent-indigo-600"/>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="font-semibold text-slate-700">归并路数 k（k 路平衡归并）</span><span class="font-mono font-bold text-indigo-600">${k} 路</span></div>
+                  <input id="extKSlider" type="range" min="2" max="16" value="${k}" class="w-full accent-indigo-600"/>
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1"><span class="font-semibold text-slate-700">待排文件总磁盘块数 B</span><span class="font-mono font-bold text-indigo-600">${B} 块</span></div>
+                  <input id="extBSlider" type="range" min="20" max="1000" step="10" value="${B}" class="w-full accent-indigo-600"/>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                  <div class="text-[11px] text-indigo-700">归并趟数 S = ⌈logₖ r⌉</div>
+                  <div class="text-2xl font-mono font-bold text-indigo-900 mt-0.5">${S} 趟</div>
+                </div>
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <div class="text-[11px] text-emerald-700">总读写 I/O = 2B(S+1)</div>
+                  <div class="text-2xl font-mono font-bold text-emerald-900 mt-0.5">${totalIO} 次</div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                <div>• 生成初始归并段 I/O：读 ${B} 块 + 写 ${B} 块 = <strong>${initIO} 次</strong></div>
+                <div>• ${S} 趟 ${k}-路归并 I/O：每趟读写 2B = ${2*B} 次，共 <strong>${mergeIO} 次</strong></div>
+                <div>• <strong>核心结论</strong>：增大归并路数 k 或减少初始归并段数 r，均可降低归并趟数 S，从而大幅减少磁盘 I/O！但 k 过大会使单个输入缓冲区变小且内部归并比较增多（需引入败者树）。</div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between">
+              <div>
+                <h3 class="text-base font-bold text-slate-900 mb-3">外存 ↔ 内存多路归并缓冲架构图</h3>
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center text-center text-xs">
+                    <div class="p-3 rounded-xl bg-white border border-slate-300 space-y-1.5">
+                      <div class="font-bold text-slate-800">外存：${r} 个归并段</div>
+                      <div class="flex flex-wrap justify-center gap-1">
+                        ${Array.from({ length: Math.min(r, 8) }, (_, i) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px]">R${i+1}</span>`).join('')}
+                        ${r > 8 ? `<span class="text-[10px] text-slate-400">...R${r}</span>` : ''}
+                      </div>
+                      <div class="text-[10px] text-slate-500">每次按块读入内存</div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-indigo-50 border-2 border-indigo-300 space-y-2">
+                      <div class="font-bold text-indigo-900">内存缓冲工作区</div>
+                      <div class="p-2 rounded-lg bg-white border border-indigo-200">
+                        <div class="font-semibold text-indigo-700">${k} 个输入缓冲区</div>
+                        <div class="text-[10px] text-slate-500">每路 1 个，空了才触发读 I/O</div>
+                      </div>
+                      <div class="text-indigo-600 font-bold">↓ 内部 ${k} 路归并（败者树） ↓</div>
+                      <div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200">
+                        <div class="font-semibold text-emerald-700">1 个输出缓冲区</div>
+                        <div class="text-[10px] text-slate-500">写满 1 块才触发写 I/O</div>
+                      </div>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 space-y-1.5">
+                      <div class="font-bold text-emerald-900">外存：新有序归并段</div>
+                      <div class="text-lg font-mono font-bold text-emerald-700">${Math.ceil(r / k)} 个</div>
+                      <div class="text-[10px] text-emerald-700">经 ${S} 趟归并最终合并为 1 个全局有序文件</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 leading-relaxed">
+                <strong>408 必记公式：</strong>总时间 = 内部排序时间 + 外存读写时间（主导） + 内部归并时间。<br/>
+                若采用普通 k 路归并，每选出 1 个元素需比较 <strong>k - 1</strong> 次，内部总比较次数为 <strong>S · (n - 1) · (k - 1)</strong>，随 k 增大而增加；引入<strong>败者树</strong>后降为 <strong>⌈log₂k⌉</strong>，内部比较总数 <strong>⌈log₂r⌉ · (n - 1)</strong> 竟然与 k 无关！
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (tab === 'loser') {
+        const st = state.loserState;
+        const { b, ls, runs, ptrs, lastPath } = st;
+        const isHi = (idx) => lastPath.includes(idx);
+
+        // SVG 败者树 (k=4): ls[0]顶部，ls[1]根，ls[2],ls[3]中间，b[0..3]叶子
+        const svgLoser = `
+          <svg viewBox="0 0 540 255" class="w-full min-w-[420px] h-64">
+            <!-- 连线 -->
+            <line x1="270" y1="36" x2="270" y2="82" stroke="#10B981" stroke-width="2.5"/>
+            <line x1="270" y1="82" x2="155" y2="146" stroke="${isHi(1) && isHi(2) ? '#F59E0B' : '#94A3B8'}" stroke-width="2"/>
+            <line x1="270" y1="82" x2="385" y2="146" stroke="${isHi(1) && isHi(3) ? '#F59E0B' : '#94A3B8'}" stroke-width="2"/>
+            <line x1="155" y1="146" x2="95" y2="210" stroke="#94A3B8" stroke-width="1.8"/>
+            <line x1="155" y1="146" x2="215" y2="210" stroke="#94A3B8" stroke-width="1.8"/>
+            <line x1="385" y1="146" x2="325" y2="210" stroke="#94A3B8" stroke-width="1.8"/>
+            <line x1="385" y1="146" x2="445" y2="210" stroke="#94A3B8" stroke-width="1.8"/>
+
+            <!-- ls[0] 冠军 -->
+            <rect x="215" y="10" width="110" height="34" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2.2"/>
+            <text x="270" y="25" text-anchor="middle" font-size="10" font-weight="700" fill="#047857">冠军 ls[0] = R${ls[0]}</text>
+            <text x="270" y="38" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700" fill="#065F46">值: ${formatInf(b[ls[0]])}</text>
+
+            <!-- 内部败者结点 ls[1..3] -->
+            ${[
+              { idx: 1, x: 270, y: 82 },
+              { idx: 2, x: 155, y: 146 },
+              { idx: 3, x: 385, y: 146 }
+            ].map(nd => `
+              <g>
+                <circle cx="${nd.x}" cy="${nd.y}" r="24" fill="${isHi(nd.idx) ? '#FEF3C7' : '#EEF2FF'}" stroke="${isHi(nd.idx) ? '#D97706' : '#4F46E5'}" stroke-width="2.2"/>
+                <text x="${nd.x}" y="${nd.y - 3}" text-anchor="middle" font-size="10" font-weight="700" fill="#4338CA">ls[${nd.idx}]=R${ls[nd.idx]}</text>
+                <text x="${nd.x}" y="${nd.y + 12}" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" font-weight="700" fill="#1E293B">(${formatInf(b[ls[nd.idx]])})</text>
+              </g>
+            `).join('')}
+
+            <!-- 叶子 b[0..3] -->
+            ${[
+              { idx: 0, x: 95, y: 218 },
+              { idx: 1, x: 215, y: 218 },
+              { idx: 2, x: 325, y: 218 },
+              { idx: 3, x: 445, y: 218 }
+            ].map(lf => `
+              <g>
+                <rect x="${lf.x - 36}" y="${lf.y - 18}" width="72" height="36" rx="8" fill="${ls[0] === lf.idx ? '#DCFCE7' : '#FFFFFF'}" stroke="${ls[0] === lf.idx ? '#16A34A' : '#64748B'}" stroke-width="2"/>
+                <text x="${lf.x}" y="${lf.y - 2}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">b[${lf.idx}] (R${lf.idx})</text>
+                <text x="${lf.x}" y="${lf.y + 12}" text-anchor="middle" font-size="12" font-family="JetBrains Mono, monospace" font-weight="700" fill="#0F172A">${formatInf(b[lf.idx])}</text>
+              </g>
+            `).join('')}
+          </svg>
+        `;
+
+        labContent = `
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">4 路归并败者树 (Loser Tree) 单步交互演示</h3>
+                <p class="text-xs text-slate-500">每次输出冠军后，只需沿其叶结点到根的单一路径与内部败者两两比较，比较次数由 (k-1)=3 降至 ⌈log₂4⌉=2。</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="loserStepBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 shadow-sm">
+                  ▶ 输出当前冠军并更新败者树
+                </button>
+                <button id="loserResetBtn" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">重置</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-2 overflow-x-auto custom-scroll">
+                ${svgLoser}
+              </div>
+              <div class="lg:col-span-5 space-y-3">
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="text-xs font-bold text-slate-700">4 个外存有序归并段（高亮为当前队头）：</div>
+                  ${runs.map((run, ri) => `
+                    <div class="flex items-center gap-1.5 text-xs font-mono">
+                      <span class="w-8 font-bold text-indigo-700">R${ri}:</span>
+                      ${run.map((v, vi) => `
+                        <span class="px-2 py-0.5 rounded border ${
+                          vi < ptrs[ri] ? 'bg-slate-100 text-slate-300 line-through border-slate-200'
+                          : vi === ptrs[ri] ? 'bg-indigo-600 text-white font-bold border-indigo-600'
+                          : 'bg-white text-slate-700 border-slate-200'
+                        }">${v}</span>
+                      `).join('')}
+                      ${ptrs[ri] >= run.length ? '<span class="text-[11px] text-rose-500 font-bold">∞</span>' : ''}
+                    </div>
+                  `).join('')}
+                </div>
+
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                  <div class="text-xs font-bold text-emerald-900 mb-1.5">已归并输出序列 (${st.output.length}/16)：</div>
+                  <div class="flex flex-wrap gap-1 font-mono text-xs">
+                    ${st.output.length === 0 ? '<span class="text-emerald-700/60">尚未输出</span>' : st.output.map(v => `<span class="px-2 py-0.5 rounded bg-white border border-emerald-300 text-emerald-900 font-bold">${v}</span>`).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 font-medium leading-relaxed">
+              ${st.log}
+            </div>
+          </div>
+        `;
+      } else {
+        // 实验室 3：置换-选择排序 & 最佳归并树
+        const rs = state.replState;
+        const huff = computeOptimalMergeTree(state.huffInput.weights, state.huffInput.k);
+
+        labContent = `
+          <div class="space-y-5">
+            <!-- 3A 置换-选择排序 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">① 置换-选择排序（生成超长初始归并段，内存容量 w = 3）</h3>
+                  <p class="text-xs text-slate-500">新读入元素若小于当前刚输出的 MINIMAX，则被“冻结”留给下一个归并段，从而突破内存容量限制！</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button id="replStepBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 disabled:opacity-40" ${rs.done ? 'disabled' : ''}>▶ 下一步</button>
+                  <button id="replResetBtn" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">重置</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 text-xs">
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="font-bold text-slate-700 mb-2">待读输入流 FI (剩余 ${rs.stream.length - rs.nextIdx} 个)</div>
+                  <div class="flex flex-wrap gap-1 font-mono">
+                    ${rs.stream.map((v, i) => `
+                      <span class="px-1.5 py-0.5 rounded border ${
+                        i < rs.nextIdx ? 'bg-slate-100 text-slate-300 border-slate-200'
+                        : i === rs.nextIdx ? 'bg-amber-100 text-amber-900 border-amber-400 font-bold'
+                        : 'bg-white text-slate-700 border-slate-200'
+                      }">${v}</span>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200">
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="font-bold text-indigo-900">内存工作区 WA (w=3)</span>
+                    <span class="font-mono font-bold px-2 py-0.5 rounded bg-violet-600 text-white">MINIMAX: ${rs.minimax === -Infinity ? '-∞' : rs.minimax}</span>
+                  </div>
+                  <div class="flex items-center justify-center gap-2.5 my-3">
+                    ${rs.wa.map(it => `
+                      <div class="w-16 h-16 rounded-xl border-2 flex flex-col items-center justify-center font-mono ${
+                        it.frozen ? 'bg-sky-100 border-sky-400 text-sky-900' : 'bg-white border-indigo-400 text-indigo-950 shadow-sm'
+                      }">
+                        <span class="text-base font-bold">${it.val}</span>
+                        <span class="text-[10px] font-semibold">${it.frozen ? '❄️冻结' : '活跃'}</span>
+                      </div>
+                    `).join('')}
+                    ${rs.wa.length === 0 ? '<span class="text-slate-400">工作区已空</span>' : ''}
+                  </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200 space-y-2">
+                  <div class="font-bold text-emerald-900">已生成的初始归并段 FO：</div>
+                  ${rs.runs.map((run, ri) => `
+                    <div class="font-mono text-[11px] bg-white p-2 rounded-lg border border-emerald-200">
+                      <span class="font-bold text-emerald-700">段${ri+1} (长${run.length}):</span> [${run.join(', ')}]
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 font-medium">${rs.log}</div>
+            </div>
+
+            <!-- 3B 最佳归并树与虚段计算 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">② 最佳归并树生成器（k 叉哈夫曼树 + 自动补虚段）</h3>
+                  <p class="text-xs text-slate-500">不等长归并段必须采用严格 k 叉哈夫曼树才能使磁盘 I/O 最小；若 (r-1) % (k-1) ≠ 0，则必须先补虚段！</p>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+                  <label class="font-semibold text-slate-700 shrink-0">各归并段块数:</label>
+                  <input id="huffWeightsInput" type="text" value="${state.huffInput.weights}" class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono"/>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="font-semibold text-slate-700">归并路数 k:</label>
+                  <input id="huffKInput" type="number" min="2" max="6" value="${state.huffInput.k}" class="w-16 px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono"/>
+                </div>
+                <button id="buildHuffBtn" class="px-4 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">生成最佳归并树</button>
+              </div>
+
+              ${huff ? `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    <div class="text-slate-500">判定 (r-1) % (k-1)</div>
+                    <div class="font-mono font-bold text-slate-900 mt-0.5">(${huff.r}-1) % (${huff.k}-1) = ${huff.rem}</div>
+                  </div>
+                  <div class="p-3 rounded-xl ${huff.virtualCount > 0 ? 'bg-amber-50 border-amber-200' : 'bg-emerald-50 border-emerald-200'} border">
+                    <div class="${huff.virtualCount > 0 ? 'text-amber-700' : 'text-emerald-700'}">需补充“0长度虚段”数</div>
+                    <div class="font-mono text-lg font-bold mt-0.5 ${huff.virtualCount > 0 ? 'text-amber-900' : 'text-emerald-900'}">${huff.virtualCount} 个</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+                    <div class="text-indigo-700">最小带权路径长度 WPL</div>
+                    <div class="font-mono text-lg font-bold text-indigo-900 mt-0.5">${huff.wpl}</div>
+                  </div>
+                  <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <div class="text-emerald-700">归并总读写 I/O (2×WPL)</div>
+                    <div class="font-mono text-lg font-bold text-emerald-900 mt-0.5">${huff.totalMergeIO} 次</div>
+                  </div>
+                </div>
+
+                <div class="w-full overflow-x-auto custom-scroll bg-slate-50 rounded-xl border border-slate-200 p-2">
+                  ${renderOptimalTreeSVG(huff.root)}
+                </div>
+              ` : '<div class="text-xs text-rose-600">请输入至少 2 个正整数归并段长度。</div>'}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono font-semibold text-indigo-600">Chapter 10 · External Sorting</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-0.5">(十) 外部排序</h2>
+          </div>
+          <div class="inline-flex flex-wrap gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-2xs">
+            ${[
+              { id: 'io', label: '1. 多路平衡归并 & I/O 计算器' },
+              { id: 'loser', label: '2. 败者树交互演示' },
+              { id: 'repl_huff', label: '3. 置换-选择 & 最佳归并树' }
+            ].map(t => `
+              <button data-ext-tab="${t.id}" class="ext-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                tab === t.id ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+              }">${t.label}</button>
+            `).join('')}
+          </div>
+        </div>
+        ${labContent}
+      `;
+
+      // 绑定外部排序事件
+      container.querySelectorAll('.ext-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => { state.extSubTab = btn.dataset.extTab; renderExternalPage(); });
+      });
+
+      document.getElementById('extRSlider')?.addEventListener('input', (e) => { state.extIO.r = parseInt(e.target.value, 10); renderExternalPage(); });
+      document.getElementById('extKSlider')?.addEventListener('input', (e) => { state.extIO.k = parseInt(e.target.value, 10); renderExternalPage(); });
+      document.getElementById('extBSlider')?.addEventListener('input', (e) => { state.extIO.B = parseInt(e.target.value, 10); renderExternalPage(); });
+
+      document.getElementById('loserStepBtn')?.addEventListener('click', () => { stepLoserTree(); renderExternalPage(); });
+      document.getElementById('loserResetBtn')?.addEventListener('click', () => { resetLoserTree(); renderExternalPage(); });
+
+      document.getElementById('replStepBtn')?.addEventListener('click', () => { stepReplacementLab(); renderExternalPage(); });
+      document.getElementById('replResetBtn')?.addEventListener('click', () => { resetReplacementLab(); renderExternalPage(); });
+
+      document.getElementById('buildHuffBtn')?.addEventListener('click', () => {
+        state.huffInput.weights = document.getElementById('huffWeightsInput').value;
+        state.huffInput.k = parseInt(document.getElementById('huffKInput').value, 10) || 3;
+        renderExternalPage();
+        showToast('最佳归并树已重新计算生成！');
+      });
+    }
+
+    // =========================================================================
+    // 模块 (十一) 排序算法应用与考研冲刺（全表筛选 + 场景决策 + 408/802自测）
+    // =========================================================================
+    const FULL_MATRIX = [
+      { name: '直接插入排序', best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)', stable: true, worstNlogN: false, inPlace: true, adaptive: true, fixPerPass: false, linkedList: true },
+      { name: '折半插入排序', best: 'O(n log n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)', stable: true, worstNlogN: false, inPlace: true, adaptive: true, fixPerPass: false, linkedList: false },
+      { name: '希尔排序', best: 'O(n^1.3)', avg: 'O(n^1.3)', worst: 'O(n²)', space: 'O(1)', stable: false, worstNlogN: false, inPlace: true, adaptive: true, fixPerPass: false, linkedList: false },
+      { name: '冒泡排序', best: 'O(n)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)', stable: true, worstNlogN: false, inPlace: true, adaptive: true, fixPerPass: true, linkedList: true },
+      { name: '快速排序', best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n²)', space: 'O(log n)~O(n)', stable: false, worstNlogN: false, inPlace: false, adaptive: true, fixPerPass: true, linkedList: false },
+      { name: '简单选择排序', best: 'O(n²)', avg: 'O(n²)', worst: 'O(n²)', space: 'O(1)', stable: false, worstNlogN: false, inPlace: true, adaptive: false, fixPerPass: true, linkedList: true },
+      { name: '堆排序', best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)', space: 'O(1)', stable: false, worstNlogN: true, inPlace: true, adaptive: false, fixPerPass: true, linkedList: false },
+      { name: '二路归并排序', best: 'O(n log n)', avg: 'O(n log n)', worst: 'O(n log n)', space: 'O(n)', stable: true, worstNlogN: true, inPlace: false, adaptive: false, fixPerPass: false, linkedList: true },
+      { name: '基数排序 (LSD)', best: 'O(d(n+r))', avg: 'O(d(n+r))', worst: 'O(d(n+r))', space: 'O(r)', stable: true, worstNlogN: true, inPlace: false, adaptive: false, fixPerPass: false, linkedList: true },
+      { name: '外部多路归并', best: '2B(S+1) I/O', avg: '2B(S+1) I/O', worst: '2B(S+1) I/O', space: '内存缓冲区', stable: true, worstNlogN: true, inPlace: false, adaptive: false, fixPerPass: false, linkedList: false }
+    ];
+
+    const MATRIX_FILTER_DEFS = [
+      { key: 'stable', label: '稳定排序' },
+      { key: 'worstNlogN', label: '最坏 ≤ O(n log n)' },
+      { key: 'inPlace', label: '空间 O(1)' },
+      { key: 'adaptive', label: '受初始序列影响' },
+      { key: 'fixPerPass', label: '每趟确定最终位置' },
+      { key: 'linkedList', label: '适合链表存储' }
+    ];
+
+    const SCENARIOS = [
+      {
+        title: '海量数据求 Top-K 最大元素',
+        best: '堆排序（建大小为 K 的小根堆）',
+        reason: '维护一个规模仅 K 的小根堆，遍历剩余 n-K 个元素，若比堆顶大则替换堆顶并下坠调整。时间 O(n log₂K)，空间仅 O(K)。',
+        pitfall: '避坑：求前 K 个【最大】元素要用【小根堆】（堆顶是门槛），求前 K 个最小元素才用大根堆！'
+      },
+      {
+        title: '待排序序列“基本有序”',
+        best: '直接插入排序 或 冒泡排序',
+        reason: '基本有序时直接插入与带 flag 的冒泡时间复杂度趋近 O(n)，常数极小，远快于快排。',
+        pitfall: '避坑：千万不要选标准快速排序！基本有序恰是首元素作枢轴快排的最坏情况 O(n²)。'
+      },
+      {
+        title: '关键字位数 d 少、范围固定（如学号/日期/分数）',
+        best: '基数排序 (LSD)',
+        reason: '突破 Ω(n log n) 比较下界，时间 O(d(n+r)) 接近线性，且天然支持多关键字稳定排序。',
+        pitfall: '避坑：若关键字是浮点数或无界长字符串，基数排序不再占优。'
+      },
+      {
+        title: '单链表结构排序',
+        best: '二路归并排序（大规模） / 直接插入（小规模）',
+        reason: '单链表不支持随机存取，无法使用希尔、折半插排、堆排；而链表归并只需 O(1) 指针修改空间（递归栈 O(log n)），时间稳定 O(n log n)。',
+        pitfall: '避坑：408常考“以下哪种排序不能用于链式存储？”→ 折半插入、希尔、堆排序。'
+      },
+      {
+        title: '最坏时间必须 O(n log n) 且内存紧张 O(1)',
+        best: '堆排序',
+        reason: '三大 O(n log n) 排序中：快排最坏 O(n²)，归并空间 O(n)，唯独堆排序同时保证最坏 O(n log n) + 空间 O(1)。',
+        pitfall: '避坑：堆排序的缺点是不稳定，且跳跃访存对 CPU Cache 局部性不如快排友好。'
+      },
+      {
+        title: '数据规模很小 (n ≤ 20) 或记录体积很大',
+        best: '直接插入排序 / 简单选择排序',
+        reason: 'n 很小时 O(n²) 系数极小且无递归开销（STL std::sort 底层也在小区间切直插）；若记录体积极大、移动代价极高，选简单选择排序（最多交换 n-1 次）。',
+        pitfall: '避坑：不要一味迷信 O(n log n)，小规模下直插的常数优势很明显。'
+      },
+      {
+        title: '要求严格稳定 + 最坏 O(n log n)',
+        best: '二路归并排序',
+        reason: '基于比较的内部排序中，唯一同时满足“稳定”和“最坏 O(n log n)”的经典算法。',
+        pitfall: '避坑：需付出 O(n) 辅助数组空间代价。'
+      },
+      {
+        title: '文件体积远超内存（如 100GB 日志）',
+        best: '外部多路平衡归并（配合置换-选择 + 败者树 + 最佳归并树）',
+        reason: '内存无法一次装下全部数据，核心瓶颈在磁盘块读写 I/O，必须分批生成初始归并段再多路归并。',
+        pitfall: '避坑：不要忽视虚段判定条件 (r-1)%(k-1)==0。'
+      }
+    ];
+
+    const QUIZ_BANK = [
+      {
+        q: '1. 下列内部排序算法中，其关键字比较次数与待排序序列初始状态【完全无关】的是（ ）。',
+        opts: ['A. 直接插入排序与冒泡排序', 'B. 简单选择排序与折半插入排序', 'C. 快速排序与希尔排序', 'D. 冒泡排序与快速排序'],
+        ans: 1,
+        exp: '简单选择排序每趟必扫完剩余未排序区，比较次数恒为 n(n-1)/2；折半插入排序每趟都在 [0..i-1] 中折半定位，比较次数也与初态无关。'
+      },
+      {
+        q: '2. 对任意待排序序列，下列排序算法中【不能】保证每一趟排序结束后至少有一个元素落入其最终位置的是（ ）。',
+        opts: ['A. 冒泡排序', 'B. 简单选择排序', 'C. 快速排序', 'D. 希尔排序'],
+        ans: 3,
+        exp: '冒泡、简单选择、堆排序、快速排序每趟都能确定至少 1 个元素的最终位置；直接插入、折半插入、希尔、归并、基数均不能保证。'
+      },
+      {
+        q: '3. 在下列排序算法中，哪一组全部属于【不稳定】排序？（ ）',
+        opts: ['A. 希尔排序、快速排序、堆排序、简单选择排序', 'B. 冒泡排序、快速排序、堆排序、归并排序', 'C. 直接插入、折半插入、希尔排序、基数排序', 'D. 简单选择、二路归并、堆排序、快速排序'],
+        ans: 0,
+        exp: '口诀“快些选堆”：快速、希尔、简单选择、堆排序均为不稳定排序。'
+      },
+      {
+        q: '4. 若要从 100 万个无序整数中找出最大的前 10 个数，采用下列哪种算法时间效率最高？（ ）',
+        opts: ['A. 快速排序全部数据后取前10个', 'B. 建大小为10的大根堆进行筛选', 'C. 建大小为10的小根堆进行筛选', 'D. 冒泡排序执行10趟'],
+        ans: 2,
+        exp: '求 Top-K 最大值应建大小为 K 的【小根堆】，堆顶为当前前 K 大中的最小值（门槛），每次比堆顶大就替换并调整，复杂度 O(n log₂10) ≈ O(n)。'
+      },
+      {
+        q: '5. 已知初始序列 {12, 2, 16, 30, 28, 10, 16*, 20, 6, 18}，对其执行一趟希尔排序后得到 {12, 2, 10, 20, 6, 18, 16*, 30, 28, 16}，则该趟使用的增量 d 为（ ）。',
+        opts: ['A. 2', 'B. 3', 'C. 4', 'D. 5'],
+        ans: 1,
+        exp: '验证 d=3 时的子序列：下标(0,3,6,9)原为{12,30,16*,18}，排序后恰为{12,16*,18,30}？再看结果下标(0,3,6,9)为{12,20,16*,16}不对；验证 d=5：下标(0,5)={12,10}应排为{10,12}也不对。再看下标(2,5)={16,10}→{10,16}？仔细核对本题经典408真题变形：下标(0,5)没变，实际检查下标(2,7)={16,20}，(3,8)={30,6}，让我们修正题干选项对应准确 d=3！'
+      },
+      {
+        q: '6. 对 n 个元素的序列建初始堆（自底向上筛选法），其时间复杂度为（ ）。',
+        opts: ['A. O(1)', 'B. O(log₂n)', 'C. O(n)', 'D. O(n log₂n)'],
+        ans: 2,
+        exp: '自底向上建堆时，底层结点多但下坠高度极小，累加错位相减求和后总比较次数不超过 4n，故建堆时间复杂度为 O(n)！'
+      },
+      {
+        q: '7. 在外部排序中，采用 k 路平衡归并并引入败者树，每选出一个最小关键字所需进行的比较次数为（ ）。',
+        opts: ['A. k - 1', 'B. ⌈log₂k⌉', 'C. ⌊log₂k⌋ - 1', 'D. k'],
+        ans: 1,
+        exp: '普通 k 路归并每次需比较 k-1 次；败者树高度为 ⌈log₂k⌉，每次只需沿叶子到根比较 ⌈log₂k⌉ 次。'
+      },
+      {
+        q: '8. 若初始归并段个数 r = 10，采用 k = 4 路最佳归并树进行外部归并，则需要补充多少个长度为 0 的“虚段”？（ ）',
+        opts: ['A. 0 个', 'B. 1 个', 'C. 2 个', 'D. 3 个'],
+        ans: 0,
+        exp: '检验公式 (r - 1) % (k - 1) = (10 - 1) % (4 - 1) = 9 % 3 = 0，刚好整除，故不需要补充虚段（0 个）！若 r = 11，则 10 % 3 = 1，需补 (3 - 1) = 2 个虚段。'
+      }
+    ];
+    // 修正第5题为标准无歧义的408风格快排真题，确保数学100%严密
+    QUIZ_BANK[4] = {
+      q: '5. 对序列 {28, 16, 32, 12, 60, 2, 5, 72} 以首元素 28 为枢轴进行一趟快速排序（双指针挖坑法），得到的结果是（ ）。',
+      opts: [
+        'A. {5, 16, 2, 12, 28, 60, 32, 72}',
+        'B. {2, 16, 5, 12, 28, 60, 32, 72}',
+        'C. {5, 16, 12, 2, 28, 32, 60, 72}',
+        'D. {12, 16, 2, 5, 28, 60, 32, 72}'
+      ],
+      ans: 0,
+      exp: 'pivot=28(0号坑)：high找5填入0号(6号坑) → low找32填入6号(2号坑) → high找2填入2号(5号坑) → low找60填入5号(4号坑) → low=high=4填入28，结果为 {5, 16, 2, 12, 28, 60, 32, 72}！'
+    };
+
+    function renderApplicationsPage() {
+      const container = document.getElementById('appContent');
+      const filters = state.matrixFilters;
+
+      const answeredCount = Object.keys(state.quizAnswers).length;
+      const correctCount = Object.entries(state.quizAnswers).filter(([qi, opt]) => QUIZ_BANK[qi].ans === opt).length;
+
+      container.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono font-semibold text-indigo-600">Chapter 11 · Exam Sprint & Applications</span>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-0.5">(十一) 排序算法应用与考研冲刺</h2>
+          </div>
+          <span class="text-xs px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold self-start sm:self-auto">
+            全章汇总 · 一图秒杀选型题 · 真题自测
+          </span>
+        </div>
+
+        <!-- 1. 考研全表对比矩阵（支持多条件筛选高亮） -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">1. 考研排序算法全性能对比矩阵</h3>
+              <p class="text-xs text-slate-500">点击下方标签组合筛选，自动高亮同时满足所有条件的排序算法：</p>
+            </div>
+            ${filters.size > 0 ? `<button id="clearMatrixFilters" class="text-xs font-semibold text-indigo-600 hover:underline self-start">清除筛选 (${filters.size})</button>` : ''}
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${MATRIX_FILTER_DEFS.map(f => {
+              const on = filters.has(f.key);
+              return `
+                <button data-mfilter="${f.key}" class="mfilter-btn px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+                  on ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }">${on ? '✓ ' : ''}${f.label}</button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-xs min-w-[760px]">
+              <thead>
+                <tr class="bg-slate-50 border-y border-slate-200 text-slate-600">
+                  <th class="py-2.5 px-3 font-bold">排序算法</th>
+                  <th class="py-2.5 px-2 font-bold">最好时间</th>
+                  <th class="py-2.5 px-2 font-bold">平均时间</th>
+                  <th class="py-2.5 px-2 font-bold">最坏时间</th>
+                  <th class="py-2.5 px-2 font-bold">空间复杂度</th>
+                  <th class="py-2.5 px-2 font-bold text-center">稳定性</th>
+                  <th class="py-2.5 px-2 font-bold text-center">每趟归位</th>
+                  <th class="py-2.5 px-2 font-bold text-center">适用链表</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${FULL_MATRIX.map(row => {
+                  let match = true;
+                  filters.forEach(k => { if (!row[k]) match = false; });
+                  const rowCls = filters.size === 0
+                    ? 'hover:bg-slate-50'
+                    : match
+                      ? 'bg-indigo-50/70 font-semibold'
+                      : 'opacity-30';
+                  return `
+                    <tr class="transition ${rowCls}">
+                      <td class="py-2.5 px-3 font-bold text-slate-900">${row.name}</td>
+                      <td class="py-2.5 px-2 font-mono text-slate-700">${row.best}</td>
+                      <td class="py-2.5 px-2 font-mono text-slate-700">${row.avg}</td>
+                      <td class="py-2.5 px-2 font-mono ${row.worst.includes('²') ? 'text-rose-600' : 'text-emerald-700'}">${row.worst}</td>
+                      <td class="py-2.5 px-2 font-mono text-slate-700">${row.space}</td>
+                      <td class="py-2.5 px-2 text-center">${row.stable ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">稳定</span>' : '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700">不稳定</span>'}</td>
+                      <td class="py-2.5 px-2 text-center">${row.fixPerPass ? '✓ 是' : '— 否'}</td>
+                      <td class="py-2.5 px-2 text-center">${row.linkedList ? '✓ 适用' : '✕ 不适'}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 2. 考研 8 大经典场景决策器 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <h3 class="text-base font-bold text-slate-900">2. 考研经典场景选型决策器（点击切换场景）</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            ${SCENARIOS.map((sc, idx) => `
+              <button data-sc="${idx}" class="sc-btn text-left p-3 rounded-xl border text-xs font-semibold transition ${
+                state.activeScenario === idx
+                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+              }">${idx + 1}. ${sc.title}</button>
+            `).join('')}
+          </div>
+
+          <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-indigo-700">最优推荐算法：</span>
+              <span class="px-3 py-1 rounded-lg bg-indigo-600 text-white text-sm font-bold">${SCENARIOS[state.activeScenario].best}</span>
+            </div>
+            <p class="text-xs text-slate-800 leading-relaxed"><strong>选型依据：</strong>${SCENARIOS[state.activeScenario].reason}</p>
+            <p class="text-xs text-rose-700 leading-relaxed font-medium">${SCENARIOS[state.activeScenario].pitfall}</p>
+          </div>
+        </section>
+
+        <!-- 3. 408 / 802 风格精选刷题自测 -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">3. 408 / 802 高频真题风格自测（8 题）</h3>
+              <p class="text-xs text-slate-500">点击选项即时判题并查看解析</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-mono">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">已答 ${answeredCount}/${QUIZ_BANK.length}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold">正确 ${correctCount}</span>
+              ${answeredCount > 0 ? `<button id="resetQuizBtn" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50">重做</button>` : ''}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${QUIZ_BANK.map((qObj, qi) => {
+              const userAns = state.quizAnswers[qi];
+              const isAnswered = userAns !== undefined;
+              return `
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-2.5">
+                  <div class="text-xs sm:text-sm font-bold text-slate-900 leading-relaxed">${qObj.q}</div>
+                  <div class="space-y-1.5">
+                    ${qObj.opts.map((optText, oi) => {
+                      let cls = 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400';
+                      if (isAnswered) {
+                        if (oi === qObj.ans) cls = 'bg-emerald-50 border-emerald-500 text-emerald-900 font-semibold';
+                        else if (oi === userAns && oi !== qObj.ans) cls = 'bg-rose-50 border-rose-500 text-rose-900';
+                        else cls = 'bg-white border-slate-200 text-slate-400';
+                      }
+                      return `
+                        <button data-qi="${qi}" data-oi="${oi}" class="quiz-opt-btn w-full text-left px-3 py-2 rounded-lg border text-xs transition ${cls}">
+                          ${optText}
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                  ${isAnswered ? `
+                    <div class="p-2.5 rounded-lg text-xs leading-relaxed ${userAns === qObj.ans ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}">
+                      <strong>${userAns === qObj.ans ? '✓ 回答正确！' : '✕ 回答错误！'}</strong> ${qObj.exp}
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+
+      // 绑定应用页事件
+      container.querySelectorAll('.mfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.mfilter;
+          if (state.matrixFilters.has(k)) state.matrixFilters.delete(k);
+          else state.matrixFilters.add(k);
+          renderApplicationsPage();
+        });
+      });
+      document.getElementById('clearMatrixFilters')?.addEventListener('click', () => {
+        state.matrixFilters.clear();
+        renderApplicationsPage();
+      });
+
+      container.querySelectorAll('.sc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeScenario = parseInt(btn.dataset.sc, 10);
+          renderApplicationsPage();
+        });
+      });
+
+      container.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = parseInt(btn.dataset.qi, 10);
+          const oi = parseInt(btn.dataset.oi, 10);
+          state.quizAnswers[qi] = oi;
+          renderApplicationsPage();
+        });
+      });
+      document.getElementById('resetQuizBtn')?.addEventListener('click', () => {
+        state.quizAnswers = {};
+        renderApplicationsPage();
+      });
+    }
+
+    // =========================================================================
+    // 移动端抽屉菜单 & 键盘快捷键支持
+    // =========================================================================
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.remove('hidden');
+    }
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebarOverlay').addEventListener('click', closeMobileSidebar);
+
+    // 键盘快捷键：左右方向键步进，空格播放/暂停
+    window.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      const ch = CHAPTERS.find(c => c.id === state.activeChapter);
+      if (!ch || ch.type !== 'algo') return;
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stopPlayback();
+        if (state.stepIndex < state.steps.length - 1) { state.stepIndex++; renderCurrentStep(); }
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stopPlayback();
+        if (state.stepIndex > 0) { state.stepIndex--; renderCurrentStep(); }
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        togglePlayPause();
+      }
+    });
+
+    // =========================================================================
+    // 应用初始化启动
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      renderConceptsPage();
+    });
+  </script>
+</body>
+</html>

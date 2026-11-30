@@ -141,6 +141,7 @@ export default {
         { name: 'AVL 平衡树可视化', url: '/visual/avl-tree.html', note: 'AVL 树失衡与旋转分步演示', category: '算法可视化' },
         { name: '最小生成树可视化', url: '/visual/mst.html', note: 'Kruskal 与 Prim 对比演示', category: '算法可视化' },
         { name: '单链表倒数第 k 个元素', url: '/visual/linked-list-kth.html', note: '快慢指针一次遍历分步演示', category: '算法可视化' },
+        { name: '排序算法全章可视化', url: '/visual/sorting.html', note: '八大排序 + 外部排序分步演示', category: '算法可视化' },
       ],
     }
   },
