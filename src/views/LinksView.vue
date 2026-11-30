@@ -138,6 +138,10 @@ export default {
         { name: 'DP 专题（AtCoder）', url: 'https://atcoder.jp/contests/dp/tasks', note: 'AtCoder DP 专题训练', category: '题库与评测' },
         { name: 'CCPCOJ 外榜', url: 'https://cpc.csgrandeur.cn/outrank', note: 'CCPC 外榜', category: '榜单与选手' },
         { name: 'xcpc rating', url: 'https://hei-maom.github.io/xcpcrating/#/', note: '选手积分与赛事数据', category: '榜单与选手'},
+        { name: 'VisuAlgo', url: 'https://visualgo.net/zh', note: '数据结构与算法动画演示（中文）', category: '算法可视化' },
+        { name: 'USFCA 算法可视化', url: 'https://www.cs.usfca.edu/~galles/visualization/Algorithms.html', note: '经典算法动画合集', category: '算法可视化' },
+        { name: 'Algorithm Visualizer', url: 'https://algorithm-visualizer.org/', note: '代码驱动的算法可视化', category: '算法可视化' },
+        { name: 'C++ Tutor', url: 'https://pythontutor.com/cpp.html', note: '单步执行，可视化内存与指针', category: '算法可视化' },
       ],
     }
   },
