@@ -1,0 +1,1861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>最小生成树（MST）算法可视化：Kruskal vs Prim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    /* SVG 动画定义 */
+    .edge-line {
+      transition: stroke 0.35s ease, stroke-width 0.35s ease, opacity 0.35s ease;
+    }
+    .node-circle {
+      transition: fill 0.35s ease, stroke 0.35s ease, stroke-width 0.35s ease, transform 0.25s ease;
+    }
+    @keyframes pulseEdge {
+      0%, 100% { stroke-opacity: 1; }
+      50% { stroke-opacity: 0.45; }
+    }
+    .edge-active-pulse {
+      animation: pulseEdge 1.1s ease-in-out infinite;
+    }
+    @keyframes rejectFlash {
+      0% { stroke: #ef4444; stroke-width: 5; opacity: 1; }
+      25% { stroke: #fca5a5; stroke-width: 3.5; opacity: 0.5; }
+      50% { stroke: #ef4444; stroke-width: 5; opacity: 1; }
+      75% { stroke: #fca5a5; stroke-width: 3.5; opacity: 0.55; }
+      100% { stroke: #ef4444; stroke-width: 3; opacity: 0.85; }
+    }
+    .edge-reject-flash {
+      animation: rejectFlash 0.9s ease-out forwards;
+    }
+    @keyframes nodeHalo {
+      0% { r: 22; opacity: 0.75; stroke-width: 4; }
+      100% { r: 34; opacity: 0; stroke-width: 1; }
+    }
+    .node-pulse-ring {
+      animation: nodeHalo 1.3s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+      pointer-events: none;
+    }
+    @keyframes relaxFlash {
+      0% { background-color: #fef08a; }
+      100% { background-color: #fef9c3; }
+    }
+    .cell-relaxed {
+      animation: relaxFlash 0.7s ease-out forwards;
+    }
+    /* 自定义细滚动条 */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    /* Prim 节点悬停交互提示 */
+    .prim-node-clickable {
+      cursor: pointer;
+    }
+    .prim-node-clickable:hover .node-circle {
+      filter: brightness(0.95);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f8fafc] text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- 轻量级 Toast 提示容器（替代 alert） -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- 顶部导航与控制条 -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- 标题区 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-sm font-bold text-sm">
+          MST
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">最小生成树算法可视化</h1>
+          <p class="text-[11px] text-slate-500 leading-tight">Kruskal（加边法） vs Prim（加点法）</p>
+        </div>
+      </div>
+
+      <!-- 模式切换 Segmented Control -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80" role="tablist">
+        <button data-mode="compare" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+          双算法对比
+        </button>
+        <button data-mode="kruskal" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+          Kruskal 精讲
+        </button>
+        <button data-mode="prim" class="mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+          Prim 精讲
+        </button>
+      </div>
+
+      <!-- 预设图与随机生成 -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <label for="preset-select" class="text-xs font-medium text-slate-500 hidden sm:inline">预设图:</label>
+          <select id="preset-select" class="text-xs sm:text-sm bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 cursor-pointer">
+            <option value="classic6">经典6点网（严蔚敏教材版）</option>
+            <option value="advanced8">进阶8点图（多分量合并）</option>
+            <option value="dense6">稠密图（6点13边）</option>
+          </select>
+        </div>
+        <button id="btn-random-graph" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.98] transition-all shadow-sm">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          随机新图
+        </button>
+      </div>
+    </div>
+
+    <!-- 紧凑语义图例栏 -->
+    <div class="bg-slate-50/90 border-t border-slate-100">
+      <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-y-1 gap-x-4 text-[11px] sm:text-xs text-slate-600">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span class="font-semibold text-slate-500">图例：</span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
+            <span>已选入 MST</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-5 h-1.5 rounded-full bg-amber-500 inline-block"></span>
+            <span>当前考察边</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-5 h-0 border-t-2 border-dashed border-red-500 inline-block"></span>
+            <span>成环拒绝 (Kruskal)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-5 h-0 border-t-2 border-dashed border-blue-500 inline-block"></span>
+            <span>候选割边 (Prim)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-emerald-500/20 border-2 border-emerald-500 inline-block"></span>
+            <span>已入集合 U / 同色为同连通分量</span>
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-400 hidden md:block">
+          快捷键：<kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600 font-mono-num">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600 font-mono-num">→</kbd> 单步，<kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-slate-600 font-mono-num">Space</kbd> 播放/暂停
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主工作区 -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
+
+    <!-- 播放与进度控制条（置顶于画布上方或紧贴工作区，触手可及） -->
+    <section class="bg-white rounded-xl border border-slate-200/90 shadow-sm px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- 播放按钮组 -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-reset" title="重置到初始状态" class="p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900 active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+        </button>
+        <button id="btn-prev" title="上一步 (←)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span class="hidden sm:inline">上一步</span>
+        </button>
+        <button id="btn-play" title="播放/暂停 (Space)" class="inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm active:scale-95 transition min-w-[88px]">
+          <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          <span id="text-play">播放</span>
+        </button>
+        <button id="btn-next" title="下一步 (→)" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition">
+          <span class="hidden sm:inline">下一步</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <!-- 步骤进度条 -->
+      <div class="flex-1 min-w-[180px] flex items-center gap-3">
+        <span class="text-xs font-medium text-slate-500 whitespace-nowrap">进度</span>
+        <input id="step-slider" type="range" min="0" max="1" value="0" class="flex-1 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600" />
+        <span id="step-indicator" class="font-mono-num text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-1 rounded-md min-w-[60px] text-center">0 / 0</span>
+      </div>
+
+      <!-- 倍速滑块 -->
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-medium text-slate-500">倍速</span>
+        <input id="speed-slider" type="range" min="0.5" max="2.5" step="0.25" value="1" class="w-20 sm:w-24 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-700" />
+        <span id="speed-label" class="font-mono-num text-xs font-semibold text-slate-700 w-10 text-right">1.0x</span>
+      </div>
+    </section>
+
+    <!-- 动态主视图容器（根据模式自动切换布局） -->
+    <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+
+      <!-- ==================== KRUSKAL 卡片 ==================== -->
+      <article id="card-kruskal" class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+        <!-- 卡片头部与核心指标 -->
+        <div class="px-4 py-3 border-b border-slate-100 bg-gradient-to-r from-slate-50/80 to-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-indigo-100 text-indigo-700">Kruskal</span>
+            <h2 class="text-sm font-bold text-slate-800">全局按边贪心 · 并查集判环</h2>
+            <span id="k-done-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">已完成</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <div class="flex items-center gap-1 bg-slate-100/80 px-2 py-1 rounded-lg">
+              <span class="text-slate-500">步数</span>
+              <span id="k-step-num" class="font-mono-num font-bold text-slate-800">0/0</span>
+            </div>
+            <div class="flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100">
+              <span class="text-emerald-700">已选边</span>
+              <span id="k-edge-count" class="font-mono-num font-bold text-emerald-700">0/0</span>
+            </div>
+            <div class="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded-lg border border-amber-100">
+              <span class="text-amber-700">总权值</span>
+              <span id="k-total-weight" class="font-mono-num font-bold text-amber-700">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 主体内容区（精讲模式下转为左右分栏，对比模式下上下排布） -->
+        <div id="kruskal-body" class="flex flex-col">
+          <!-- 画布 + 解说区 -->
+          <div id="kruskal-canvas-col" class="p-3 sm:p-4 flex flex-col gap-2.5">
+            <div class="relative w-full bg-slate-50/60 rounded-xl border border-slate-200/70 overflow-hidden">
+              <svg id="svg-kruskal" viewBox="0 0 560 350" class="w-full h-auto block select-none"></svg>
+              <div class="absolute top-2 left-2.5 text-[11px] font-medium text-slate-400 pointer-events-none">
+                同色顶点属于同一连通分量
+              </div>
+            </div>
+            <!-- 单步精炼解说 -->
+            <div id="k-narration" class="px-3.5 py-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs sm:text-sm text-slate-700 leading-relaxed min-h-[48px] flex items-center">
+              正在初始化...
+            </div>
+          </div>
+
+          <!-- 数据结构实时状态面板 -->
+          <div id="kruskal-panel-col" class="border-t border-slate-100 p-3 sm:p-4 bg-slate-50/40 flex flex-col gap-3">
+            <!-- 并查集状态 -->
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <span class="w-1.5 h-3.5 rounded-full bg-indigo-500"></span>
+                  并查集（Union-Find）连通分量
+                </h3>
+                <span id="k-uf-check" class="font-mono-num text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">等待考察边</span>
+              </div>
+              <div id="k-uf-groups" class="flex flex-wrap gap-1.5 min-h-[30px]"></div>
+            </div>
+
+            <!-- 按权值升序排序的边列表 -->
+            <div class="flex-1 flex flex-col min-h-0">
+              <div class="flex items-center justify-between mb-1.5">
+                <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <span class="w-1.5 h-3.5 rounded-full bg-emerald-500"></span>
+                  按权值升序排列的边表
+                </h3>
+                <span class="text-[11px] text-slate-400">自动追踪当前考察边</span>
+              </div>
+              <div id="k-edge-list-container" class="thin-scroll overflow-y-auto max-h-[210px] rounded-lg border border-slate-200/80 bg-white divide-y divide-slate-100">
+                <!-- 动态插入边表行 -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ==================== PRIM 卡片 ==================== -->
+      <article id="card-prim" class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+        <!-- 卡片头部与核心指标 -->
+        <div class="px-4 py-3 border-b border-slate-100 bg-gradient-to-r from-slate-50/80 to-white flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-teal-100 text-teal-700">Prim</span>
+            <h2 class="text-sm font-bold text-slate-800">单起点扩张 · 割边最小权值</h2>
+            <span id="p-done-badge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">已完成</span>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <div class="flex items-center gap-1 bg-slate-100/80 px-2 py-1 rounded-lg">
+              <span class="text-slate-500">步数</span>
+              <span id="p-step-num" class="font-mono-num font-bold text-slate-800">0/0</span>
+            </div>
+            <div class="flex items-center gap-1 bg-emerald-50 px-2 py-1 rounded-lg border border-emerald-100">
+              <span class="text-emerald-700">已选边</span>
+              <span id="p-edge-count" class="font-mono-num font-bold text-emerald-700">0/0</span>
+            </div>
+            <div class="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded-lg border border-amber-100">
+              <span class="text-amber-700">总权值</span>
+              <span id="p-total-weight" class="font-mono-num font-bold text-amber-700">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 主体内容区 -->
+        <div id="prim-body" class="flex flex-col">
+          <!-- 画布 + 解说区 -->
+          <div id="prim-canvas-col" class="p-3 sm:p-4 flex flex-col gap-2.5">
+            <div class="relative w-full bg-slate-50/60 rounded-xl border border-slate-200/70 overflow-hidden">
+              <svg id="svg-prim" viewBox="0 0 560 350" class="w-full h-auto block select-none"></svg>
+              <div class="absolute top-2 left-2.5 flex items-center gap-1.5 text-[11px] font-medium text-teal-700 bg-teal-50/90 border border-teal-200/80 px-2 py-0.5 rounded-md">
+                <span>点击画布任意顶点可切换起点</span>
+                <span class="font-mono-num font-bold" id="p-start-label">(当前: v1)</span>
+              </div>
+            </div>
+            <!-- 单步精炼解说 -->
+            <div id="p-narration" class="px-3.5 py-2.5 rounded-xl bg-teal-50/70 border border-teal-100 text-xs sm:text-sm text-slate-700 leading-relaxed min-h-[48px] flex items-center">
+              正在初始化...
+            </div>
+          </div>
+
+          <!-- 数据结构实时状态面板 -->
+          <div id="prim-panel-col" class="border-t border-slate-100 p-3 sm:p-4 bg-slate-50/40 flex flex-col gap-3">
+            <!-- 集合 U 与 V-U 概览 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-emerald-700">已选 U：</span>
+                <span id="p-set-u" class="font-mono-num text-slate-700 bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-md">{}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-slate-500">未选 V-U：</span>
+                <span id="p-set-vu" class="font-mono-num text-slate-600 bg-white border border-slate-200 px-2 py-0.5 rounded-md">{}</span>
+              </div>
+            </div>
+
+            <!-- lowcost[] & adjvex[] 状态表格 -->
+            <div class="flex-1 flex flex-col min-h-0">
+              <div class="flex items-center justify-between mb-1.5">
+                <h3 class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <span class="w-1.5 h-3.5 rounded-full bg-teal-500"></span>
+                  顶点状态表（inMST / lowcost[] / adjvex[]）
+                </h3>
+                <span class="text-[11px] text-amber-600 font-medium bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/60">黄底 = 本步松弛更新</span>
+              </div>
+              <div class="thin-scroll overflow-x-auto overflow-y-auto max-h-[245px] rounded-lg border border-slate-200/80 bg-white">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead class="bg-slate-50 text-slate-500 sticky top-0 border-b border-slate-200/80 z-10">
+                    <tr>
+                      <th class="py-2 px-3 font-semibold">顶点 v</th>
+                      <th class="py-2 px-3 font-semibold text-center">inMST (∈U)</th>
+                      <th class="py-2 px-3 font-semibold text-center">lowcost[v]</th>
+                      <th class="py-2 px-3 font-semibold text-center">adjvex[v] (前驱)</th>
+                      <th class="py-2 px-3 font-semibold text-right">本步状态</th>
+                    </tr>
+                  </thead>
+                  <tbody id="p-table-body" class="divide-y divide-slate-100">
+                    <!-- 动态渲染 -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- 底部可折叠速记对比卡片 -->
+    <section class="bg-white rounded-xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <button id="btn-toggle-cheatsheet" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-slate-50/80 transition">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <h2 class="text-xs sm:text-sm font-bold text-slate-800">考前速记对比表：Kruskal vs Prim 核心考点一览</h2>
+          <span class="text-[11px] text-slate-400 hidden sm:inline">（贪心策略 · 数据结构 · 时间复杂度 · 适用图类型）</span>
+        </div>
+        <div class="flex items-center gap-1 text-xs font-medium text-slate-500">
+          <span id="cheatsheet-toggle-text">展开</span>
+          <svg id="cheatsheet-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </div>
+      </button>
+
+      <div id="cheatsheet-content" class="hidden border-t border-slate-100 p-4 overflow-x-auto">
+        <table class="w-full text-xs sm:text-sm text-left border-collapse min-w-[640px]">
+          <thead>
+            <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+              <th class="py-2.5 px-3 font-bold w-32">对比维度</th>
+              <th class="py-2.5 px-3 font-bold text-indigo-700 w-[42%]">Kruskal 算法（克鲁斯卡尔 · 加边法）</th>
+              <th class="py-2.5 px-3 font-bold text-teal-700 w-[42%]">Prim 算法（普里姆 · 加点法）</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-600 bg-slate-50/50">贪心策略</td>
+              <td class="py-2.5 px-3">全局按边权升序扫描，每次选不构成环的最小边，合并两个连通分量（森林 → 树）。</td>
+              <td class="py-2.5 px-3">从单一起点集合 U 出发，每次选连接 U 与 V-U 权值最小的割边，将新顶点并入 U。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-600 bg-slate-50/50">核心数据结构</td>
+              <td class="py-2.5 px-3"><span class="font-semibold text-slate-900">边集排序 + 并查集（Union-Find）</span>（路径压缩 + 按秩合并判环）。</td>
+              <td class="py-2.5 px-3">朴素版：<span class="font-semibold text-slate-900">lowcost[] + adjvex[]</span> 数组；优化版：<span class="font-semibold text-slate-900">最小堆 / 优先队列</span>。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-600 bg-slate-50/50">时间复杂度</td>
+              <td class="py-2.5 px-3 font-mono-num">O(E log E) ≈ O(E log V)<span class="font-sans text-slate-500 text-xs block mt-0.5">瓶颈在于对 E 条边排序（或建小根堆每次取最小边）</span></td>
+              <td class="py-2.5 px-3 font-mono-num">朴素：O(V²) &nbsp;|&nbsp; 堆优化：O(E log V)<span class="font-sans text-slate-500 text-xs block mt-0.5">朴素版仅与顶点数 V 有关，与边数 E 无关</span></td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-600 bg-slate-50/50">适用场景</td>
+              <td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">稀疏图（边少点多）</span>，邻接表 / 边集数组存储。</td>
+              <td class="py-2.5 px-3"><span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 font-semibold">稠密图（边多点少）</span>（朴素版配邻接矩阵尤佳）；堆优化亦适合稀疏图。</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 font-semibold text-slate-600 bg-slate-50/50">关键性质</td>
+              <td class="py-2.5 px-3" colspan="2">
+                ① 边权互不相等时，MST 唯一；存在相同权值边时，MST 形态可能不唯一，但<strong>最小总权值一定唯一</strong>。<br/>
+                ② 任意包含 n 个顶点的连通图，MST 必恰有 <strong class="font-mono-num">n - 1</strong> 条边，两种算法均基于“<strong>切分定理（安全边性质）</strong>”。
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================================
+       * 1. 常量与调色板定义
+       * ========================================================================= */
+      // Kruskal 连通分量柔和调色板（高辨识度、浅填充+清晰边框）
+      const COMP_PALETTE = [
+        { fill: '#eff6ff', stroke: '#3b82f6', text: '#1d4ed8', badgeBg: '#dbeafe', badgeText: '#1e40af' }, // 蓝
+        { fill: '#fdf2f8', stroke: '#ec4899', text: '#be185d', badgeBg: '#fce7f3', badgeText: '#9d174d' }, // 粉
+        { fill: '#f5f3ff', stroke: '#8b5cf6', text: '#6d28d9', badgeBg: '#ede9fe', badgeText: '#5b21b6' }, // 紫
+        { fill: '#ecfdf5', stroke: '#10b981', text: '#047857', badgeBg: '#d1fae5', badgeText: '#065f46' }, // 翠绿
+        { fill: '#fffbeb', stroke: '#f59e0b', text: '#b45309', badgeBg: '#fef3c7', badgeText: '#92400e' }, // 琥珀
+        { fill: '#ecfeff', stroke: '#06b6d4', text: '#0e7490', badgeBg: '#cffafe', badgeText: '#155e75' }, // 青
+        { fill: '#fef2f2', stroke: '#f43f5e', text: '#be123c', badgeBg: '#ffe4e6', badgeText: '#9f1239' }, // 玫红
+        { fill: '#f7fee7', stroke: '#84cc16', text: '#4d7c0f', badgeBg: '#ecfccb', badgeText: '#3f6212' }  // 青柠
+      ];
+
+      /* =========================================================================
+       * 2. 内置经典无向带权连通图预设
+       * ========================================================================= */
+      const PRESET_GRAPHS = {
+        // 预设1：严蔚敏教材经典6点网（零交叉平面布局，6点10边）
+        classic6: () => ({
+          name: '经典6点网（严蔚敏教材版）',
+          nodes: [
+            { id: 0, label: 'v1', x: 280, y: 48 },
+            { id: 1, label: 'v2', x: 105, y: 145 },
+            { id: 2, label: 'v3', x: 280, y: 175 },
+            { id: 3, label: 'v4', x: 455, y: 145 },
+            { id: 4, label: 'v5', x: 155, y: 298 },
+            { id: 5, label: 'v6', x: 405, y: 298 }
+          ],
+          edges: [
+            { id: 0, u: 0, v: 1, w: 6 },
+            { id: 1, u: 0, v: 2, w: 1 },
+            { id: 2, u: 0, v: 3, w: 5 },
+            { id: 3, u: 1, v: 2, w: 5 },
+            { id: 4, u: 1, v: 4, w: 3 },
+            { id: 5, u: 2, v: 3, w: 5 },
+            { id: 6, u: 2, v: 4, w: 6 },
+            { id: 7, u: 2, v: 5, w: 4 },
+            { id: 8, u: 3, v: 5, w: 2 },
+            { id: 9, u: 4, v: 5, w: 6 }
+          ]
+        }),
+
+        // 预设2：进阶8点图（8点12边，零交叉布局，双区块先独立发育再桥接合并 + 2次成环拒绝 + 提前剪枝）
+        advanced8: () => ({
+          name: '进阶8点图（多分量合并）',
+          nodes: [
+            { id: 0, label: 'v1', x: 70,  y: 95 },
+            { id: 1, label: 'v2', x: 210, y: 52 },
+            { id: 2, label: 'v3', x: 350, y: 52 },
+            { id: 3, label: 'v4', x: 490, y: 95 },
+            { id: 4, label: 'v5', x: 70,  y: 260 },
+            { id: 5, label: 'v6', x: 210, y: 300 },
+            { id: 6, label: 'v7', x: 350, y: 300 },
+            { id: 7, label: 'v8', x: 490, y: 260 }
+          ],
+          edges: [
+            { id: 0,  u: 3, v: 7, w: 1 },
+            { id: 1,  u: 0, v: 4, w: 2 },
+            { id: 2,  u: 2, v: 3, w: 2 },
+            { id: 3,  u: 4, v: 5, w: 3 },
+            { id: 4,  u: 6, v: 7, w: 3 },
+            { id: 5,  u: 0, v: 5, w: 4 },
+            { id: 6,  u: 2, v: 6, w: 4 },
+            { id: 7,  u: 0, v: 1, w: 5 },
+            { id: 8,  u: 5, v: 6, w: 6 },
+            { id: 9,  u: 1, v: 2, w: 7 },
+            { id: 10, u: 1, v: 5, w: 8 },
+            { id: 11, u: 2, v: 7, w: 9 }
+          ]
+        }),
+
+        // 预设3：稠密图（6点13边，正六边形排布，展示高边密度场景）
+        dense6: () => {
+          const cx = 280, cy = 175, rx = 185, ry = 132;
+          const angles = [-90, -30, 30, 90, 150, 210];
+          const nodes = angles.map((deg, idx) => {
+            const rad = (deg * Math.PI) / 180;
+            return {
+              id: idx,
+              label: `v${idx + 1}`,
+              x: Math.round(cx + rx * Math.cos(rad)),
+              y: Math.round(cy + ry * Math.sin(rad))
+            };
+          });
+          // 13条边：6条外环 + 6条短对角线 + 1条主对角线
+          const rawEdges = [
+            [0, 1, 4], [1, 2, 2], [2, 3, 5], [3, 4, 3], [4, 5, 6], [5, 0, 1],
+            [0, 2, 7], [1, 3, 8], [2, 4, 4], [3, 5, 9], [4, 0, 5], [5, 1, 6],
+            [0, 3, 10]
+          ];
+          const edges = rawEdges.map(([u, v, w], idx) => ({ id: idx, u, v, w }));
+          return { name: '稠密图（6点13边）', nodes, edges };
+        }
+      };
+
+      /* =========================================================================
+       * 3. 随机连通无向带权图生成器（保证均匀美观、标签不遮挡）
+       * ========================================================================= */
+      function generateRandomGraph() {
+        const n = Math.floor(Math.random() * 3) + 6; // 6 ~ 8 个顶点
+        const cx = 280, cy = 175;
+        const nodes = [];
+
+        // 在椭圆上均匀分布 + 适度径向微调，避免共线与节点重叠
+        const startAngle = -Math.PI / 2 + (Math.random() - 0.5) * 0.25;
+        for (let i = 0; i < n; i++) {
+          const theta = startAngle + (2 * Math.PI * i) / n;
+          const rx = 195 + (i % 2 === 0 ? 8 : -10);
+          const ry = 132 + (i % 2 === 0 ? -4 : 6);
+          nodes.push({
+            id: i,
+            label: `v${i + 1}`,
+            x: Math.round(cx + rx * Math.cos(theta)),
+            y: Math.round(cy + ry * Math.sin(theta))
+          });
+        }
+
+        // 工具：判断线段 (u,v) 是否穿过或过于接近其他顶点
+        const distPointToSeg = (px, py, x1, y1, x2, y2) => {
+          const dx = x2 - x1, dy = y2 - y1;
+          const lenSq = dx * dx + dy * dy;
+          if (lenSq === 0) return Math.hypot(px - x1, py - y1);
+          const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
+          return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+        };
+
+        const edgeKey = (u, v) => (u < v ? `${u}-${v}` : `${v}-${u}`);
+        const edgeSet = new Set();
+        const edges = [];
+
+        const addEdge = (u, v) => {
+          const key = edgeKey(u, v);
+          if (u === v || edgeSet.has(key)) return false;
+          edgeSet.add(key);
+          edges.push({
+            id: edges.length,
+            u: Math.min(u, v),
+            v: Math.max(u, v),
+            w: Math.floor(Math.random() * 14) + 1
+          });
+          return true;
+        };
+
+        // 1) 先连接外环保证连通且美观（删除 1 条外环边再补内部边以增加变化）
+        for (let i = 0; i < n; i++) {
+          addEdge(i, (i + 1) % n);
+        }
+
+        // 2) 添加内部弦边（过滤穿过其他节点的边）
+        const candidates = [];
+        for (let u = 0; u < n; u++) {
+          for (let v = u + 2; v < n; v++) {
+            if (u === 0 && v === n - 1) continue;
+            let clear = true;
+            for (let k = 0; k < n; k++) {
+              if (k === u || k === v) continue;
+              if (distPointToSeg(nodes[k].x, nodes[k].y, nodes[u].x, nodes[u].y, nodes[v].x, nodes[v].y) < 34) {
+                clear = false;
+                break;
+              }
+            }
+            if (clear) candidates.push([u, v]);
+          }
+        }
+        // 洗牌候补弦边
+        for (let i = candidates.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+        }
+
+        const extraTarget = Math.min(candidates.length, Math.floor(n * 0.65) + 1);
+        for (let i = 0; i < extraTarget; i++) {
+          addEdge(candidates[i][0], candidates[i][1]);
+        }
+
+        return { name: `随机连通图（${n}点${edges.length}边）`, nodes, edges };
+      }
+
+      /* =========================================================================
+       * 4. 边权标签智能防遮挡布局计算
+       * ========================================================================= */
+      function computeEdgeLabelPositions(graph) {
+        const { nodes, edges } = graph;
+        const placed = [];
+        const positions = {};
+
+        // 尝试沿线段的不同比例 t 找到离所有已放置标签和顶点最远的点
+        const tOptions = [0.5, 0.36, 0.64, 0.28, 0.72, 0.42, 0.58];
+
+        edges.forEach((e) => {
+          const a = nodes[e.u], b = nodes[e.v];
+          let bestPos = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+          let bestScore = -1;
+
+          for (const t of tOptions) {
+            const x = a.x + (b.x - a.x) * t;
+            const y = a.y + (b.y - a.y) * t;
+
+            // 计算到其他已放置标签的最小距离
+            let minDistLabel = Infinity;
+            for (const p of placed) {
+              const d = Math.hypot(x - p.x, y - p.y);
+              if (d < minDistLabel) minDistLabel = d;
+            }
+            // 计算到所有顶点的最小距离
+            let minDistNode = Infinity;
+            for (const nd of nodes) {
+              const d = Math.hypot(x - nd.x, y - nd.y);
+              if (d < minDistNode) minDistNode = d;
+            }
+
+            // 偏好居中但优先避免重叠
+            const centerBonus = (1 - Math.abs(t - 0.5) * 1.4) * 10;
+            const score = Math.min(minDistLabel, minDistNode - 6) + centerBonus;
+            if (score > bestScore) {
+              bestScore = score;
+              bestPos = { x, y };
+            }
+          }
+          placed.push(bestPos);
+          positions[e.id] = bestPos;
+        });
+
+        return positions;
+      }
+
+      /* =========================================================================
+       * 5. Kruskal 算法离线快照引擎
+       * ========================================================================= */
+      function buildKruskalSteps(graph) {
+        const { nodes, edges } = graph;
+        const n = nodes.length;
+        // 稳定排序：按边权升序，权值相同时按起点、终点排序
+        const sortedEdges = [...edges].sort((a, b) => a.w - b.w || a.u - b.u || a.v - b.v);
+
+        // 并查集实现
+        const parent = Array.from({ length: n }, (_, i) => i);
+        const find = (x) => {
+          let r = x;
+          while (parent[r] !== r) r = parent[r];
+          return r;
+        };
+
+        // 统计当前连通分量分组及每个顶点的分量根
+        const getComponentsSnapshot = () => {
+          const groupsMap = new Map();
+          const rootOf = [];
+          for (let i = 0; i < n; i++) {
+            const r = find(i);
+            rootOf[i] = r;
+            if (!groupsMap.has(r)) groupsMap.set(r, []);
+            groupsMap.get(r).push(i);
+          }
+          return {
+            rootOf,
+            groups: Array.from(groupsMap.entries()).map(([root, members]) => ({ root, members }))
+          };
+        };
+
+        // 边状态：pending | checking | accepted | rejected | skipped
+        const edgeStatus = {};
+        sortedEdges.forEach((e) => { edgeStatus[e.id] = 'pending'; });
+
+        const steps = [];
+        let mstEdges = [];
+        let totalWeight = 0;
+
+        // Step 0: 初始状态
+        const initComp = getComponentsSnapshot();
+        steps.push({
+          stepIndex: 0,
+          sortedEdges,
+          edgeStatus: { ...edgeStatus },
+          currentEdgeId: null,
+          justRejectedId: null,
+          justAcceptedId: null,
+          mstEdges: [],
+          totalWeight: 0,
+          rootOf: initComp.rootOf,
+          groups: initComp.groups,
+          ufCheckText: `初始共 ${n} 个独立连通分量`,
+          ufCheckType: 'neutral',
+          done: false,
+          narration: `初始化：将全部 ${edges.length} 条边按权值升序排列，${n} 个顶点各自构成独立连通分量（并查集 parent[i] = i）。`
+        });
+
+        // 逐边贪心考察
+        for (let i = 0; i < sortedEdges.length; i++) {
+          const e = sortedEdges[i];
+          const ru = find(e.u);
+          const rv = find(e.v);
+          const uLabel = nodes[e.u].label;
+          const vLabel = nodes[e.v].label;
+          const ruLabel = nodes[ru].label;
+          const rvLabel = nodes[rv].label;
+
+          if (ru !== rv) {
+            // 合并（把大编号根指向小编号根，视觉颜色过渡更稳定）
+            if (ru < rv) parent[rv] = ru;
+            else parent[ru] = rv;
+
+            edgeStatus[e.id] = 'accepted';
+            mstEdges = [...mstEdges, e.id];
+            totalWeight += e.w;
+
+            const comp = getComponentsSnapshot();
+            const isLastNeeded = mstEdges.length === n - 1;
+
+            steps.push({
+              stepIndex: steps.length,
+              sortedEdges,
+              edgeStatus: { ...edgeStatus },
+              currentEdgeId: e.id,
+              justRejectedId: null,
+              justAcceptedId: e.id,
+              mstEdges: [...mstEdges],
+              totalWeight,
+              rootOf: comp.rootOf,
+              groups: comp.groups,
+              ufCheckText: `find(${uLabel})=${ruLabel} ≠ find(${vLabel})=${rvLabel}（不成环）`,
+              ufCheckType: 'accept',
+              done: false,
+              narration: `考察边 (${uLabel}, ${vLabel}) = ${e.w}：find(${uLabel}) ≠ find(${vLabel})，分属不同连通分量，不成环 → 选入 MST 并合并分量！${isLastNeeded ? `已选满 ${n - 1} 条边。` : ''}`
+            });
+
+            if (isLastNeeded) {
+              // 标记剩余未考察边为提前结束
+              let remainingCount = 0;
+              for (let j = i + 1; j < sortedEdges.length; j++) {
+                edgeStatus[sortedEdges[j].id] = 'skipped';
+                remainingCount++;
+              }
+              steps.push({
+                stepIndex: steps.length,
+                sortedEdges,
+                edgeStatus: { ...edgeStatus },
+                currentEdgeId: null,
+                justRejectedId: null,
+                justAcceptedId: null,
+                mstEdges: [...mstEdges],
+                totalWeight,
+                rootOf: comp.rootOf,
+                groups: comp.groups,
+                ufCheckText: `所有顶点已合并为 1 个连通分量`,
+                ufCheckType: 'done',
+                done: true,
+                narration: `构建完成！已选满 ${n - 1} 条边构成最小生成树，总权值 = ${totalWeight}。${remainingCount > 0 ? `剩余 ${remainingCount} 条边已提前跳过。` : ''}`
+              });
+              break;
+            }
+          } else {
+            // 成环跳过
+            edgeStatus[e.id] = 'rejected';
+            const comp = getComponentsSnapshot();
+            steps.push({
+              stepIndex: steps.length,
+              sortedEdges,
+              edgeStatus: { ...edgeStatus },
+              currentEdgeId: e.id,
+              justRejectedId: e.id,
+              justAcceptedId: null,
+              mstEdges: [...mstEdges],
+              totalWeight,
+              rootOf: comp.rootOf,
+              groups: comp.groups,
+              ufCheckText: `find(${uLabel}) = find(${vLabel}) = ${ruLabel}（成环！）`,
+              ufCheckType: 'reject',
+              done: false,
+              narration: `考察边 (${uLabel}, ${vLabel}) = ${e.w}：find(${uLabel}) = find(${vLabel}) = ${ruLabel}，两点已连通，加入会形成环 → 拒绝跳过！`
+            });
+          }
+        }
+
+        return steps;
+      }
+
+      /* =========================================================================
+       * 6. Prim 算法离线快照引擎
+       * ========================================================================= */
+      function buildPrimSteps(graph, startIdx = 0) {
+        const { nodes, edges } = graph;
+        const n = nodes.length;
+
+        // 建立邻接表（保留边 id 方便映射高亮）
+        const adj = Array.from({ length: n }, () => []);
+        edges.forEach((e) => {
+          adj[e.u].push({ to: e.v, w: e.w, edgeId: e.id });
+          adj[e.v].push({ to: e.u, w: e.w, edgeId: e.id });
+        });
+
+        const inMST = Array(n).fill(false);
+        const lowcost = Array(n).fill(Infinity);
+        const adjvex = Array(n).fill(-1);
+        const adjEdgeId = Array(n).fill(-1);
+
+        // 辅助函数：收集当前所有连接 U 与 V-U 的候选割边，及当前最小 lowcost 对应的顶点
+        const computeCutState = () => {
+          const cutEdgeIds = [];
+          edges.forEach((e) => {
+            if (inMST[e.u] !== inMST[e.v]) cutEdgeIds.push(e.id);
+          });
+          let minV = -1;
+          let minW = Infinity;
+          for (let i = 0; i < n; i++) {
+            if (!inMST[i] && lowcost[i] < minW) {
+              minW = lowcost[i];
+              minV = i;
+            }
+          }
+          return {
+            cutEdgeIds,
+            nextBestVertex: minV,
+            nextBestEdgeId: minV !== -1 ? adjEdgeId[minV] : null
+          };
+        };
+
+        const steps = [];
+        const mstEdges = [];
+        let totalWeight = 0;
+
+        // Step 0: 初始化起点 startIdx
+        inMST[startIdx] = true;
+        lowcost[startIdx] = 0;
+        adjvex[startIdx] = startIdx;
+
+        const initRelaxed = {};
+        const initUpdatedList = [];
+        adj[startIdx].forEach(({ to, w, edgeId }) => {
+          if (w < lowcost[to]) {
+            initRelaxed[to] = { oldVal: Infinity, newVal: w };
+            lowcost[to] = w;
+            adjvex[to] = startIdx;
+            adjEdgeId[to] = edgeId;
+            initUpdatedList.push(`${nodes[to].label}(${w})`);
+          }
+        });
+
+        const cut0 = computeCutState();
+        steps.push({
+          stepIndex: 0,
+          startIdx,
+          inMST: [...inMST],
+          lowcost: [...lowcost],
+          adjvex: [...adjvex],
+          mstEdges: [],
+          totalWeight: 0,
+          justAddedVertex: startIdx,
+          justAddedEdgeId: null,
+          relaxedMap: initRelaxed,
+          cutEdgeIds: cut0.cutEdgeIds,
+          nextBestEdgeId: cut0.nextBestEdgeId,
+          nextBestVertex: cut0.nextBestVertex,
+          done: false,
+          narration: `初始化：选定起点 ${nodes[startIdx].label} 加入集合 U，初始化其邻接点 lowcost[]：${initUpdatedList.join('、')}。`
+        });
+
+        // 迭代 n - 1 轮，每轮选出一个最小 lowcost 顶点加入 U 并松弛其邻接点
+        for (let iter = 0; iter < n - 1; iter++) {
+          let chosen = -1;
+          let bestW = Infinity;
+          for (let i = 0; i < n; i++) {
+            if (!inMST[i] && lowcost[i] < bestW) {
+              bestW = lowcost[i];
+              chosen = i;
+            }
+          }
+          if (chosen === -1) break;
+
+          const fromV = adjvex[chosen];
+          const chosenEdgeId = adjEdgeId[chosen];
+          inMST[chosen] = true;
+          mstEdges.push(chosenEdgeId);
+          totalWeight += bestW;
+
+          // 松弛更新 chosen 的所有未入 U 邻接点
+          const relaxedMap = {};
+          const updatedDesc = [];
+          adj[chosen].forEach(({ to, w, edgeId }) => {
+            if (!inMST[to] && w < lowcost[to]) {
+              const oldVal = lowcost[to];
+              relaxedMap[to] = { oldVal, newVal: w };
+              lowcost[to] = w;
+              adjvex[to] = chosen;
+              adjEdgeId[to] = edgeId;
+              updatedDesc.push(`${nodes[to].label}: ${oldVal === Infinity ? '∞' : oldVal}→${w}`);
+            }
+          });
+
+          const cut = computeCutState();
+          const relaxText = updatedDesc.length > 0
+            ? `松弛更新 lowcost[]：${updatedDesc.join('，')}。`
+            : `其未选邻接点均无更优边权，无需更新 lowcost[]。`;
+
+          steps.push({
+            stepIndex: steps.length,
+            startIdx,
+            inMST: [...inMST],
+            lowcost: [...lowcost],
+            adjvex: [...adjvex],
+            mstEdges: [...mstEdges],
+            totalWeight,
+            justAddedVertex: chosen,
+            justAddedEdgeId: chosenEdgeId,
+            relaxedMap,
+            cutEdgeIds: cut.cutEdgeIds,
+            nextBestEdgeId: cut.nextBestEdgeId,
+            nextBestVertex: cut.nextBestVertex,
+            done: false,
+            narration: `从未选点中挑出 lowcost 最小的 ${nodes[chosen].label}（割边 (${nodes[fromV].label}, ${nodes[chosen].label}) = ${bestW}）加入 U；${relaxText}`
+          });
+        }
+
+        // 完成步
+        steps.push({
+          stepIndex: steps.length,
+          startIdx,
+          inMST: [...inMST],
+          lowcost: [...lowcost],
+          adjvex: [...adjvex],
+          mstEdges: [...mstEdges],
+          totalWeight,
+          justAddedVertex: null,
+          justAddedEdgeId: null,
+          relaxedMap: {},
+          cutEdgeIds: [],
+          nextBestEdgeId: null,
+          nextBestVertex: null,
+          done: true,
+          narration: `构建完成！全部 ${n} 个顶点已并入集合 U，共选入 ${mstEdges.length} 条边，最小生成树总权值 = ${totalWeight}。`
+        });
+
+        return steps;
+      }
+
+      /* =========================================================================
+       * 7. 全局应用状态管理
+       * ========================================================================= */
+      const state = {
+        mode: 'compare',          // 'compare' | 'kruskal' | 'prim'
+        presetKey: 'classic6',
+        graph: null,
+        labelPositions: {},
+        primStart: 0,
+        kruskalSteps: [],
+        primSteps: [],
+        currentStep: 0,
+        isPlaying: false,
+        speed: 1.0,               // 0.5 ~ 2.5
+        timerId: null
+      };
+
+      /* =========================================================================
+       * 8. DOM 元素引用
+       * ========================================================================= */
+      const el = {
+        modeBtns: document.querySelectorAll('.mode-btn'),
+        presetSelect: document.getElementById('preset-select'),
+        btnRandom: document.getElementById('btn-random-graph'),
+        btnReset: document.getElementById('btn-reset'),
+        btnPrev: document.getElementById('btn-prev'),
+        btnPlay: document.getElementById('btn-play'),
+        btnNext: document.getElementById('btn-next'),
+        iconPlay: document.getElementById('icon-play'),
+        iconPause: document.getElementById('icon-pause'),
+        textPlay: document.getElementById('text-play'),
+        stepSlider: document.getElementById('step-slider'),
+        stepIndicator: document.getElementById('step-indicator'),
+        speedSlider: document.getElementById('speed-slider'),
+        speedLabel: document.getElementById('speed-label'),
+
+        workspaceGrid: document.getElementById('workspace-grid'),
+        cardKruskal: document.getElementById('card-kruskal'),
+        cardPrim: document.getElementById('card-prim'),
+        kruskalBody: document.getElementById('kruskal-body'),
+        kruskalCanvasCol: document.getElementById('kruskal-canvas-col'),
+        kruskalPanelCol: document.getElementById('kruskal-panel-col'),
+        primBody: document.getElementById('prim-body'),
+        primCanvasCol: document.getElementById('prim-canvas-col'),
+        primPanelCol: document.getElementById('prim-panel-col'),
+
+        svgKruskal: document.getElementById('svg-kruskal'),
+        svgPrim: document.getElementById('svg-prim'),
+        kStepNum: document.getElementById('k-step-num'),
+        kEdgeCount: document.getElementById('k-edge-count'),
+        kTotalWeight: document.getElementById('k-total-weight'),
+        kDoneBadge: document.getElementById('k-done-badge'),
+        kNarration: document.getElementById('k-narration'),
+        kUfCheck: document.getElementById('k-uf-check'),
+        kUfGroups: document.getElementById('k-uf-groups'),
+        kEdgeListContainer: document.getElementById('k-edge-list-container'),
+
+        pStepNum: document.getElementById('p-step-num'),
+        pEdgeCount: document.getElementById('p-edge-count'),
+        pTotalWeight: document.getElementById('p-total-weight'),
+        pDoneBadge: document.getElementById('p-done-badge'),
+        pStartLabel: document.getElementById('p-start-label'),
+        pNarration: document.getElementById('p-narration'),
+        pSetU: document.getElementById('p-set-u'),
+        pSetVU: document.getElementById('p-set-vu'),
+        pTableBody: document.getElementById('p-table-body'),
+
+        btnToggleCheatsheet: document.getElementById('btn-toggle-cheatsheet'),
+        cheatsheetContent: document.getElementById('cheatsheet-content'),
+        cheatsheetToggleText: document.getElementById('cheatsheet-toggle-text'),
+        cheatsheetChevron: document.getElementById('cheatsheet-chevron'),
+        toastContainer: document.getElementById('toast-container')
+      };
+
+      /* =========================================================================
+       * 9. 轻量 Toast 通知
+       * ========================================================================= */
+      function showToast(message) {
+        const div = document.createElement('div');
+        div.className = 'pointer-events-auto bg-slate-900/90 text-white text-xs font-medium px-3.5 py-2 rounded-xl shadow-lg border border-slate-700/50 transition-all duration-300 opacity-0 translate-y-[-6px]';
+        div.textContent = message;
+        el.toastContainer.appendChild(div);
+        requestAnimationFrame(() => {
+          div.classList.remove('opacity-0', 'translate-y-[-6px]');
+        });
+        setTimeout(() => {
+          div.classList.add('opacity-0', 'translate-y-[-6px]');
+          setTimeout(() => div.remove(), 300);
+        }, 2000);
+      }
+
+      /* =========================================================================
+       * 10. 辅助方法：获取当前模式的最大步数
+       * ========================================================================= */
+      function getMaxStep() {
+        if (state.mode === 'kruskal') return Math.max(0, state.kruskalSteps.length - 1);
+        if (state.mode === 'prim') return Math.max(0, state.primSteps.length - 1);
+        return Math.max(state.kruskalSteps.length - 1, state.primSteps.length - 1, 0);
+      }
+
+      /* =========================================================================
+       * 11. SVG 渲染工具（Kruskal 与 Prim 共享高清矢量渲染逻辑）
+       * ========================================================================= */
+      function createSvgEl(tag, attrs = {}) {
+        const elem = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          elem.setAttribute(k, String(v));
+        }
+        return elem;
+      }
+
+      function renderKruskalSVG(step) {
+        const svg = el.svgKruskal;
+        svg.innerHTML = '';
+        const { nodes, edges } = state.graph;
+
+        // 边图层与标签图层分离，保证标签永不被任何线段遮挡
+        const edgeLayer = createSvgEl('g');
+        const labelLayer = createSvgEl('g');
+        const nodeLayer = createSvgEl('g');
+
+        edges.forEach((e) => {
+          const u = nodes[e.u], v = nodes[e.v];
+          const status = step.edgeStatus[e.id];
+          const isJustAccepted = step.justAcceptedId === e.id;
+          const isJustRejected = step.justRejectedId === e.id;
+
+          let stroke = '#cbd5e1';
+          let strokeWidth = 2.2;
+          let dash = '';
+          let opacity = 0.85;
+          let extraClass = '';
+
+          if (status === 'accepted') {
+            stroke = '#10b981';
+            strokeWidth = isJustAccepted ? 5.2 : 4.4;
+            opacity = 1;
+          } else if (status === 'rejected') {
+            stroke = '#ef4444';
+            strokeWidth = isJustRejected ? 3.8 : 2.2;
+            dash = '6 5';
+            opacity = isJustRejected ? 0.95 : 0.38;
+            if (isJustRejected) extraClass = 'edge-reject-flash';
+          } else if (status === 'skipped') {
+            stroke = '#e2e8f0';
+            strokeWidth = 1.8;
+            opacity = 0.55;
+          }
+
+          // 若为本步刚选入的边，底层叠加一层琥珀/翠绿光晕提示“当前考察并选入”
+          if (isJustAccepted) {
+            edgeLayer.appendChild(createSvgEl('line', {
+              x1: u.x, y1: u.y, x2: v.x, y2: v.y,
+              stroke: '#f59e0b',
+              'stroke-width': 9,
+              'stroke-linecap': 'round',
+              opacity: 0.35,
+              class: 'edge-active-pulse'
+            }));
+          }
+
+          const lineAttrs = {
+            x1: u.x, y1: u.y, x2: v.x, y2: v.y,
+            stroke,
+            'stroke-width': strokeWidth,
+            'stroke-linecap': 'round',
+            opacity,
+            class: `edge-line ${extraClass}`
+          };
+          if (dash) lineAttrs['stroke-dasharray'] = dash;
+          edgeLayer.appendChild(createSvgEl('line', lineAttrs));
+
+          // 白底圆角边权标签
+          const pos = state.labelPositions[e.id];
+          const labelW = e.w >= 10 ? 26 : 22;
+          const labelH = 18;
+          let pillStroke = '#cbd5e1';
+          let pillFill = '#ffffff';
+          let textFill = '#475569';
+
+          if (isJustAccepted) {
+            pillFill = '#ecfdf5';
+            pillStroke = '#10b981';
+            textFill = '#047857';
+          } else if (status === 'accepted') {
+            pillFill = '#ffffff';
+            pillStroke = '#10b981';
+            textFill = '#059669';
+          } else if (isJustRejected) {
+            pillFill = '#fef2f2';
+            pillStroke = '#ef4444';
+            textFill = '#dc2626';
+          } else if (status === 'rejected') {
+            pillFill = '#ffffff';
+            pillStroke = '#fca5a5';
+            textFill = '#ef4444';
+          }
+
+          const gLabel = createSvgEl('g', { opacity: status === 'skipped' ? 0.55 : 1 });
+          gLabel.appendChild(createSvgEl('rect', {
+            x: pos.x - labelW / 2,
+            y: pos.y - labelH / 2,
+            width: labelW,
+            height: labelH,
+            rx: 6,
+            fill: pillFill,
+            stroke: pillStroke,
+            'stroke-width': (isJustAccepted || isJustRejected) ? 2 : 1.2
+          }));
+          const txt = createSvgEl('text', {
+            x: pos.x,
+            y: pos.y + 4,
+            'text-anchor': 'middle',
+            fill: textFill,
+            'font-size': '11.5',
+            'font-weight': '700',
+            class: 'font-mono-num'
+          });
+          txt.textContent = e.w;
+          gLabel.appendChild(txt);
+          labelLayer.appendChild(gLabel);
+        });
+
+        // 顶点图层（按所属连通分量着色）
+        const activeEdge = step.currentEdgeId !== null ? edges.find((x) => x.id === step.currentEdgeId) : null;
+
+        nodes.forEach((nd) => {
+          const root = step.rootOf[nd.id];
+          const palette = COMP_PALETTE[root % COMP_PALETTE.length];
+          const isEndpoint = activeEdge && (activeEdge.u === nd.id || activeEdge.v === nd.id);
+
+          const gNode = createSvgEl('g');
+
+          if (isEndpoint) {
+            gNode.appendChild(createSvgEl('circle', {
+              cx: nd.x, cy: nd.y, r: 24,
+              fill: 'none',
+              stroke: step.justRejectedId !== null ? '#ef4444' : '#f59e0b',
+              'stroke-width': 3,
+              class: 'node-pulse-ring'
+            }));
+          }
+
+          gNode.appendChild(createSvgEl('circle', {
+            cx: nd.x, cy: nd.y, r: 20,
+            fill: step.done ? '#ecfdf5' : palette.fill,
+            stroke: step.done ? '#10b981' : (isEndpoint ? (step.justRejectedId !== null ? '#ef4444' : '#f59e0b') : palette.stroke),
+            'stroke-width': isEndpoint ? 3.5 : 2.5,
+            class: 'node-circle'
+          }));
+
+          const label = createSvgEl('text', {
+            x: nd.x, y: nd.y + 4.5,
+            'text-anchor': 'middle',
+            fill: step.done ? '#065f46' : palette.text,
+            'font-size': '13',
+            'font-weight': '700',
+            class: 'font-mono-num'
+          });
+          label.textContent = nd.label;
+          gNode.appendChild(label);
+          nodeLayer.appendChild(gNode);
+        });
+
+        svg.appendChild(edgeLayer);
+        svg.appendChild(labelLayer);
+        svg.appendChild(nodeLayer);
+      }
+
+      function renderPrimSVG(step) {
+        const svg = el.svgPrim;
+        svg.innerHTML = '';
+        const { nodes, edges } = state.graph;
+
+        const mstSet = new Set(step.mstEdges);
+        const cutSet = new Set(step.cutEdgeIds);
+
+        const edgeLayer = createSvgEl('g');
+        const labelLayer = createSvgEl('g');
+        const nodeLayer = createSvgEl('g');
+
+        edges.forEach((e) => {
+          const u = nodes[e.u], v = nodes[e.v];
+          const isMST = mstSet.has(e.id);
+          const isJustAdded = step.justAddedEdgeId === e.id;
+          const isCut = cutSet.has(e.id);
+          const isNextBest = step.nextBestEdgeId === e.id && !step.done;
+
+          let stroke = '#cbd5e1';
+          let strokeWidth = 2;
+          let dash = '';
+          let opacity = 0.65;
+          let extraClass = '';
+
+          if (isMST) {
+            stroke = '#10b981';
+            strokeWidth = isJustAdded ? 5.2 : 4.4;
+            opacity = 1;
+          } else if (isNextBest) {
+            stroke = '#f59e0b';
+            strokeWidth = 3.6;
+            dash = '7 4';
+            opacity = 1;
+            extraClass = 'edge-active-pulse';
+          } else if (isCut) {
+            stroke = '#3b82f6';
+            strokeWidth = 2.6;
+            dash = '6 4';
+            opacity = 0.85;
+          } else if (step.inMST[e.u] && step.inMST[e.v]) {
+            // 两端都已在 U 中但未入选 MST 的废边
+            stroke = '#e2e8f0';
+            strokeWidth = 1.8;
+            opacity = 0.55;
+          }
+
+          if (isJustAdded) {
+            edgeLayer.appendChild(createSvgEl('line', {
+              x1: u.x, y1: u.y, x2: v.x, y2: v.y,
+              stroke: '#10b981',
+              'stroke-width': 10,
+              'stroke-linecap': 'round',
+              opacity: 0.28,
+              class: 'edge-active-pulse'
+            }));
+          }
+
+          const lineAttrs = {
+            x1: u.x, y1: u.y, x2: v.x, y2: v.y,
+            stroke,
+            'stroke-width': strokeWidth,
+            'stroke-linecap': 'round',
+            opacity,
+            class: `edge-line ${extraClass}`
+          };
+          if (dash) lineAttrs['stroke-dasharray'] = dash;
+          edgeLayer.appendChild(createSvgEl('line', lineAttrs));
+
+          // 白底圆角边权标签
+          const pos = state.labelPositions[e.id];
+          const labelW = e.w >= 10 ? 26 : 22;
+          const labelH = 18;
+          let pillStroke = '#cbd5e1';
+          let pillFill = '#ffffff';
+          let textFill = '#64748b';
+
+          if (isJustAdded) {
+            pillFill = '#ecfdf5';
+            pillStroke = '#10b981';
+            textFill = '#047857';
+          } else if (isMST) {
+            pillFill = '#ffffff';
+            pillStroke = '#10b981';
+            textFill = '#059669';
+          } else if (isNextBest) {
+            pillFill = '#fffbeb';
+            pillStroke = '#f59e0b';
+            textFill = '#b45309';
+          } else if (isCut) {
+            pillFill = '#eff6ff';
+            pillStroke = '#60a5fa';
+            textFill = '#1d4ed8';
+          }
+
+          const gLabel = createSvgEl('g', { opacity: (!isMST && !isCut && step.inMST[e.u] && step.inMST[e.v]) ? 0.55 : 1 });
+          gLabel.appendChild(createSvgEl('rect', {
+            x: pos.x - labelW / 2,
+            y: pos.y - labelH / 2,
+            width: labelW,
+            height: labelH,
+            rx: 6,
+            fill: pillFill,
+            stroke: pillStroke,
+            'stroke-width': (isJustAdded || isNextBest) ? 2 : 1.2
+          }));
+          const txt = createSvgEl('text', {
+            x: pos.x,
+            y: pos.y + 4,
+            'text-anchor': 'middle',
+            fill: textFill,
+            'font-size': '11.5',
+            'font-weight': '700',
+            class: 'font-mono-num'
+          });
+          txt.textContent = e.w;
+          gLabel.appendChild(txt);
+          labelLayer.appendChild(gLabel);
+        });
+
+        // 顶点图层（可点击切换 Prim 起点）
+        nodes.forEach((nd) => {
+          const inU = step.inMST[nd.id];
+          const isJustAdded = step.justAddedVertex === nd.id;
+          const isStart = step.startIdx === nd.id;
+          const isNextTarget = step.nextBestVertex === nd.id && !step.done;
+
+          const gNode = createSvgEl('g', { class: 'prim-node-clickable' });
+          const titleEl = createSvgEl('title');
+          titleEl.textContent = `点击将 ${nd.label} 设为 Prim 起点`;
+          gNode.appendChild(titleEl);
+
+          gNode.addEventListener('click', () => {
+            if (state.primStart !== nd.id) {
+              stopPlayback();
+              state.primStart = nd.id;
+              state.primSteps = buildPrimSteps(state.graph, state.primStart);
+              state.currentStep = 0;
+              renderAll();
+              showToast(`已将 Prim 起始顶点切换为 ${nd.label}`);
+            }
+          });
+
+          if (isJustAdded) {
+            gNode.appendChild(createSvgEl('circle', {
+              cx: nd.x, cy: nd.y, r: 23,
+              fill: 'none',
+              stroke: '#10b981',
+              'stroke-width': 3.5,
+              class: 'node-pulse-ring'
+            }));
+          }
+
+          gNode.appendChild(createSvgEl('circle', {
+            cx: nd.x, cy: nd.y, r: 20,
+            fill: inU ? '#10b981' : (isNextTarget ? '#fffbeb' : '#ffffff'),
+            stroke: inU ? '#047857' : (isNextTarget ? '#f59e0b' : '#94a3b8'),
+            'stroke-width': (isJustAdded || isNextTarget) ? 3 : 2.2,
+            class: 'node-circle'
+          }));
+
+          const label = createSvgEl('text', {
+            x: nd.x, y: nd.y + 4.5,
+            'text-anchor': 'middle',
+            fill: inU ? '#ffffff' : (isNextTarget ? '#b45309' : '#334155'),
+            'font-size': '13',
+            'font-weight': '700',
+            class: 'font-mono-num'
+          });
+          label.textContent = nd.label;
+          gNode.appendChild(label);
+
+          // 起点徽章 'S'
+          if (isStart) {
+            gNode.appendChild(createSvgEl('circle', {
+              cx: nd.x + 15, cy: nd.y - 15, r: 8,
+              fill: '#0f172a',
+              stroke: '#ffffff',
+              'stroke-width': 1.5
+            }));
+            const sTxt = createSvgEl('text', {
+              x: nd.x + 15, y: nd.y - 12,
+              'text-anchor': 'middle',
+              fill: '#ffffff',
+              'font-size': '9',
+              'font-weight': '700'
+            });
+            sTxt.textContent = '起';
+            gNode.appendChild(sTxt);
+          }
+
+          nodeLayer.appendChild(gNode);
+        });
+
+        svg.appendChild(edgeLayer);
+        svg.appendChild(labelLayer);
+        svg.appendChild(nodeLayer);
+      }
+
+      /* =========================================================================
+       * 12. 右侧/下方数据结构面板渲染
+       * ========================================================================= */
+      function renderKruskalPanel(step) {
+        const { nodes } = state.graph;
+        const n = nodes.length;
+        const maxK = state.kruskalSteps.length - 1;
+
+        el.kStepNum.textContent = `${step.stepIndex}/${maxK}`;
+        el.kEdgeCount.textContent = `${step.mstEdges.length}/${n - 1}`;
+        el.kTotalWeight.textContent = step.totalWeight;
+        el.kDoneBadge.classList.toggle('hidden', !step.done);
+        el.kNarration.textContent = step.narration;
+
+        // 并查集判环徽章
+        el.kUfCheck.textContent = step.ufCheckText;
+        el.kUfCheck.className = 'font-mono-num text-[11px] font-semibold px-2 py-0.5 rounded-md ';
+        if (step.ufCheckType === 'accept') {
+          el.kUfCheck.className += 'bg-emerald-100 text-emerald-800';
+        } else if (step.ufCheckType === 'reject') {
+          el.kUfCheck.className += 'bg-red-100 text-red-700';
+        } else if (step.ufCheckType === 'done') {
+          el.kUfCheck.className += 'bg-emerald-600 text-white';
+        } else {
+          el.kUfCheck.className += 'bg-slate-100 text-slate-600';
+        }
+
+        // 并查集连通分量胶囊
+        el.kUfGroups.innerHTML = '';
+        step.groups.forEach((grp) => {
+          const pal = COMP_PALETTE[grp.root % COMP_PALETTE.length];
+          const pill = document.createElement('span');
+          pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-mono-num font-semibold border transition-all';
+          pill.style.backgroundColor = step.done ? '#d1fae5' : pal.badgeBg;
+          pill.style.color = step.done ? '#065f46' : pal.badgeText;
+          pill.style.borderColor = step.done ? '#10b981' : pal.stroke;
+          pill.textContent = `{ ${grp.members.map((id) => nodes[id].label).join(', ')} }`;
+          el.kUfGroups.appendChild(pill);
+        });
+
+        // 排序边表渲染
+        const container = el.kEdgeListContainer;
+        container.innerHTML = '';
+        let activeRowEl = null;
+
+        step.sortedEdges.forEach((e, idx) => {
+          const status = step.edgeStatus[e.id];
+          const isCurrent = step.currentEdgeId === e.id;
+
+          const row = document.createElement('div');
+          row.className = 'px-3 py-1.5 flex items-center justify-between text-xs transition-colors ' +
+            (isCurrent
+              ? (status === 'rejected' ? 'bg-red-50/90 ring-1 ring-inset ring-red-300' : 'bg-amber-50/90 ring-1 ring-inset ring-amber-300')
+              : (status === 'accepted' ? 'bg-emerald-50/40' : 'bg-white'));
+
+          let badgeHtml = '';
+          if (status === 'accepted') {
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-700">选入 MST</span>`;
+          } else if (status === 'rejected') {
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-red-100 text-red-600">成环跳过</span>`;
+          } else if (status === 'skipped') {
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-400">已提前结束</span>`;
+          } else {
+            badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500">待查</span>`;
+          }
+
+          row.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="font-mono-num text-[11px] text-slate-400 w-4">#${idx + 1}</span>
+              <span class="font-mono-num font-bold ${isCurrent ? 'text-slate-900' : 'text-slate-700'}">(${nodes[e.u].label}, ${nodes[e.v].label})</span>
+              <span class="font-mono-num text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">w = ${e.w}</span>
+            </div>
+            <div>${badgeHtml}</div>
+          `;
+          container.appendChild(row);
+          if (isCurrent) activeRowEl = row;
+        });
+
+        // 仅在容器内部平滑定位当前边，绝不牵动整页滚动
+        if (activeRowEl) {
+          const targetTop = activeRowEl.offsetTop - container.clientHeight / 2 + activeRowEl.clientHeight / 2;
+          container.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+        } else if (step.stepIndex === 0) {
+          container.scrollTop = 0;
+        }
+      }
+
+      function renderPrimPanel(step) {
+        const { nodes } = state.graph;
+        const n = nodes.length;
+        const maxP = state.primSteps.length - 1;
+
+        el.pStepNum.textContent = `${step.stepIndex}/${maxP}`;
+        el.pEdgeCount.textContent = `${step.mstEdges.length}/${n - 1}`;
+        el.pTotalWeight.textContent = step.totalWeight;
+        el.pDoneBadge.classList.toggle('hidden', !step.done);
+        el.pStartLabel.textContent = `(当前: ${nodes[step.startIdx].label})`;
+        el.pNarration.textContent = step.narration;
+
+        // 集合 U 与 V-U
+        const uLabels = [];
+        const vuLabels = [];
+        for (let i = 0; i < n; i++) {
+          if (step.inMST[i]) uLabels.push(nodes[i].label);
+          else vuLabels.push(nodes[i].label);
+        }
+        el.pSetU.textContent = `{ ${uLabels.join(', ')} }`;
+        el.pSetVU.textContent = vuLabels.length > 0 ? `{ ${vuLabels.join(', ')} }` : '∅';
+
+        // 表格渲染
+        el.pTableBody.innerHTML = '';
+        for (let i = 0; i < n; i++) {
+          const inU = step.inMST[i];
+          const isJustAdded = step.justAddedVertex === i;
+          const isNextBest = step.nextBestVertex === i && !step.done;
+          const relaxed = step.relaxedMap[i];
+
+          const tr = document.createElement('tr');
+          tr.className = isJustAdded
+            ? 'bg-emerald-50/90'
+            : (isNextBest ? 'bg-amber-50/50' : (inU ? 'bg-slate-50/40' : 'bg-white'));
+
+          const lowValStr = step.lowcost[i] === Infinity ? '∞' : step.lowcost[i];
+          let lowCellHtml = `<span class="font-mono-num font-bold ${inU ? 'text-emerald-700' : (step.lowcost[i] === Infinity ? 'text-slate-300' : 'text-slate-800')}">${lowValStr}</span>`;
+          let lowCellClass = 'py-1.5 px-3 text-center';
+
+          if (relaxed) {
+            const oldStr = relaxed.oldVal === Infinity ? '∞' : relaxed.oldVal;
+            lowCellHtml = `<span class="font-mono-num text-[11px] text-slate-400 line-through mr-1">${oldStr}</span><span class="font-mono-num font-bold text-amber-800">→ ${relaxed.newVal}</span>`;
+            lowCellClass += ' cell-relaxed rounded';
+          }
+
+          const adjStr = step.adjvex[i] === -1 ? '—' : nodes[step.adjvex[i]].label;
+
+          let statusTag = '';
+          if (isJustAdded) {
+            statusTag = `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-semibold">${step.stepIndex === 0 ? '初始起点' : '本步选入'}</span>`;
+          } else if (relaxed) {
+            statusTag = `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">松弛更新</span>`;
+          } else if (isNextBest) {
+            statusTag = `<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-700 text-[10px] font-semibold">下步最小</span>`;
+          } else if (inU) {
+            statusTag = `<span class="text-emerald-600 text-[11px] font-medium">已在 U</span>`;
+          } else {
+            statusTag = `<span class="text-slate-400 text-[11px]">待选</span>`;
+          }
+
+          tr.innerHTML = `
+            <td class="py-1.5 px-3 font-mono-num font-bold text-slate-800">
+              ${nodes[i].label}${i === step.startIdx ? '<span class="ml-1 text-[10px] px-1 rounded bg-slate-800 text-white">起</span>' : ''}
+            </td>
+            <td class="py-1.5 px-3 text-center">
+              ${inU
+                ? '<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">✓</span>'
+                : '<span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-slate-400 text-[11px]">·</span>'}
+            </td>
+            <td class="${lowCellClass}">${lowCellHtml}</td>
+            <td class="py-1.5 px-3 text-center font-mono-num font-semibold ${adjStr === '—' ? 'text-slate-300' : 'text-slate-700'}">${adjStr}</td>
+            <td class="py-1.5 px-3 text-right">${statusTag}</td>
+          `;
+          el.pTableBody.appendChild(tr);
+        }
+      }
+
+      /* =========================================================================
+       * 13. 布局切换与全局渲染调度
+       * ========================================================================= */
+      function applyLayoutMode() {
+        // 更新顶部模式按钮高亮
+        el.modeBtns.forEach((btn) => {
+          const active = btn.dataset.mode === state.mode;
+          btn.className = 'mode-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all ' +
+            (active
+              ? 'bg-white text-slate-900 shadow-sm ring-1 ring-slate-200/80'
+              : 'text-slate-500 hover:text-slate-800');
+        });
+
+        if (state.mode === 'compare') {
+          el.workspaceGrid.className = 'grid grid-cols-1 lg:grid-cols-2 gap-4 items-start';
+          el.cardKruskal.classList.remove('hidden');
+          el.cardPrim.classList.remove('hidden');
+
+          // 对比模式：画布在上、数据结构面板在下
+          el.kruskalBody.className = 'flex flex-col';
+          el.kruskalCanvasCol.className = 'p-3 sm:p-4 flex flex-col gap-2.5';
+          el.kruskalPanelCol.className = 'border-t border-slate-100 p-3 sm:p-4 bg-slate-50/40 flex flex-col gap-3';
+          el.kEdgeListContainer.classList.remove('lg:max-h-[340px]');
+          el.kEdgeListContainer.classList.add('max-h-[210px]');
+
+          el.primBody.className = 'flex flex-col';
+          el.primCanvasCol.className = 'p-3 sm:p-4 flex flex-col gap-2.5';
+          el.primPanelCol.className = 'border-t border-slate-100 p-3 sm:p-4 bg-slate-50/40 flex flex-col gap-3';
+        } else if (state.mode === 'kruskal') {
+          el.workspaceGrid.className = 'grid grid-cols-1 gap-4';
+          el.cardKruskal.classList.remove('hidden');
+          el.cardPrim.classList.add('hidden');
+
+          // 精讲模式：左大画布 (7/12) + 右详细状态栏 (5/12)
+          el.kruskalBody.className = 'grid grid-cols-1 lg:grid-cols-12';
+          el.kruskalCanvasCol.className = 'lg:col-span-7 p-4 flex flex-col gap-3';
+          el.kruskalPanelCol.className = 'lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 p-4 bg-slate-50/40 flex flex-col gap-3.5';
+          el.kEdgeListContainer.classList.remove('max-h-[210px]');
+          el.kEdgeListContainer.classList.add('lg:max-h-[340px]');
+        } else {
+          el.workspaceGrid.className = 'grid grid-cols-1 gap-4';
+          el.cardKruskal.classList.add('hidden');
+          el.cardPrim.classList.remove('hidden');
+
+          el.primBody.className = 'grid grid-cols-1 lg:grid-cols-12';
+          el.primCanvasCol.className = 'lg:col-span-7 p-4 flex flex-col gap-3';
+          el.primPanelCol.className = 'lg:col-span-5 border-t lg:border-t-0 lg:border-l border-slate-100 p-4 bg-slate-50/40 flex flex-col gap-3.5';
+        }
+      }
+
+      function renderAll() {
+        const maxStep = getMaxStep();
+        if (state.currentStep > maxStep) state.currentStep = maxStep;
+        if (state.currentStep < 0) state.currentStep = 0;
+
+        // 同步控制条状态
+        el.stepSlider.max = maxStep;
+        el.stepSlider.value = state.currentStep;
+        el.stepIndicator.textContent = `${state.currentStep} / ${maxStep}`;
+        el.btnPrev.disabled = state.currentStep <= 0;
+        el.btnNext.disabled = state.currentStep >= maxStep;
+
+        // 渲染 Kruskal
+        if (state.kruskalSteps.length > 0) {
+          const kIdx = Math.min(state.currentStep, state.kruskalSteps.length - 1);
+          const kStep = state.kruskalSteps[kIdx];
+          renderKruskalSVG(kStep);
+          renderKruskalPanel(kStep);
+        }
+
+        // 渲染 Prim
+        if (state.primSteps.length > 0) {
+          const pIdx = Math.min(state.currentStep, state.primSteps.length - 1);
+          const pStep = state.primSteps[pIdx];
+          renderPrimSVG(pStep);
+          renderPrimPanel(pStep);
+        }
+      }
+
+      /* =========================================================================
+       * 14. 图加载与播放控制逻辑
+       * ========================================================================= */
+      function loadGraph(graphObj, toastMsg = null) {
+        stopPlayback();
+        state.graph = graphObj;
+        state.labelPositions = computeEdgeLabelPositions(graphObj);
+        state.primStart = 0;
+        state.kruskalSteps = buildKruskalSteps(graphObj);
+        state.primSteps = buildPrimSteps(graphObj, state.primStart);
+        state.currentStep = 0;
+        renderAll();
+        if (toastMsg) showToast(toastMsg);
+      }
+
+      function updatePlayButtonUI() {
+        el.iconPlay.classList.toggle('hidden', state.isPlaying);
+        el.iconPause.classList.toggle('hidden', !state.isPlaying);
+        el.textPlay.textContent = state.isPlaying ? '暂停' : '播放';
+        el.btnPlay.className = 'inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-lg text-white text-xs sm:text-sm font-semibold shadow-sm active:scale-95 transition min-w-[88px] ' +
+          (state.isPlaying ? 'bg-amber-500 hover:bg-amber-600' : 'bg-emerald-600 hover:bg-emerald-700');
+      }
+
+      function stopPlayback() {
+        state.isPlaying = false;
+        if (state.timerId !== null) {
+          clearTimeout(state.timerId);
+          state.timerId = null;
+        }
+        updatePlayButtonUI();
+      }
+
+      function scheduleNextStep() {
+        if (!state.isPlaying) return;
+        const maxStep = getMaxStep();
+        if (state.currentStep >= maxStep) {
+          stopPlayback();
+          return;
+        }
+        const delayMs = Math.round(1450 / state.speed);
+        state.timerId = setTimeout(() => {
+          if (!state.isPlaying) return;
+          state.currentStep += 1;
+          renderAll();
+          if (state.currentStep >= getMaxStep()) {
+            stopPlayback();
+          } else {
+            scheduleNextStep();
+          }
+        }, delayMs);
+      }
+
+      function togglePlayback() {
+        if (state.isPlaying) {
+          stopPlayback();
+        } else {
+          if (state.currentStep >= getMaxStep()) {
+            state.currentStep = 0;
+            renderAll();
+          }
+          state.isPlaying = true;
+          updatePlayButtonUI();
+          scheduleNextStep();
+        }
+      }
+
+      /* =========================================================================
+       * 15. 事件绑定
+       * ========================================================================= */
+      function bindEvents() {
+        // 视图模式切换
+        el.modeBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const nextMode = btn.dataset.mode;
+            if (nextMode === state.mode) return;
+            stopPlayback();
+            state.mode = nextMode;
+            applyLayoutMode();
+            renderAll();
+          });
+        });
+
+        // 预设图切换
+        el.presetSelect.addEventListener('change', (e) => {
+          const key = e.target.value;
+          if (PRESET_GRAPHS[key]) {
+            state.presetKey = key;
+            const g = PRESET_GRAPHS[key]();
+            loadGraph(g, `已切换至：${g.name}`);
+          }
+        });
+
+        // 随机新图
+        el.btnRandom.addEventListener('click', () => {
+          const g = generateRandomGraph();
+          loadGraph(g, `已生成：${g.name}`);
+        });
+
+        // 播放控制
+        el.btnReset.addEventListener('click', () => {
+          stopPlayback();
+          state.currentStep = 0;
+          renderAll();
+        });
+
+        el.btnPrev.addEventListener('click', () => {
+          stopPlayback();
+          if (state.currentStep > 0) {
+            state.currentStep -= 1;
+            renderAll();
+          }
+        });
+
+        el.btnNext.addEventListener('click', () => {
+          stopPlayback();
+          if (state.currentStep < getMaxStep()) {
+            state.currentStep += 1;
+            renderAll();
+          }
+        });
+
+        el.btnPlay.addEventListener('click', togglePlayback);
+
+        el.stepSlider.addEventListener('input', (e) => {
+          stopPlayback();
+          state.currentStep = Number(e.target.value);
+          renderAll();
+        });
+
+        el.speedSlider.addEventListener('input', (e) => {
+          state.speed = parseFloat(e.target.value);
+          el.speedLabel.textContent = `${state.speed.toFixed(2).replace(/\.00$/, '.0').replace(/(\.\d)0$/, '$1')}x`;
+          if (state.isPlaying) {
+            clearTimeout(state.timerId);
+            scheduleNextStep();
+          }
+        });
+
+        // 键盘快捷键（排除输入框聚焦场景）
+        document.addEventListener('keydown', (e) => {
+          const tag = document.activeElement?.tagName;
+          if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+          if (e.code === 'ArrowRight') {
+            e.preventDefault();
+            stopPlayback();
+            if (state.currentStep < getMaxStep()) {
+              state.currentStep += 1;
+              renderAll();
+            }
+          } else if (e.code === 'ArrowLeft') {
+            e.preventDefault();
+            stopPlayback();
+            if (state.currentStep > 0) {
+              state.currentStep -= 1;
+              renderAll();
+            }
+          } else if (e.code === 'Space') {
+            e.preventDefault();
+            togglePlayback();
+          }
+        });
+
+        // 底部速记卡片折叠/展开
+        el.btnToggleCheatsheet.addEventListener('click', () => {
+          const isHidden = el.cheatsheetContent.classList.toggle('hidden');
+          el.cheatsheetToggleText.textContent = isHidden ? '展开' : '收起';
+          el.cheatsheetChevron.classList.toggle('rotate-180', !isHidden);
+        });
+      }
+
+      /* =========================================================================
+       * 16. 启动入口
+       * ========================================================================= */
+      try {
+        bindEvents();
+        applyLayoutMode();
+        loadGraph(PRESET_GRAPHS.classic6());
+      } catch (err) {
+        console.error('MST Visualizer initialization error:', err);
+      }
+    })();
+  </script>
+</body>
+</html>
