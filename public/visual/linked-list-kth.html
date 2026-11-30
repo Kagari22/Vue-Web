@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单链表查找倒数第 k 个元素 - 双指针算法可视化</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'PingFang SC', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'Consolas', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 平滑指针过渡与自定义滚动条 */
+        .pointer-transition {
+            transition: left 0.45s cubic-bezier(0.34, 1.35, 0.64, 1), opacity 0.25s ease, transform 0.35s ease;
+        }
+        .bracket-transition {
+            transition: left 0.45s cubic-bezier(0.34, 1.2, 0.64, 1), width 0.45s cubic-bezier(0.34, 1.2, 0.64, 1), opacity 0.25s ease;
+        }
+        .node-card {
+            transition: all 0.3s ease;
+        }
+        .code-line {
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        /* 美化横向滚动条 */
+        .stage-scroll::-webkit-scrollbar {
+            height: 7px;
+        }
+        .stage-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .stage-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .stage-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @keyframes pulse-emerald {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+            50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+        }
+        .found-glow {
+            animation: pulse-emerald 1.8s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+    <!-- 页面主容器 -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
+
+        <!-- 顶部标题栏 -->
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+                <div class="flex items-center gap-2.5">
+                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-blue-600 text-white font-bold shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                        </svg>
+                    </span>
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                        单链表查找倒数第 <span class="text-blue-600 font-mono">k</span> 个元素
+                    </h1>
+                </div>
+                <p class="text-sm text-slate-500 mt-1">
+                    双指针（快慢指针）一次遍历算法 · 带头结点版本 · 时间复杂度 <span class="font-mono text-slate-700 font-medium">O(n)</span>，空间复杂度 <span class="font-mono text-slate-700 font-medium">O(1)</span>
+                </p>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-500 bg-white border border-slate-200 rounded-xl px-3.5 py-2 shadow-sm self-start sm:self-auto">
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
+                    <span class="font-medium text-slate-700">p（先行指针）</span>
+                </span>
+                <span class="text-slate-300">|</span>
+                <span class="inline-flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span class="font-medium text-slate-700">q（目标指针）</span>
+                </span>
+            </div>
+        </header>
+
+        <!-- 顶部控制栏卡片 -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4">
+            <!-- 第一行：输入配置与快捷预设 -->
+            <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+                <!-- 自定义输入组 -->
+                <div class="flex flex-wrap items-end gap-3">
+                    <div class="flex-1 min-w-[200px] sm:w-64">
+                        <label for="list-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                            单链表元素（逗号或空格分隔，最多 12 个）
+                        </label>
+                        <input id="list-input" type="text" value="10, 20, 30, 40, 50, 60"
+                               class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition"
+                               placeholder="例如: 10, 20, 30, 40, 50, 60">
+                    </div>
+                    <div class="w-24">
+                        <label for="k-input" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                            k 值
+                        </label>
+                        <input id="k-input" type="number" value="2"
+                               class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition">
+                    </div>
+                    <button id="apply-btn"
+                            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-sm font-medium shadow-sm transition cursor-pointer">
+                        应用
+                    </button>
+                </div>
+
+                <!-- 快捷预设用例 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-semibold text-slate-500 mr-1">预设用例：</span>
+                    <button data-preset="normal" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition cursor-pointer">
+                        正常查找 (k=2)
+                    </button>
+                    <button data-preset="last" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition cursor-pointer">
+                        倒数第1个 (k=1)
+                    </button>
+                    <button data-preset="first" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 transition cursor-pointer">
+                        首结点 (k=6)
+                    </button>
+                    <button data-preset="overflow" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
+                        越界失败 (k=8)
+                    </button>
+                    <button data-preset="invalid" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition cursor-pointer">
+                        非法输入 (k=0)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 内联错误提示框（替代 alert） -->
+            <div id="input-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 px-3.5 py-2 text-xs font-medium flex items-center gap-2">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                </svg>
+                <span id="input-error-text"></span>
+            </div>
+
+            <hr class="border-slate-100">
+
+            <!-- 第二行：播放控制与速度调节 -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <!-- 播放按钮组 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btn-reset" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
+                        </svg>
+                        重置
+                    </button>
+                    <button id="btn-prev" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-sm font-medium transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                        </svg>
+                        上一步
+                    </button>
+                    <button id="btn-play" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium shadow-sm transition min-w-[106px] justify-center cursor-pointer">
+                        <svg id="icon-play" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <svg id="icon-pause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                        </svg>
+                        <span id="play-text">自动播放</span>
+                    </button>
+                    <button id="btn-next" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-700 text-sm font-medium transition cursor-pointer">
+                        下一步
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- 速度滑块与快捷键提示 -->
+                <div class="flex flex-wrap items-center gap-4">
+                    <div class="flex items-center gap-2.5">
+                        <label for="speed-slider" class="text-xs font-semibold text-slate-600 whitespace-nowrap">播放速度</label>
+                        <input id="speed-slider" type="range" min="1" max="5" step="1" value="3"
+                               class="w-28 accent-blue-600 cursor-pointer">
+                        <span id="speed-label" class="text-xs font-mono font-semibold text-blue-600 w-10">1.0x</span>
+                    </div>
+                    <span class="hidden sm:inline text-xs text-slate-400">支持键盘 ← / → 切步，空格播放</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 链表动画展示区（核心区域） -->
+        <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6 space-y-4">
+            <!-- 阶段状态指示栏 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-base font-bold text-slate-900">单链表双指针动态演示</h2>
+                    <span id="list-len-badge" class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                        长度 n = 6
+                    </span>
+                </div>
+                <!-- 动态间距状态徽章 -->
+                <div id="phase-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 self-start sm:self-auto transition-all">
+                    <span id="phase-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                    <span id="phase-text">准备开始执行</span>
+                </div>
+            </div>
+
+            <!-- 链表画布（支持横向平滑滚动） -->
+            <div id="stage-scroll" class="stage-scroll overflow-x-auto pb-2 pt-1">
+                <div id="stage-inner" class="relative min-w-max mx-auto px-6 sm:px-10 py-2 select-none">
+
+                    <!-- 上方指针轨道：p 指针 -->
+                    <div class="relative h-14 mb-1">
+                        <div id="ptr-p" class="pointer-transition absolute top-0 flex flex-col items-center opacity-0 pointer-events-none" style="left: 0px; transform: translateX(-50%);">
+                            <div class="px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-mono font-bold shadow-md flex items-center gap-1 whitespace-nowrap">
+                                <span>p</span>
+                                <span class="text-blue-200 font-sans font-normal text-[10px]">先行</span>
+                            </div>
+                            <svg class="w-4 h-5 text-blue-600 -mt-0.5" viewBox="0 0 16 20" fill="none">
+                                <path d="M8 0V16M8 16L3 11M8 16L13 11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- 链表结点主行 -->
+                    <div id="nodes-container" class="flex items-center">
+                        <!-- 由 JavaScript 动态渲染：L (Head) -> [data|next] -> NULL -->
+                    </div>
+
+                    <!-- 下方指针轨道：q 指针 -->
+                    <div class="relative h-14 mt-1">
+                        <div id="ptr-q" class="pointer-transition absolute bottom-0 flex flex-col items-center opacity-0 pointer-events-none" style="left: 0px; transform: translateX(-50%);">
+                            <svg class="w-4 h-5 text-emerald-600 -mb-0.5" viewBox="0 0 16 20" fill="none">
+                                <path d="M8 20V4M8 4L3 9M8 4L13 9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <div class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-mono font-bold shadow-md flex items-center gap-1 whitespace-nowrap">
+                                <span>q</span>
+                                <span class="text-emerald-100 font-sans font-normal text-[10px]">目标</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- p 与 q 间距可视化标尺 -->
+                    <div class="relative h-8 mt-1">
+                        <div id="distance-bracket" class="bracket-transition absolute top-0 opacity-0 pointer-events-none flex flex-col items-center" style="left: 0px; width: 0px;">
+                            <div class="w-full h-2.5 border-l-2 border-r-2 border-b-2 border-blue-400/80 rounded-b-md"></div>
+                            <span id="distance-label" class="mt-0.5 px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-mono font-semibold whitespace-nowrap">
+                                间距 = 0
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- 结束结果展示横幅（成功 / 失败） -->
+            <div id="result-banner" class="hidden rounded-xl p-4 border transition-all">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <div id="result-icon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"></div>
+                        <div>
+                            <h3 id="result-title" class="text-sm font-bold"></h3>
+                            <p id="result-desc" class="text-xs mt-0.5"></p>
+                        </div>
+                    </div>
+                    <div id="result-badges" class="flex flex-wrap items-center gap-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 下方双栏：状态监视 + C 语言代码同步 -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- 左侧：实时变量监视 + 步骤解说 + 进度条 -->
+            <div class="lg:col-span-5 space-y-5">
+                <!-- 变量监视面板 -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                        实时变量监视
+                    </h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+                            <div class="text-[11px] font-medium text-slate-500">参数 k</div>
+                            <div id="var-k" class="text-lg font-mono font-bold text-slate-900 mt-0.5">2</div>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+                            <div class="text-[11px] font-medium text-slate-500">计数 count</div>
+                            <div id="var-count" class="text-lg font-mono font-bold text-blue-600 mt-0.5">-</div>
+                        </div>
+                        <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3">
+                            <div class="text-[11px] font-medium text-slate-500">返回值</div>
+                            <div id="var-ret" class="text-lg font-mono font-bold text-slate-400 mt-0.5">-</div>
+                        </div>
+                        <div class="rounded-xl bg-blue-50/70 border border-blue-200/80 p-3 col-span-1 sm:col-span-1">
+                            <div class="text-[11px] font-medium text-blue-700">p 当前指向</div>
+                            <div id="var-p" class="text-sm font-mono font-bold text-blue-800 mt-1 truncate">未初始化</div>
+                        </div>
+                        <div class="rounded-xl bg-emerald-50/70 border border-emerald-200/80 p-3 col-span-1 sm:col-span-2">
+                            <div class="text-[11px] font-medium text-emerald-700">q 当前指向</div>
+                            <div id="var-q" class="text-sm font-mono font-bold text-emerald-800 mt-1 truncate">未初始化</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 当前步骤解说与进度条 -->
+                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            当前步骤解说
+                        </h3>
+                        <span id="step-counter" class="text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+                            第 1 / 1 步
+                        </span>
+                    </div>
+
+                    <!-- 进度条 -->
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                    </div>
+
+                    <!-- 步骤说明卡片 -->
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 min-h-[108px] flex flex-col justify-center">
+                        <div id="step-title" class="text-xs font-bold text-blue-600 uppercase tracking-wide mb-1">
+                            初始化
+                        </div>
+                        <p id="step-desc" class="text-sm text-slate-700 leading-relaxed">
+                            点击“下一步”或“自动播放”开始演示双指针算法。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：C 语言代码逐行同步高亮 -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                        <span class="ml-2 text-xs font-mono font-semibold text-slate-600">Search_k.c</span>
+                    </div>
+                    <span class="text-xs text-slate-400 font-medium">代码行与动画严格同步</span>
+                </div>
+                <div id="code-container" class="py-3 font-mono text-[13px] sm:text-sm leading-6 overflow-x-auto bg-white">
+                    <!-- 由 JavaScript 渲染带行号的 C 代码 -->
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+
+    <script>
+        /**
+         * 1. C 语言参考代码定义（行号 1 ~ 20 与快照严格对应）
+         */
+        const C_CODE_LINES = [
+            { num: 1,  html: `<span class="text-blue-700 font-semibold">int</span> <span class="text-slate-900 font-semibold">Search_k</span>(LinkList L, <span class="text-blue-700 font-semibold">int</span> k) {` },
+            { num: 2,  html: `    <span class="text-purple-700 font-semibold">if</span> (L == <span class="text-amber-700">NULL</span> || k &lt;= <span class="text-emerald-700">0</span>) {` },
+            { num: 3,  html: `        <span class="text-purple-700 font-semibold">return</span> <span class="text-emerald-700">0</span>;` },
+            { num: 4,  html: `    }` },
+            { num: 5,  html: `    LNode *<span class="text-blue-600 font-bold">p</span> = L-&gt;next, *<span class="text-emerald-600 font-bold">q</span> = L-&gt;next;` },
+            { num: 6,  html: `    <span class="text-blue-700 font-semibold">int</span> count = <span class="text-emerald-700">0</span>;` },
+            { num: 7,  html: `    <span class="text-purple-700 font-semibold">while</span> (<span class="text-blue-600 font-bold">p</span> != <span class="text-amber-700">NULL</span>) {` },
+            { num: 8,  html: `        <span class="text-purple-700 font-semibold">if</span> (count &lt; k) {` },
+            { num: 9,  html: `            count++;` },
+            { num: 10, html: `        } <span class="text-purple-700 font-semibold">else</span> {` },
+            { num: 11, html: `            <span class="text-emerald-600 font-bold">q</span> = <span class="text-emerald-600 font-bold">q</span>-&gt;next;` },
+            { num: 12, html: `        }` },
+            { num: 13, html: `        <span class="text-blue-600 font-bold">p</span> = <span class="text-blue-600 font-bold">p</span>-&gt;next;` },
+            { num: 14, html: `    }` },
+            { num: 15, html: `    <span class="text-purple-700 font-semibold">if</span> (count &lt; k) {` },
+            { num: 16, html: `        <span class="text-purple-700 font-semibold">return</span> <span class="text-emerald-700">0</span>;` },
+            { num: 17, html: `    }` },
+            { num: 18, html: `    printf(<span class="text-rose-600">"%d\\n"</span>, <span class="text-emerald-600 font-bold">q</span>-&gt;data);` },
+            { num: 19, html: `    <span class="text-purple-700 font-semibold">return</span> <span class="text-emerald-700">1</span>;` },
+            { num: 20, html: `}` }
+        ];
+
+        /**
+         * 2. 全局应用状态
+         */
+        const state = {
+            values: [10, 20, 30, 40, 50, 60],
+            k: 2,
+            steps: [],
+            currentStep: 0,
+            isPlaying: false,
+            timerId: null,
+            // 速度档位 1~5 对应毫秒间隔与显示倍率
+            speedMap: {
+                1: { ms: 1600, label: '0.5x' },
+                2: { ms: 1150, label: '0.75x' },
+                3: { ms: 800,  label: '1.0x' },
+                4: { ms: 500,  label: '1.5x' },
+                5: { ms: 280,  label: '2.5x' }
+            },
+            speedLevel: 3
+        };
+
+        /**
+         * 3. 预生成所有算法执行步骤快照（确保前进/后退/重置 100% 精准）
+         * 索引约定：
+         *   pIdx / qIdx === -1 : 指针尚未初始化
+         *   0 <= idx < n       : 指向第 (idx + 1) 个数据结点
+         *   idx === n          : 指向末尾 NULL
+         */
+        function generateSteps(arr, k) {
+            const n = arr.length;
+            const steps = [];
+
+            const fmtNode = (idx) => {
+                if (idx === -1) return '未初始化';
+                if (idx >= n) return 'NULL';
+                return `第 ${idx + 1} 个 (值=${arr[idx]})`;
+            };
+
+            const pushStep = (data) => {
+                steps.push({
+                    line: data.line,
+                    pIdx: data.pIdx,
+                    qIdx: data.qIdx,
+                    count: data.count,
+                    k: k,
+                    ret: data.ret !== undefined ? data.ret : null,
+                    printed: data.printed !== undefined ? data.printed : null,
+                    phase: data.phase || 'init', // init | building | sync | check | success | fail
+                    phaseText: data.phaseText || '准备执行',
+                    title: data.title,
+                    desc: data.desc,
+                    foundIdx: data.foundIdx !== undefined ? data.foundIdx : -1
+                });
+            };
+
+            // Step 0: 进入函数
+            pushStep({
+                line: 1,
+                pIdx: -1,
+                qIdx: -1,
+                count: null,
+                phase: 'init',
+                phaseText: '函数入口：准备校验参数',
+                title: '进入函数 Search_k(L, k)',
+                desc: `开始在长度为 ${n} 的带头结点单链表中查找倒数第 ${k} 个元素。`
+            });
+
+            // Step 1: 合法性检查 if (L == NULL || k <= 0)
+            pushStep({
+                line: 2,
+                pIdx: -1,
+                qIdx: -1,
+                count: null,
+                phase: 'init',
+                phaseText: '参数合法性校验',
+                title: '检查链表与 k 值是否合法',
+                desc: k <= 0
+                    ? `当前 k = ${k} ≤ 0，条件 (L == NULL || k <= 0) 成立，准备直接返回 0。`
+                    : `头结点 L 非空且 k = ${k} > 0，参数合法，继续向下执行。`
+            });
+
+            if (k <= 0) {
+                pushStep({
+                    line: 3,
+                    pIdx: -1,
+                    qIdx: -1,
+                    count: null,
+                    ret: 0,
+                    phase: 'fail',
+                    phaseText: '查找失败：k 值非法',
+                    title: '非法输入，返回 0',
+                    desc: `由于 k = ${k} ≤ 0，不存在倒数第 ${k} 个元素，函数直接返回 0。`
+                });
+                return steps;
+            }
+
+            // Step 2: 初始化 p 和 q
+            let p = 0; // 若 n === 0，则 0 === n 即指向 NULL
+            let q = 0;
+            pushStep({
+                line: 5,
+                pIdx: p,
+                qIdx: q,
+                count: null,
+                phase: 'init',
+                phaseText: '初始化双指针 p 与 q',
+                title: '初始化指针 p 和 q',
+                desc: n > 0
+                    ? `将先行指针 p 和目标指针 q 同时指向首元结点 L->next（即第 1 个结点，值为 ${arr[0]}）。`
+                    : `链表为空（L->next == NULL），指针 p 和 q 均指向 NULL。`
+            });
+
+            // Step 3: 初始化 count = 0
+            let count = 0;
+            pushStep({
+                line: 6,
+                pIdx: p,
+                qIdx: q,
+                count: count,
+                phase: 'building',
+                phaseText: `间距建立中：当前间距 0 / ${k}`,
+                title: '初始化计数器 count = 0',
+                desc: `设置计数器 count = 0，用于记录指针 p 已经先行的步数，目标是在 p 与 q 之间拉开恰好 k = ${k} 个结点的距离。`
+            });
+
+            // Step 4+: while (p != NULL) 循环
+            while (p < n) {
+                // 检查 while 条件
+                const isSync = count >= k;
+                pushStep({
+                    line: 7,
+                    pIdx: p,
+                    qIdx: q,
+                    count: count,
+                    phase: isSync ? 'sync' : 'building',
+                    phaseText: isSync
+                        ? `保持间距 k=${k}：p 与 q 同步移动`
+                        : `间距建立中：count (${count}) < k (${k})，仅 p 移动`,
+                    title: '判断循环条件 p != NULL',
+                    desc: `p 当前指向${fmtNode(p)}，不为 NULL，进入本轮循环体。`
+                });
+
+                // 判断 if (count < k)
+                pushStep({
+                    line: 8,
+                    pIdx: p,
+                    qIdx: q,
+                    count: count,
+                    phase: isSync ? 'sync' : 'building',
+                    phaseText: isSync
+                        ? `保持间距 k=${k}：p 与 q 同步移动`
+                        : `间距建立中：count (${count}) < k (${k})，仅 p 移动`,
+                    title: '判断间距是否已达到 k',
+                    desc: count < k
+                        ? `当前 count = ${count} < k (${k})，两指针间距还不够，进入 if 分支（q 保持不动，count 自增）。`
+                        : `当前 count = ${count} == k (${k})，间距已建立完成，进入 else 分支（q 随 p 同步后移）。`
+                });
+
+                if (count < k) {
+                    count++;
+                    pushStep({
+                        line: 9,
+                        pIdx: p,
+                        qIdx: q,
+                        count: count,
+                        phase: 'building',
+                        phaseText: `间距建立中：count 增至 ${count}（目标 k=${k}）`,
+                        title: '计数器 count 自增',
+                        desc: `执行 count++，count 变为 ${count}；q 留在${fmtNode(q)}不动。`
+                    });
+                } else {
+                    q++;
+                    pushStep({
+                        line: 11,
+                        pIdx: p,
+                        qIdx: q,
+                        count: count,
+                        phase: 'sync',
+                        phaseText: `保持间距 k=${k}：p 与 q 同步移动`,
+                        title: '目标指针 q 后移一位',
+                        desc: `执行 q = q->next，q 移动到${fmtNode(q)}。`
+                    });
+                }
+
+                // p = p->next
+                p++;
+                const afterSync = count >= k;
+                pushStep({
+                    line: 13,
+                    pIdx: p,
+                    qIdx: q,
+                    count: count,
+                    phase: afterSync ? 'sync' : 'building',
+                    phaseText: afterSync
+                        ? `保持间距 k=${k}：p 与 q 同步移动`
+                        : `间距建立中：count (${count}) < k (${k})，仅 p 移动`,
+                    title: '先行指针 p 后移一位',
+                    desc: p < n
+                        ? `执行 p = p->next，p 移动到${fmtNode(p)}。当前 p 领先 q 共 ${p - q} 个位置。`
+                        : `执行 p = p->next，p 已到达链表末尾 NULL！当前 p 领先 q 共 ${p - q} 个位置。`
+                });
+            }
+
+            // 退出 while 循环的判断
+            pushStep({
+                line: 7,
+                pIdx: p,
+                qIdx: q,
+                count: count,
+                phase: 'check',
+                phaseText: '遍历结束：p 已到达 NULL',
+                title: '循环条件 p != NULL 不成立',
+                desc: `此时 p == NULL，单链表遍历完毕，跳出 while 循环。`
+            });
+
+            // 越界判断 if (count < k)
+            pushStep({
+                line: 15,
+                pIdx: p,
+                qIdx: q,
+                count: count,
+                phase: 'check',
+                phaseText: '校验链表长度是否足够',
+                title: '检查 count < k',
+                desc: count < k
+                    ? `count = ${count} < k (${k})，说明链表总长度不足 ${k}，查找失败！`
+                    : `count = ${count} == k (${k})，说明 q 恰好停在倒数第 ${k} 个结点上！`
+            });
+
+            if (count < k) {
+                pushStep({
+                    line: 16,
+                    pIdx: p,
+                    qIdx: q,
+                    count: count,
+                    ret: 0,
+                    phase: 'fail',
+                    phaseText: `查找失败：链表长度 ${n} < k (${k})`,
+                    title: '越界失败，返回 0',
+                    desc: `链表仅有 ${n} 个结点，不存在倒数第 ${k} 个元素，函数返回 0。`
+                });
+            } else {
+                const targetVal = arr[q];
+                pushStep({
+                    line: 18,
+                    pIdx: p,
+                    qIdx: q,
+                    count: count,
+                    printed: targetVal,
+                    foundIdx: q,
+                    phase: 'success',
+                    phaseText: `查找成功：倒数第 ${k} 个元素为 ${targetVal}`,
+                    title: '打印目标结点数据 q->data',
+                    desc: `q 当前指向第 ${q + 1} 个结点（即倒数第 ${k} 个），执行 printf 打印其值：${targetVal}。`
+                });
+
+                pushStep({
+                    line: 19,
+                    pIdx: p,
+                    qIdx: q,
+                    count: count,
+                    printed: targetVal,
+                    ret: 1,
+                    foundIdx: q,
+                    phase: 'success',
+                    phaseText: `查找成功：输出 ${targetVal}，返回 1`,
+                    title: '查找成功，返回 1',
+                    desc: `算法执行完毕，已打印倒数第 ${k} 个元素 ${targetVal}，函数返回 1。`
+                });
+            }
+
+            return steps;
+        }
+
+        /**
+         * 4. DOM 渲染：C 代码面板
+         */
+        function renderCodePanel() {
+            const container = document.getElementById('code-container');
+            container.innerHTML = C_CODE_LINES.map(line => `
+                <div id="code-line-${line.num}" class="code-line flex items-start px-3 sm:px-4 py-0.5 border-l-4 border-transparent">
+                    <span class="w-7 shrink-0 text-right pr-3 text-slate-400 select-none text-xs leading-6">${line.num}</span>
+                    <pre class="m-0 whitespace-pre font-mono text-slate-800">${line.html}</pre>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * 5. DOM 渲染：带头结点的单链表结构
+         */
+        function renderLinkedList() {
+            const container = document.getElementById('nodes-container');
+            const arr = state.values;
+            const n = arr.length;
+
+            document.getElementById('list-len-badge').textContent = `长度 n = ${n}`;
+
+            const arrowSvg = `
+                <div class="flex items-center px-1.5 sm:px-2 text-slate-400 shrink-0">
+                    <svg class="w-7 sm:w-9 h-5" viewBox="0 0 36 20" fill="none">
+                        <path d="M2 10H31M31 10L24 4M31 10L24 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+            `;
+
+            // 1) 头结点 L (Head)
+            let html = `
+                <div id="node-head" class="flex flex-col items-center shrink-0">
+                    <div class="flex items-stretch rounded-xl border-2 border-slate-400 bg-slate-100 shadow-sm overflow-hidden">
+                        <div class="px-3 py-2.5 flex flex-col items-center justify-center min-w-[68px]">
+                            <span class="text-xs font-bold text-slate-700">L (Head)</span>
+                            <span class="text-[10px] text-slate-400">头结点</span>
+                        </div>
+                        <div class="w-9 bg-slate-200/70 border-l border-slate-300 flex items-center justify-center">
+                            <span class="text-[10px] font-mono text-slate-500">next</span>
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-medium text-slate-400 mt-1.5">不存数据</span>
+                </div>
+                ${arrowSvg}
+            `;
+
+            // 2) 数据结点 0 ~ n-1
+            for (let i = 0; i < n; i++) {
+                html += `
+                    <div id="node-${i}" class="flex flex-col items-center shrink-0">
+                        <div id="node-box-${i}" class="node-card flex items-stretch rounded-xl border-2 border-slate-300 bg-white shadow-sm overflow-hidden">
+                            <div class="px-3.5 py-2.5 flex flex-col items-center justify-center min-w-[58px]">
+                                <span class="text-base font-mono font-bold text-slate-800">${arr[i]}</span>
+                                <span class="text-[10px] font-mono text-slate-400">data</span>
+                            </div>
+                            <div class="w-9 bg-slate-50 border-l border-slate-200 flex items-center justify-center">
+                                <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                            </div>
+                        </div>
+                        <span id="node-sub-${i}" class="text-[11px] font-medium text-slate-500 mt-1.5">第 ${i + 1} 个</span>
+                    </div>
+                    ${arrowSvg}
+                `;
+            }
+
+            // 3) 末尾 NULL 块
+            html += `
+                <div id="node-${n}" class="flex flex-col items-center shrink-0">
+                    <div id="node-box-${n}" class="node-card px-4 py-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-slate-500 font-mono font-bold text-sm shadow-sm">
+                        NULL
+                    </div>
+                    <span class="text-[11px] font-medium text-slate-400 mt-1.5">链表尾</span>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        /**
+         * 6. 精确计算某个结点元素在 stage-inner 中的水平中心位置
+         */
+        function getNodeCenterX(idx) {
+            const stageInner = document.getElementById('stage-inner');
+            const nodeEl = document.getElementById(`node-${idx}`);
+            if (!stageInner || !nodeEl) return 0;
+            const stageRect = stageInner.getBoundingClientRect();
+            const nodeRect = nodeEl.getBoundingClientRect();
+            return (nodeRect.left - stageRect.left) + nodeRect.width / 2;
+        }
+
+        /**
+         * 7. 根据当前步骤更新所有 UI（指针、结点高亮、间距标尺、变量、代码、结果横幅）
+         */
+        function updateUI() {
+            const step = state.steps[state.currentStep];
+            if (!step) return;
+
+            const n = state.values.length;
+
+            // --- A. 更新指针 p 和 q 位置 ---
+            const ptrP = document.getElementById('ptr-p');
+            const ptrQ = document.getElementById('ptr-q');
+
+            if (step.pIdx >= 0) {
+                const px = getNodeCenterX(step.pIdx);
+                ptrP.style.left = `${px}px`;
+                ptrP.style.opacity = '1';
+            } else {
+                ptrP.style.opacity = '0';
+            }
+
+            if (step.qIdx >= 0) {
+                const qx = getNodeCenterX(step.qIdx);
+                ptrQ.style.left = `${qx}px`;
+                ptrQ.style.opacity = '1';
+            } else {
+                ptrQ.style.opacity = '0';
+            }
+
+            // --- B. 更新 p 与 q 之间的间距可视化标尺 ---
+            const bracket = document.getElementById('distance-bracket');
+            const distLabel = document.getElementById('distance-label');
+            if (step.pIdx >= 0 && step.qIdx >= 0) {
+                const px = getNodeCenterX(step.pIdx);
+                const qx = getNodeCenterX(step.qIdx);
+                const dist = step.pIdx - step.qIdx;
+                if (dist > 0) {
+                    bracket.style.left = `${qx}px`;
+                    bracket.style.width = `${Math.max(0, px - qx)}px`;
+                    bracket.style.opacity = '1';
+                    distLabel.textContent = dist === step.k
+                        ? `间距 = ${dist} (已达 k=${step.k}，同步前进)`
+                        : `当前间距 = ${dist} (目标 k=${step.k})`;
+                    if (dist === step.k) {
+                        distLabel.className = 'mt-0.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-mono font-semibold whitespace-nowrap';
+                    } else {
+                        distLabel.className = 'mt-0.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-mono font-semibold whitespace-nowrap';
+                    }
+                } else {
+                    bracket.style.opacity = '0';
+                }
+            } else {
+                bracket.style.opacity = '0';
+            }
+
+            // --- C. 更新结点高亮样式 ---
+            for (let i = 0; i <= n; i++) {
+                const box = document.getElementById(`node-box-${i}`);
+                const sub = document.getElementById(`node-sub-${i}`);
+                if (!box) continue;
+
+                const isNull = (i === n);
+                const isP = (step.pIdx === i);
+                const isQ = (step.qIdx === i);
+                const isFound = (step.foundIdx === i);
+
+                if (isNull) {
+                    box.className = isP
+                        ? 'node-card px-4 py-3 rounded-xl border-2 border-dashed border-blue-500 bg-blue-50 text-blue-700 font-mono font-bold text-sm shadow-md ring-4 ring-blue-500/15'
+                        : 'node-card px-4 py-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 text-slate-500 font-mono font-bold text-sm shadow-sm';
+                } else {
+                    let cls = 'node-card flex items-stretch rounded-xl border-2 shadow-sm overflow-hidden ';
+                    if (isFound) {
+                        cls += 'border-emerald-500 bg-emerald-50 ring-4 ring-emerald-500/20 found-glow scale-105';
+                    } else if (isP && isQ) {
+                        cls += 'border-blue-500 bg-gradient-to-r from-blue-50 to-emerald-50 ring-4 ring-blue-500/15';
+                    } else if (isP) {
+                        cls += 'border-blue-500 bg-blue-50/70 ring-4 ring-blue-500/15';
+                    } else if (isQ) {
+                        cls += 'border-emerald-500 bg-emerald-50/70 ring-4 ring-emerald-500/15';
+                    } else {
+                        cls += 'border-slate-300 bg-white';
+                    }
+                    box.className = cls;
+
+                    if (sub) {
+                        sub.textContent = isFound ? `第 ${i + 1} 个 (倒数第 ${step.k})` : `第 ${i + 1} 个`;
+                        sub.className = isFound
+                            ? 'text-[11px] font-bold text-emerald-600 mt-1.5'
+                            : 'text-[11px] font-medium text-slate-500 mt-1.5';
+                    }
+                }
+            }
+
+            // --- D. 更新顶部阶段状态徽章 ---
+            const phaseBadge = document.getElementById('phase-badge');
+            const phaseDot = document.getElementById('phase-dot');
+            const phaseText = document.getElementById('phase-text');
+            phaseText.textContent = step.phaseText;
+
+            const phaseStyles = {
+                init:     { badge: 'bg-slate-100 text-slate-700 border-slate-200',     dot: 'bg-slate-400' },
+                building: { badge: 'bg-blue-50 text-blue-700 border-blue-200',         dot: 'bg-blue-500 animate-pulse' },
+                sync:     { badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500 animate-pulse' },
+                check:    { badge: 'bg-amber-50 text-amber-700 border-amber-200',      dot: 'bg-amber-500' },
+                success:  { badge: 'bg-emerald-100 text-emerald-800 border-emerald-300', dot: 'bg-emerald-600' },
+                fail:     { badge: 'bg-rose-100 text-rose-800 border-rose-300',        dot: 'bg-rose-600' }
+            };
+            const st = phaseStyles[step.phase] || phaseStyles.init;
+            phaseBadge.className = `inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold border self-start sm:self-auto transition-all ${st.badge}`;
+            phaseDot.className = `w-2 h-2 rounded-full ${st.dot}`;
+
+            // --- E. 更新结束结果横幅 ---
+            const banner = document.getElementById('result-banner');
+            if (step.phase === 'success' || step.phase === 'fail') {
+                banner.classList.remove('hidden');
+                const iconEl = document.getElementById('result-icon');
+                const titleEl = document.getElementById('result-title');
+                const descEl = document.getElementById('result-desc');
+                const badgesEl = document.getElementById('result-badges');
+
+                if (step.phase === 'success') {
+                    banner.className = 'rounded-xl p-4 border bg-emerald-50/90 border-emerald-200 transition-all';
+                    iconEl.className = 'w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-sm';
+                    iconEl.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg>`;
+                    titleEl.className = 'text-sm font-bold text-emerald-900';
+                    titleEl.textContent = `成功找到倒数第 ${step.k} 个元素！`;
+                    descEl.className = 'text-xs text-emerald-700 mt-0.5';
+                    descEl.textContent = `目标结点为第 ${step.qIdx + 1} 个数据结点，数据域 q->data = ${step.printed}。`;
+                    badgesEl.innerHTML = `
+                        <span class="px-3 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-800 text-xs font-mono font-bold shadow-sm">
+                            printf 输出: ${step.printed}
+                        </span>
+                        <span class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-mono font-bold shadow-sm">
+                            返回值: ${step.ret !== null ? step.ret : '即将返回 1'}
+                        </span>
+                    `;
+                } else {
+                    banner.className = 'rounded-xl p-4 border bg-rose-50/90 border-rose-200 transition-all';
+                    iconEl.className = 'w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-sm';
+                    iconEl.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+                    titleEl.className = 'text-sm font-bold text-rose-900';
+                    titleEl.textContent = '查找失败（未找到目标元素）';
+                    descEl.className = 'text-xs text-rose-700 mt-0.5';
+                    descEl.textContent = step.desc;
+                    badgesEl.innerHTML = `
+                        <span class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-mono font-bold shadow-sm">
+                            返回值: 0
+                        </span>
+                    `;
+                }
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            // --- F. 更新实时变量监视 ---
+            document.getElementById('var-k').textContent = step.k;
+            document.getElementById('var-count').textContent = step.count === null ? '-' : step.count;
+
+            const varRet = document.getElementById('var-ret');
+            if (step.ret === null) {
+                varRet.textContent = '-';
+                varRet.className = 'text-lg font-mono font-bold text-slate-400 mt-0.5';
+            } else if (step.ret === 1) {
+                varRet.textContent = '1 (成功)';
+                varRet.className = 'text-lg font-mono font-bold text-emerald-600 mt-0.5';
+            } else {
+                varRet.textContent = '0 (失败)';
+                varRet.className = 'text-lg font-mono font-bold text-rose-600 mt-0.5';
+            }
+
+            const formatPtrVal = (idx) => {
+                if (idx === -1) return '未初始化';
+                if (idx >= n) return 'NULL';
+                return `${state.values[idx]} (第${idx + 1}个)`;
+            };
+            document.getElementById('var-p').textContent = formatPtrVal(step.pIdx);
+            document.getElementById('var-q').textContent = formatPtrVal(step.qIdx);
+
+            // --- G. 更新步骤解说与进度条 ---
+            const total = state.steps.length;
+            const cur = state.currentStep + 1;
+            document.getElementById('step-counter').textContent = `第 ${cur} / ${total} 步`;
+            document.getElementById('progress-bar').style.width = `${(cur / total) * 100}%`;
+            document.getElementById('step-title').textContent = step.title;
+            document.getElementById('step-desc').textContent = step.desc;
+
+            // --- H. 更新代码行高亮 ---
+            C_CODE_LINES.forEach(line => {
+                const el = document.getElementById(`code-line-${line.num}`);
+                if (!el) return;
+                if (line.num === step.line) {
+                    el.className = 'code-line flex items-start px-3 sm:px-4 py-0.5 border-l-4 border-blue-600 bg-blue-50/95 font-medium';
+                } else {
+                    el.className = 'code-line flex items-start px-3 sm:px-4 py-0.5 border-l-4 border-transparent';
+                }
+            });
+
+            // --- I. 更新按钮可用状态 ---
+            document.getElementById('btn-prev').disabled = (state.currentStep === 0);
+            document.getElementById('btn-next').disabled = (state.currentStep === total - 1);
+        }
+
+        /**
+         * 8. 播放控制逻辑
+         */
+        function stopAutoPlay() {
+            state.isPlaying = false;
+            if (state.timerId) {
+                clearInterval(state.timerId);
+                state.timerId = null;
+            }
+            document.getElementById('icon-play').classList.remove('hidden');
+            document.getElementById('icon-pause').classList.add('hidden');
+            document.getElementById('play-text').textContent = '自动播放';
+            document.getElementById('btn-play').classList.remove('bg-amber-500', 'hover:bg-amber-600');
+            document.getElementById('btn-play').classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+        }
+
+        function startAutoPlay() {
+            if (state.currentStep >= state.steps.length - 1) {
+                state.currentStep = 0;
+                updateUI();
+            }
+            state.isPlaying = true;
+            document.getElementById('icon-play').classList.add('hidden');
+            document.getElementById('icon-pause').classList.remove('hidden');
+            document.getElementById('play-text').textContent = '暂停播放';
+            document.getElementById('btn-play').classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+            document.getElementById('btn-play').classList.add('bg-amber-500', 'hover:bg-amber-600');
+
+            const interval = state.speedMap[state.speedLevel].ms;
+            state.timerId = setInterval(() => {
+                if (state.currentStep < state.steps.length - 1) {
+                    state.currentStep++;
+                    updateUI();
+                } else {
+                    stopAutoPlay();
+                }
+            }, interval);
+        }
+
+        function togglePlay() {
+            if (state.isPlaying) {
+                stopAutoPlay();
+            } else {
+                startAutoPlay();
+            }
+        }
+
+        function nextStep() {
+            stopAutoPlay();
+            if (state.currentStep < state.steps.length - 1) {
+                state.currentStep++;
+                updateUI();
+            }
+        }
+
+        function prevStep() {
+            stopAutoPlay();
+            if (state.currentStep > 0) {
+                state.currentStep--;
+                updateUI();
+            }
+        }
+
+        function resetDemo() {
+            stopAutoPlay();
+            state.currentStep = 0;
+            updateUI();
+        }
+
+        /**
+         * 9. 应用输入与预设用例
+         */
+        function showInputError(msg) {
+            const box = document.getElementById('input-error');
+            const text = document.getElementById('input-error-text');
+            if (msg) {
+                text.textContent = msg;
+                box.classList.remove('hidden');
+            } else {
+                box.classList.add('hidden');
+            }
+        }
+
+        function loadScenario(values, k) {
+            stopAutoPlay();
+            showInputError('');
+            state.values = values;
+            state.k = k;
+            state.steps = generateSteps(values, k);
+            state.currentStep = 0;
+
+            document.getElementById('list-input').value = values.join(', ');
+            document.getElementById('k-input').value = k;
+
+            renderLinkedList();
+            // 等待 DOM 布局完成后再计算指针坐标
+            requestAnimationFrame(() => {
+                updateUI();
+            });
+        }
+
+        function handleApply() {
+            const rawList = document.getElementById('list-input').value.trim();
+            const rawK = document.getElementById('k-input').value.trim();
+
+            if (rawK === '' || isNaN(Number(rawK)) || !Number.isInteger(Number(rawK))) {
+                showInputError('请输入有效的整数作为 k 值。');
+                return;
+            }
+            const k = parseInt(rawK, 10);
+
+            let parsedValues = [];
+            if (rawList !== '') {
+                const tokens = rawList.split(/[\s,，]+/).filter(Boolean);
+                if (tokens.length > 12) {
+                    showInputError('为保证最佳可视化展示效果，单链表元素数量请不超过 12 个。');
+                    return;
+                }
+                for (const t of tokens) {
+                    if (isNaN(Number(t)) || !Number.isInteger(Number(t))) {
+                        showInputError(`“${t}” 不是有效的整数，请用逗号或空格分隔整数。`);
+                        return;
+                    }
+                    parsedValues.push(parseInt(t, 10));
+                }
+            }
+
+            loadScenario(parsedValues, k);
+        }
+
+        /**
+         * 10. 事件绑定与初始化
+         */
+        function init() {
+            renderCodePanel();
+
+            document.getElementById('apply-btn').addEventListener('click', handleApply);
+            document.getElementById('btn-reset').addEventListener('click', resetDemo);
+            document.getElementById('btn-prev').addEventListener('click', prevStep);
+            document.getElementById('btn-next').addEventListener('click', nextStep);
+            document.getElementById('btn-play').addEventListener('click', togglePlay);
+
+            // 速度滑块
+            const speedSlider = document.getElementById('speed-slider');
+            const speedLabel = document.getElementById('speed-label');
+            speedSlider.addEventListener('input', (e) => {
+                state.speedLevel = parseInt(e.target.value, 10);
+                speedLabel.textContent = state.speedMap[state.speedLevel].label;
+                if (state.isPlaying) {
+                    stopAutoPlay();
+                    startAutoPlay();
+                }
+            });
+
+            // 预设用例按钮
+            const presets = {
+                normal:   { values: [10, 20, 30, 40, 50, 60], k: 2 },
+                last:     { values: [10, 20, 30, 40, 50, 60], k: 1 },
+                first:    { values: [10, 20, 30, 40, 50, 60], k: 6 },
+                overflow: { values: [10, 20, 30, 40, 50, 60], k: 8 },
+                invalid:  { values: [10, 20, 30, 40, 50, 60], k: 0 }
+            };
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-preset');
+                    const cfg = presets[key];
+                    if (cfg) {
+                        loadScenario([...cfg.values], cfg.k);
+                    }
+                });
+            });
+
+            // 键盘快捷键（未聚焦输入框时生效）
+            document.addEventListener('keydown', (e) => {
+                const tag = document.activeElement.tagName.toLowerCase();
+                if (tag === 'input' || tag === 'textarea') {
+                    if (e.key === 'Enter') handleApply();
+                    return;
+                }
+                if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    nextStep();
+                } else if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    prevStep();
+                } else if (e.key === ' ') {
+                    e.preventDefault();
+                    togglePlay();
+                }
+            });
+
+            // 窗口尺寸变化时重新校准指针位置
+            window.addEventListener('resize', () => {
+                updateUI();
+            });
+
+            // 初始加载默认用例
+            loadScenario([10, 20, 30, 40, 50, 60], 2);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
+
+
+
