@@ -27,7 +27,7 @@
         </li>
         <li>
           <a
-            href="/links"
+            :href="baseUrl + 'links'"
             :class="{ active: $route.path === '/links' }"
             @click.prevent="handleNavClick('/links')"
           >

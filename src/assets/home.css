@@ -147,7 +147,7 @@
 .bg-layer-dark {
   z-index: 1;
   opacity: 0;
-  background-image: url('/images/达妮娅黑色背景图.png');
+  background-image: url('/images/达妮娅黑色背景图.webp');
   filter: saturate(0.86) brightness(0.72);
   transition: opacity 0.92s cubic-bezier(0.22, 0.75, 0.22, 1);
 }
@@ -507,7 +507,7 @@
 }
 
 .dark-mode .bg-layer-blur {
-  background-image: url('/images/达妮娅黑色背景图.png');
+  background-image: url('/images/达妮娅黑色背景图.webp');
   filter: blur(8px) saturate(0.8) brightness(0.58);
 }
 
@@ -551,7 +551,7 @@
   background:
     radial-gradient(circle at 30% 25%, rgba(129, 140, 248, 0.42), transparent 24%),
     linear-gradient(135deg, rgba(2, 4, 10, 0.76), rgba(9, 8, 22, 0.92)),
-    url('/images/达妮娅黑色背景图.png') center / cover no-repeat;
+    url('/images/达妮娅黑色背景图.webp') center / cover no-repeat;
 }
 
 .theme-liquid-active {
