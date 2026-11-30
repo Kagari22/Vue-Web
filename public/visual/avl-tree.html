@@ -1,0 +1,2643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AVL 二叉平衡树可视化教学 · 考研数据结构</title>
+  <!-- 引入 Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 配置 Inter 与中文字体栈 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"PingFang SC"', '"Microsoft YaHei"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 画布点阵背景 */
+    .canvas-dot-grid {
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px);
+      background-size: 22px 22px;
+    }
+
+    /* 失衡节点脉冲光环动画 */
+    @keyframes imbalancePulse {
+      0% {
+        transform: scale(1);
+        opacity: 0.75;
+      }
+      70% {
+        transform: scale(1.42);
+        opacity: 0;
+      }
+      100% {
+        transform: scale(1.42);
+        opacity: 0;
+      }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: imbalancePulse 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+
+    /* 虚线框流动效果 */
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+    .animated-dash {
+      animation: dashFlow 1.4s linear infinite;
+    }
+
+    /* 精致细滚动条 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* C 语言语法高亮配色（浅暗对比清爽学术风格） */
+    .tok-kw { color: #93c5fd; font-weight: 600; }
+    .tok-type { color: #5eead4; }
+    .tok-fn { color: #fde047; }
+    .tok-num { color: #fca5a5; }
+    .tok-cm { color: #94a3b8; font-style: italic; }
+    .tok-op { color: #cbd5e1; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- ================= 顶部导航与交互控制区 ================= -->
+  <header class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 space-y-2.5">
+      <!-- 第一行：品牌标题 + 单点操作 + 批量建树 -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <!-- 品牌标识 -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="5" r="2.5"></circle>
+              <circle cx="6" cy="17" r="2.5"></circle>
+              <circle cx="18" cy="17" r="2.5"></circle>
+              <path stroke-linecap="round" d="M10.5 7.2L7.2 14.8M13.5 7.2L16.8 14.8"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">AVL 二叉平衡树可视化</h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">考研 408 精讲</span>
+            </div>
+            <p class="text-[11px] text-slate-500 hidden md:block">最小不平衡子树定位 · 四大旋转双步拆解 · 平衡因子实时回溯</p>
+          </div>
+        </div>
+
+        <!-- 操作表单区 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 单节点操作 -->
+          <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl p-1 gap-1">
+            <input
+              id="singleInput"
+              type="number"
+              placeholder="整数键值"
+              class="w-24 sm:w-28 px-2.5 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+            <button id="btnInsert" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 active:scale-[0.98] transition shadow-sm">
+              插入
+            </button>
+            <button id="btnDelete" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-rose-500 text-white hover:bg-rose-600 active:scale-[0.98] transition shadow-sm">
+              删除
+            </button>
+            <button id="btnSearch" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-teal-600 text-white hover:bg-teal-700 active:scale-[0.98] transition shadow-sm">
+              查找
+            </button>
+          </div>
+
+          <!-- 批量建树 -->
+          <div class="flex items-center bg-slate-50 border border-slate-200 rounded-xl p-1 gap-1">
+            <input
+              id="batchInput"
+              type="text"
+              placeholder="如: 16, 3, 7, 11, 9, 26"
+              class="w-40 sm:w-52 px-2.5 py-1.5 text-sm bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            />
+            <button id="btnBatch" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 text-white hover:bg-slate-900 active:scale-[0.98] transition shadow-sm whitespace-nowrap">
+              批量建树
+            </button>
+          </div>
+
+          <!-- 清空树 -->
+          <button id="btnClear" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition whitespace-nowrap">
+            清空树
+          </button>
+        </div>
+      </div>
+
+      <!-- 第二行：考研经典例题一键演示 -->
+      <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100">
+        <span class="text-xs font-semibold text-slate-500 mr-1 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+          考研经典例题：
+        </span>
+        <button data-preset="LL" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/80 transition">
+          LL型（右单旋）
+        </button>
+        <button data-preset="RR" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/80 transition">
+          RR型（左单旋）
+        </button>
+        <button data-preset="LR" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/80 transition">
+          LR型（先左后右）
+        </button>
+        <button data-preset="RL" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/80 transition">
+          RL型（先右后左）
+        </button>
+        <button data-preset="CLASSIC" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-teal-50 text-teal-800 hover:bg-teal-100 border border-teal-200/80 transition">
+          考研综合建树
+        </button>
+        <button data-preset="DELETE_DEMO" class="preset-btn px-2.5 py-1 text-xs font-medium rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200/80 transition">
+          删除触发调整
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= 主工作区（左画布 + 右学习面板） ================= -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3.5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+
+    <!-- 左侧列：可视化画布 + 播放控制 + 状态栏 -->
+    <section class="lg:col-span-8 flex flex-col gap-3 min-w-0">
+
+      <!-- 删除演示推荐提示条（默认隐藏，选择“删除触发调整”时显示） -->
+      <div id="deleteHintBanner" class="hidden bg-rose-50/90 border border-rose-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-start sm:items-center gap-2 text-xs sm:text-sm text-rose-900">
+          <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-rose-500 text-white text-[11px] font-bold shrink-0">删除实验</span>
+          <span id="deleteHintText">已载入平衡树，点击下方推荐节点即可观察不同删除失衡场景：</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-quick-del="10" class="quick-del-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-white text-rose-700 border border-rose-300 hover:bg-rose-600 hover:text-white transition shadow-sm">
+            删 10（触发 RL 双旋）
+          </button>
+          <button data-quick-del="60" class="quick-del-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-white text-rose-700 border border-rose-300 hover:bg-rose-600 hover:text-white transition shadow-sm">
+            删 60（LL 单旋·BF=0特例）
+          </button>
+          <button data-quick-del="30" class="quick-del-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-white text-rose-700 border border-rose-300 hover:bg-rose-600 hover:text-white transition shadow-sm">
+            删 30（度为2后继替代）
+          </button>
+          <button id="btnCascadeDemo" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-sm">
+            进阶：连锁两次旋转演示
+          </button>
+        </div>
+      </div>
+
+      <!-- SVG 可视化主画布卡片 -->
+      <div class="relative flex-1 min-h-[380px] sm:min-h-[470px] lg:min-h-[520px] bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+        <!-- 悬浮左上角图例 -->
+        <div class="absolute top-3 left-3 z-10 pointer-events-none flex flex-wrap items-center gap-1.5 max-w-[72%]">
+          <div class="bg-white/90 backdrop-blur border border-slate-200/90 rounded-xl px-2.5 py-1.5 shadow-sm flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+            <span class="flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>BF∈{-1,0,1} 正常
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>|BF|=2 失衡
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>操作/回溯路径
+            </span>
+            <span class="flex items-center gap-1">
+              <span class="w-3 h-2.5 rounded border border-dashed border-rose-500 bg-rose-50"></span>最小不平衡子树
+            </span>
+          </div>
+        </div>
+
+        <!-- 悬浮右上角缩放与视图控制 -->
+        <div class="absolute top-3 right-3 z-10 flex items-center gap-1 bg-white/95 backdrop-blur border border-slate-200 rounded-xl p-1 shadow-sm">
+          <button id="btnZoomOut" title="缩小" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-700 flex items-center justify-center transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M5 12h14"/></svg>
+          </button>
+          <span id="zoomLabel" class="text-[11px] font-mono font-medium text-slate-500 w-10 text-center select-none">100%</span>
+          <button id="btnZoomIn" title="放大" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-700 flex items-center justify-center transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <div class="w-px h-4 bg-slate-200 mx-0.5"></div>
+          <button id="btnResetView" title="自适应居中" class="px-2 h-8 rounded-lg hover:bg-indigo-50 text-xs font-medium text-indigo-600 transition">
+            重置视图
+          </button>
+        </div>
+
+        <!-- 悬浮底部当前步骤提示条 -->
+        <div id="canvasStepOverlay" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 pointer-events-none max-w-[92%] hidden">
+          <div class="bg-slate-900/88 backdrop-blur text-white px-4 py-1.5 rounded-full shadow-lg flex items-center gap-2 text-xs sm:text-sm">
+            <span id="overlayBadge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500 text-white shrink-0">步骤</span>
+            <span id="overlayTitle" class="truncate font-medium">等待操作...</span>
+          </div>
+        </div>
+
+        <!-- 空树占位提示 -->
+        <div id="emptyState" class="absolute inset-0 flex flex-col items-center justify-center text-center p-6 pointer-events-none z-10">
+          <div class="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-500 mb-3">
+            <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="5" r="2.5"></circle>
+              <circle cx="6" cy="17" r="2.5"></circle>
+              <circle cx="18" cy="17" r="2.5"></circle>
+              <path stroke-linecap="round" d="M10.5 7.2L7.2 14.8M13.5 7.2L16.8 14.8"></path>
+            </svg>
+          </div>
+          <p class="text-slate-700 font-semibold text-base">当前 AVL 树为空</p>
+          <p class="text-slate-400 text-xs sm:text-sm mt-1 max-w-md">
+            请在顶部输入节点值进行插入，或直接点击上方「LL型 / LR型 / 考研综合建树」等经典例题开始分步演示。
+          </p>
+        </div>
+
+        <!-- SVG 交互画布 -->
+        <svg id="treeSvg" class="w-full h-full flex-1 canvas-dot-grid cursor-grab active:cursor-grabbing select-none touch-none">
+          <defs>
+            <!-- 节点柔和阴影 -->
+            <filter id="nodeShadow" x="-30%" y="-30%" width="160%" height="160%">
+              <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#0f172a" flood-opacity="0.12" />
+            </filter>
+            <!-- 失衡光晕 -->
+            <filter id="imbalanceGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="0" dy="0" stdDeviation="6" flood-color="#ef4444" flood-opacity="0.45" />
+            </filter>
+            <!-- 路径高亮光晕 -->
+            <filter id="activeGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#6366f1" flood-opacity="0.38" />
+            </filter>
+          </defs>
+          <g id="viewportGroup">
+            <!-- 底层：最小不平衡子树虚线框 -->
+            <g id="subtreeBoxLayer"></g>
+            <!-- 中层：连线 -->
+            <g id="edgesLayer"></g>
+            <!-- 顶层：节点与徽标 -->
+            <g id="nodesLayer"></g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- 播放控制条 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- 播放按钮组 -->
+        <div class="flex items-center gap-1.5">
+          <button id="btnPrev" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-medium flex items-center gap-1 transition">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            上一步
+          </button>
+          <button id="btnPlayPause" class="px-4 py-1.5 rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-sm transition min-w-[92px] justify-center">
+            <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="iconPause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            <span id="playPauseText">播放</span>
+          </button>
+          <button id="btnNext" class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-medium flex items-center gap-1 transition">
+            下一步
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <!-- 进度条与步数 -->
+        <div class="flex items-center gap-2.5 flex-1 min-w-[160px] max-w-md">
+          <input id="stepScrubber" type="range" min="0" max="0" value="0" class="flex-1 accent-indigo-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg" />
+          <span id="stepCounter" class="text-xs font-mono font-semibold text-slate-600 whitespace-nowrap bg-slate-100 px-2 py-1 rounded-lg">
+            0 / 0
+          </span>
+        </div>
+
+        <!-- 演示速度滑块 -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500 font-medium whitespace-nowrap">速度</span>
+          <input id="speedSlider" type="range" min="0.5" max="2.5" step="0.25" value="1" class="w-20 sm:w-24 accent-teal-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg" />
+          <span id="speedLabel" class="text-xs font-mono font-semibold text-teal-700 w-9 text-right">1.0x</span>
+        </div>
+      </div>
+
+      <!-- 画布下方实时状态栏 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm">
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500">节点总数：</span>
+          <span id="statCount" class="font-mono font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded-md">0</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500">当前树高 h：</span>
+          <span id="statHeight" class="font-mono font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md">0</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-slate-500">状态：</span>
+          <span id="statBalance" class="font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md text-xs">空树 / 平衡</span>
+        </div>
+        <div class="flex items-center gap-2 flex-1 min-w-[200px] overflow-hidden">
+          <span class="text-slate-500 whitespace-nowrap shrink-0">中序遍历（验证有序）：</span>
+          <div id="statInorder" class="flex items-center gap-1 overflow-x-auto py-0.5 font-mono text-xs text-slate-700">
+            <span class="text-slate-400 italic">（空）</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右侧列：考研辅助学习面板（3 Tab 切换） -->
+    <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-h-[540px] lg:max-h-[calc(100vh-145px)]">
+      <!-- Tab 切换头部 -->
+      <div class="grid grid-cols-3 border-b border-slate-200 bg-slate-50/80 p-1.5 gap-1 shrink-0">
+        <button data-tab="steps" class="tab-btn py-2 px-2 rounded-xl text-xs sm:text-[13px] font-semibold transition bg-white text-indigo-700 shadow-sm border border-slate-200/80">
+          步骤讲解与口诀
+        </button>
+        <button data-tab="exam" class="tab-btn py-2 px-2 rounded-xl text-xs sm:text-[13px] font-medium transition text-slate-600 hover:text-slate-900 hover:bg-white/60">
+          考点与计算器
+        </button>
+        <button data-tab="code" class="tab-btn py-2 px-2 rounded-xl text-xs sm:text-[13px] font-medium transition text-slate-600 hover:text-slate-900 hover:bg-white/60">
+          C 语言核心代码
+        </button>
+      </div>
+
+      <!-- ================= TAB 1：步骤讲解与口诀 ================= -->
+      <div id="tab-steps" class="tab-panel flex-1 flex flex-col overflow-hidden p-3.5 gap-3">
+        <!-- 当前步骤原理解析卡片 -->
+        <div id="currentStepCard" class="rounded-xl border border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-slate-50 p-3.5 shadow-sm shrink-0">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="stepCardBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">
+              准备就绪
+            </span>
+            <span id="stepCardOp" class="text-[11px] font-medium text-slate-400">AVL 教学引擎</span>
+          </div>
+          <h2 id="stepCardTitle" class="text-sm sm:text-base font-bold text-slate-900 mb-1.5">
+            欢迎使用 AVL 二叉平衡树交互课堂
+          </h2>
+          <div id="stepCardDesc" class="text-xs sm:text-[13px] leading-relaxed text-slate-600 space-y-1">
+            点击顶部预设按钮（如 <strong>LL型</strong>、<strong>LR型</strong> 或 <strong>考研综合建树</strong>），系统将把每次插入/删除拆解为标准的考研解题步骤，并同步高亮<strong>最小不平衡子树</strong>。
+          </div>
+        </div>
+
+        <!-- 历史步骤列表（可点击跳转） -->
+        <div class="flex-1 flex flex-col min-h-[160px] overflow-hidden border border-slate-200 rounded-xl bg-slate-50/50">
+          <div class="px-3 py-2 border-b border-slate-200/80 flex items-center justify-between bg-white rounded-t-xl shrink-0">
+            <span class="text-xs font-bold text-slate-700">执行步骤记录（点击任意步跳转）</span>
+            <span id="historyCountLabel" class="text-[11px] font-mono text-slate-400">0 步</span>
+          </div>
+          <div id="stepHistoryList" class="flex-1 overflow-y-auto p-2 space-y-1.5">
+            <div class="text-center text-xs text-slate-400 py-8">暂无操作步骤记录</div>
+          </div>
+        </div>
+
+        <!-- 考研速记口诀卡片 -->
+        <div class="rounded-xl border border-teal-200/90 bg-teal-50/60 p-3 shrink-0">
+          <div class="flex items-center gap-1.5 mb-1.5">
+            <span class="w-5 h-5 rounded-md bg-teal-600 text-white flex items-center justify-center text-[11px] font-bold">诀</span>
+            <h3 class="text-xs sm:text-[13px] font-bold text-teal-900">考研旋转速记口诀</h3>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11.5px] text-teal-900 mb-2">
+            <div class="bg-white/80 rounded-lg px-2 py-1 border border-teal-100"><strong>LL 型：</strong>右单旋（B 上提）</div>
+            <div class="bg-white/80 rounded-lg px-2 py-1 border border-teal-100"><strong>RR 型：</strong>左单旋（B 上提）</div>
+            <div class="bg-white/80 rounded-lg px-2 py-1 border border-teal-100"><strong>LR 型：</strong>先左后右（C 上提）</div>
+            <div class="bg-white/80 rounded-lg px-2 py-1 border border-teal-100"><strong>RL 型：</strong>先右后左（C 上提）</div>
+          </div>
+          <p class="text-[11.5px] leading-relaxed text-teal-800">
+            <strong>核心铁律：</strong>① 看失衡根 A 与较高孩子 B 的 BF 符号：<strong>同号单旋，异号双旋</strong>（删除时 B.bf=0 按单旋）；② 旋转不改变<strong>中序序列</strong>，A、B、C 三者取<strong>中值作新根</strong>，其余子树按大小顺序挂接。
+          </p>
+        </div>
+      </div>
+
+      <!-- ================= TAB 2：考研高频考点与计算器 ================= -->
+      <div id="tab-exam" class="tab-panel hidden flex-1 overflow-y-auto p-3.5 space-y-3.5">
+        <!-- 递推公式核心卡片 -->
+        <div class="rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-700 text-white p-3.5 shadow-sm">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-semibold text-indigo-100">408 选择题超高频考点</span>
+            <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full">类斐波那契递推</span>
+          </div>
+          <h3 class="text-sm font-bold mb-2">高度为 h 的 AVL 树最少节点数公式</h3>
+          <div class="bg-slate-900/30 rounded-lg p-2.5 font-mono text-xs sm:text-[13px] space-y-1 border border-white/15">
+            <div>N<sub>0</sub> = 0, &nbsp; N<sub>1</sub> = 1, &nbsp; N<sub>2</sub> = 2</div>
+            <div class="text-amber-300 font-bold">N<sub>h</sub> = N<sub>h-1</sub> + N<sub>h-2</sub> + 1 &nbsp; (h ≥ 2)</div>
+          </div>
+          <p class="text-[11.5px] text-indigo-100 mt-2 leading-relaxed">
+            推导思路：要使节点最少，根的左右子树高度差必须取极限 1，即一侧高 h-1、一侧高 h-2，且各自均为最少节点 AVL 树。
+          </p>
+        </div>
+
+        <!-- 互动计算器 1：已知高度 h 算最少节点数 Nh -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs sm:text-[13px] font-bold text-slate-800">① 已知树高 h → 求最少节点数 N<sub>h</sub></h4>
+            <span class="text-[11px] text-indigo-600 font-medium">正向递推</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="calcHInput" class="text-xs text-slate-600 whitespace-nowrap">树高 h =</label>
+            <input id="calcHInput" type="number" min="0" max="30" value="6" class="w-20 px-2.5 py-1.5 text-sm font-mono font-bold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <div class="flex-1 bg-white border border-indigo-200 rounded-lg px-3 py-1.5 text-xs sm:text-sm flex items-center justify-between">
+              <span class="text-slate-500">最少节点数：</span>
+              <span id="calcHResult" class="font-mono font-bold text-indigo-700 text-base">20</span>
+            </div>
+          </div>
+          <div id="calcHDetail" class="text-[11.5px] text-slate-600 bg-white rounded-lg p-2 border border-slate-200/80 font-mono leading-relaxed">
+            N_6 = N_5 + N_4 + 1 = 12 + 7 + 1 = 20
+          </div>
+        </div>
+
+        <!-- 互动计算器 2：已知节点数 n 算最大高度 -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs sm:text-[13px] font-bold text-slate-800">② 已知节点数 n → 求最大可能树高</h4>
+            <span class="text-[11px] text-rose-600 font-medium">真题最爱考</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="calcNInput" class="text-xs text-slate-600 whitespace-nowrap">节点数 n =</label>
+            <input id="calcNInput" type="number" min="1" max="1000000" value="15" class="w-24 px-2.5 py-1.5 text-sm font-mono font-bold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            <div class="flex-1 bg-white border border-rose-200 rounded-lg px-3 py-1.5 text-xs sm:text-sm flex items-center justify-between">
+              <span class="text-slate-500">最大树高：</span>
+              <span id="calcNResult" class="font-mono font-bold text-rose-600 text-base">5</span>
+            </div>
+          </div>
+          <div id="calcNDetail" class="text-[11.5px] text-slate-600 bg-white rounded-lg p-2 border border-slate-200/80 leading-relaxed">
+            因为 N<sub>5</sub> = 12 ≤ 15 &lt; N<sub>6</sub> = 20，故 15 个节点的 AVL 树最大高度为 <strong>5</strong>（最小高度为 ⌊log₂15⌋+1 = 4）。
+          </div>
+        </div>
+
+        <!-- 常用 N_h 速查表 -->
+        <div class="rounded-xl border border-slate-200 overflow-hidden">
+          <div class="bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 border-b border-slate-200">
+            考研必背 N<sub>h</sub> 速查表（建议背到 h = 7）
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-center text-xs font-mono">
+              <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
+                <tr>
+                  <th class="py-1.5 px-2">h</th>
+                  <th class="py-1.5 px-1.5">1</th>
+                  <th class="py-1.5 px-1.5">2</th>
+                  <th class="py-1.5 px-1.5">3</th>
+                  <th class="py-1.5 px-1.5">4</th>
+                  <th class="py-1.5 px-1.5">5</th>
+                  <th class="py-1.5 px-1.5">6</th>
+                  <th class="py-1.5 px-1.5">7</th>
+                  <th class="py-1.5 px-1.5">8</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white text-slate-800 font-semibold">
+                <tr>
+                  <td class="py-1.5 px-2 bg-slate-50 text-indigo-700">N<sub>h</sub></td>
+                  <td class="py-1.5 px-1.5">1</td>
+                  <td class="py-1.5 px-1.5">2</td>
+                  <td class="py-1.5 px-1.5">4</td>
+                  <td class="py-1.5 px-1.5">7</td>
+                  <td class="py-1.5 px-1.5 text-indigo-700">12</td>
+                  <td class="py-1.5 px-1.5 text-indigo-700">20</td>
+                  <td class="py-1.5 px-1.5 text-rose-600">33</td>
+                  <td class="py-1.5 px-1.5">54</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 易错点对比卡片：插入 vs 删除 -->
+        <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-2">
+          <h4 class="text-xs sm:text-[13px] font-bold text-amber-900 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+            </svg>
+            易错对比：AVL 插入 vs 删除
+          </h4>
+          <div class="grid grid-cols-1 gap-2 text-[11.5px] leading-relaxed">
+            <div class="bg-white rounded-lg p-2.5 border border-amber-200/70">
+              <div class="font-bold text-indigo-700 mb-0.5">● 插入操作（最多调整 1 次）</div>
+              <p class="text-slate-600">
+                对首个发现的<strong>最小不平衡子树</strong>做一次单旋或双旋后，该子树高度<strong>必然恢复至插入前</strong>，祖先平衡因子不再改变，全树立即平衡！
+              </p>
+            </div>
+            <div class="bg-white rounded-lg p-2.5 border border-amber-200/70">
+              <div class="font-bold text-rose-700 mb-0.5">● 删除操作（可能向上传播多次调整）</div>
+              <p class="text-slate-600">
+                调整最小不平衡子树后，子树高度<strong>可能减 1</strong>，进而导致更高层祖先出现 |BF|=2，必须一路回溯到根节点，最坏触发 O(log<sub>2</sub>n) 次旋转！且删除时较高孩子可能出现 <strong>BF = 0</strong>（归为单旋处理）。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 3：C 语言核心代码（考研标准版） ================= -->
+      <div id="tab-code" class="tab-panel hidden flex-1 flex flex-col overflow-hidden p-3.5 gap-2.5">
+        <div class="flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            <button data-code="struct" class="code-tab-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition">结构体</button>
+            <button data-code="rotate" class="code-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">左旋/右旋</button>
+            <button data-code="insert" class="code-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">插入调整</button>
+          </div>
+          <button id="btnCopyCode" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-medium flex items-center gap-1 transition">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+            </svg>
+            复制代码
+          </button>
+        </div>
+
+        <div class="flex-1 bg-slate-900 rounded-xl border border-slate-800 overflow-auto p-3.5 shadow-inner">
+          <pre id="codeDisplay" class="font-mono text-[12px] leading-relaxed text-slate-100 whitespace-pre"></pre>
+        </div>
+
+        <div class="text-[11.5px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 shrink-0">
+          💡 <strong>考研手写代码提示：</strong>考试中写旋转函数时，务必注意<strong>先更新原根节点（下沉节点）的高度，再更新新根节点（上提节点）的高度</strong>，顺序颠倒会导致高度计算错误！
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- 自定义轻量级 Toast 提示框（绝不使用 alert/confirm） -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    /*************************************************************************
+     * 1. 数据结构与工具函数模块
+     *************************************************************************/
+    let globalNodeUid = 1;
+
+    /**
+     * AVL 树节点类
+     * 每个节点拥有持久化唯一 id，确保 SVG 在旋转、平移过程中实现平滑动画
+     */
+    class AVLNode {
+      constructor(key, id = null) {
+        this.key = key;
+        this.id = id !== null ? id : globalNodeUid++;
+        this.left = null;
+        this.right = null;
+        this.height = 1;
+        this.bf = 0; // 平衡因子 BF = 左子树高 - 右子树高
+      }
+    }
+
+    /** 深拷贝整棵树，用于生成不可变的历史快照 */
+    function cloneTree(node) {
+      if (!node) return null;
+      const copy = new AVLNode(node.key, node.id);
+      copy.height = node.height;
+      copy.bf = node.bf;
+      copy.left = cloneTree(node.left);
+      copy.right = cloneTree(node.right);
+      return copy;
+    }
+
+    /** 获取节点高度（空节点高度为 0） */
+    function getHeight(node) {
+      return node ? node.height : 0;
+    }
+
+    /** 重新计算单个节点的高度与平衡因子 BF */
+    function updateNodeStats(node) {
+      if (!node) return;
+      const lh = getHeight(node.left);
+      const rh = getHeight(node.right);
+      node.height = Math.max(lh, rh) + 1;
+      node.bf = lh - rh;
+    }
+
+    /** 获取中序遍历序列（验证 BST 有序性） */
+    function getInorder(node, res = []) {
+      if (!node) return res;
+      getInorder(node.left, res);
+      res.push(node.key);
+      getInorder(node.right, res);
+      return res;
+    }
+
+    /** 统计节点总数 */
+    function countNodes(node) {
+      if (!node) return 0;
+      return 1 + countNodes(node.left) + countNodes(node.right);
+    }
+
+    /** 检查整棵树中是否存在失衡节点 */
+    function hasImbalance(node) {
+      if (!node) return false;
+      if (Math.abs(node.bf) >= 2) return true;
+      return hasImbalance(node.left) || hasImbalance(node.right);
+    }
+
+    /** 收集以某节点为根的子树所有节点 ID */
+    function collectSubtreeIds(node, set = new Set()) {
+      if (!node) return set;
+      set.add(node.id);
+      collectSubtreeIds(node.left, set);
+      collectSubtreeIds(node.right, set);
+      return set;
+    }
+
+    /** 在树中按 ID 查找节点 */
+    function findNodeById(node, id) {
+      if (!node) return null;
+      if (node.id === id) return node;
+      return findNodeById(node.left, id) || findNodeById(node.right, id);
+    }
+
+    /** Toast 提示工具（替代 alert） */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-500 text-white border-amber-400',
+        error: 'bg-rose-600 text-white border-rose-500',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs sm:text-sm font-medium transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 2600);
+    }
+
+    /*************************************************************************
+     * 2. AVL 核心算法与考研步骤拆解引擎（快照状态机）
+     *************************************************************************/
+    class AVLEngine {
+      constructor() {
+        this.root = null;
+        this.steps = []; // 所有历史快照
+      }
+
+      reset() {
+        this.root = null;
+        this.steps = [];
+      }
+
+      /** 记录一个快照步骤 */
+      recordStep(meta) {
+        this.steps.push({
+          tree: cloneTree(this.root),
+          phase: meta.phase || 'INFO',
+          badge: meta.badge || '步骤',
+          badgeColor: meta.badgeColor || 'indigo',
+          title: meta.title || '',
+          explanation: meta.explanation || '',
+          operationGroup: meta.operationGroup || '',
+          activePathIds: Array.from(meta.activePathIds || []),
+          currentNodeId: meta.currentNodeId ?? null,
+          newNodeId: meta.newNodeId ?? null,
+          targetDeleteId: meta.targetDeleteId ?? null,
+          replaceNodeId: meta.replaceNodeId ?? null,
+          imbalanceRootId: meta.imbalanceRootId ?? null,
+          subtreeBoxRootId: meta.subtreeBoxRootId ?? null,
+          subtreeBoxBalanced: Boolean(meta.subtreeBoxBalanced),
+          abcRoles: meta.abcRoles ? { ...meta.abcRoles } : {},
+        });
+      }
+
+      /** 将父节点指向 oldChild 的指针替换为 newChild */
+      replaceChild(parent, oldChild, newChild) {
+        if (!parent) {
+          this.root = newChild;
+        } else if (parent.left === oldChild) {
+          parent.left = newChild;
+        } else if (parent.right === oldChild) {
+          parent.right = newChild;
+        }
+      }
+
+      /** 标准右单旋（不自动记录快照，由调用方按教学步骤控制） */
+      rotateRight(y) {
+        const x = y.left;
+        const T2 = x.right;
+        x.right = y;
+        y.left = T2;
+        updateNodeStats(y);
+        updateNodeStats(x);
+        return x;
+      }
+
+      /** 标准左单旋 */
+      rotateLeft(x) {
+        const y = x.right;
+        const T2 = y.left;
+        y.left = x;
+        x.right = T2;
+        updateNodeStats(x);
+        updateNodeStats(y);
+        return y;
+      }
+
+      /**
+       * 对指定失衡节点 A（|BF| === 2）进行失衡类型判定与分步旋转演示
+       * @param {AVLNode} A 最小不平衡子树根节点
+       * @param {AVLNode|null} parent A 的父节点
+       * @param {string} opGroup 操作分组名称
+       * @param {boolean} isDelete 是否处于删除回溯流程
+       * @returns {AVLNode} 旋转后的新子树根节点
+       */
+      rebalanceAt(A, parent, opGroup, isDelete = false) {
+        const isLeftHeavy = A.bf > 1; // BF == +2
+
+        if (isLeftHeavy) {
+          const B = A.left;
+          // 判定 LL 还是 LR：看 B.bf（插入时 B.bf 只可能为 +1 或 -1；删除时 B.bf 可能为 0，按 LL 单旋处理）
+          if (B.bf >= 0) {
+            const C = B.left;
+            const roles = { [A.id]: 'A', [B.id]: 'B' };
+            if (C) roles[C.id] = 'C';
+            const bfZeroNote = B.bf === 0 ? '（删除特例：左孩子 BF=0 时与 LL 同理，采用右单旋即可恢复平衡）' : '';
+
+            // 步骤 4：定位最小不平衡子树 & 判定类型
+            this.recordStep({
+              phase: 'IMBALANCE',
+              badge: 'LL型失衡',
+              badgeColor: 'rose',
+              operationGroup: opGroup,
+              title: `发现最小不平衡子树（根 ${A.key}）→ 判定为 LL 型`,
+              explanation: `节点 <strong>${A.key}</strong> 的 <strong>BF = +2</strong>（左高右低），其左孩子 <strong>${B.key}</strong> 的 <strong>BF = ${B.bf >= 0 ? '+' + B.bf : B.bf}</strong>（符号同向非负）${bfZeroNote}。<br/>判定为 <strong>LL 型失衡</strong>，需对失衡根 A(${A.key}) 执行 <strong>右单旋</strong>，让中值节点 B(${B.key}) 上提为新根。`,
+              imbalanceRootId: A.id,
+              subtreeBoxRootId: A.id,
+              abcRoles: roles,
+              activePathIds: C ? [A.id, B.id, C.id] : [A.id, B.id],
+            });
+
+            // 步骤 5：执行右单旋
+            const handoverNote = B.right
+              ? `原 B(${B.key}) 的右子树（根 ${B.right.key}）按中序大小关系挂接为 A(${A.key}) 的左子树。`
+              : `B(${B.key}) 无右子树，直接将 A(${A.key}) 降为 B 的右孩子。`;
+            const newRoot = this.rotateRight(A);
+            this.replaceChild(parent, A, newRoot);
+
+            this.recordStep({
+              phase: 'ROTATE_STEP2',
+              badge: '右单旋完成',
+              badgeColor: 'emerald',
+              operationGroup: opGroup,
+              title: `对 A(${A.key}) 执行右单旋 → B(${B.key}) 成为新根`,
+              explanation: `右单旋完成！B(<strong>${B.key}</strong>) 上提替代 A(<strong>${A.key}</strong>) 的位置，A 成为 B 的右孩子。${handoverNote}<br/>更新高度与平衡因子：A(${A.key}) BF=${formatBF(A.bf)}，B(${B.key}) BF=${formatBF(B.bf)}，局部恢复平衡！`,
+              subtreeBoxRootId: newRoot.id,
+              subtreeBoxBalanced: true,
+              abcRoles: roles,
+              currentNodeId: newRoot.id,
+            });
+            return newRoot;
+          } else {
+            // LR 型：必须拆分为两步！（先对 B 左旋，再对 A 右旋）
+            const B = A.left;
+            const C = B.right;
+            const roles = { [A.id]: 'A', [B.id]: 'B', [C.id]: 'C' };
+
+            // 步骤 4：发现 LR 型失衡
+            this.recordStep({
+              phase: 'IMBALANCE',
+              badge: 'LR型失衡',
+              badgeColor: 'rose',
+              operationGroup: opGroup,
+              title: `发现最小不平衡子树（根 ${A.key}）→ 判定为 LR 型`,
+              explanation: `节点 A(<strong>${A.key}</strong>) 的 <strong>BF = +2</strong>，但其左孩子 B(<strong>${B.key}</strong>) 的 <strong>BF = -1</strong>（一正一负，<strong>异号双旋</strong>！）。<br/>判定为 <strong>LR 型失衡</strong>，需执行两步旋转：<strong>① 先对左孩子 B(${B.key}) 左单旋</strong>，<strong>② 再对失衡根 A(${A.key}) 右单旋</strong>，最终由中值节点 C(<strong>${C.key}</strong>) 担任新根。`,
+              imbalanceRootId: A.id,
+              subtreeBoxRootId: A.id,
+              abcRoles: roles,
+              activePathIds: [A.id, B.id, C.id],
+            });
+
+            // 步骤 5-1：对 B 执行左单旋（展示关键中间态！）
+            A.left = this.rotateLeft(B);
+            updateNodeStats(A);
+
+            this.recordStep({
+              phase: 'ROTATE_STEP1',
+              badge: 'LR 第1步：左旋',
+              badgeColor: 'amber',
+              operationGroup: opGroup,
+              title: `LR 双旋（第 1/2 步）：对 B(${B.key}) 左单旋`,
+              explanation: `先对左孩子 B(<strong>${B.key}</strong>) 执行<strong>左单旋</strong>：C(<strong>${C.key}</strong>) 上提成为 A(${A.key}) 的新左孩子，B 降为 C 的左孩子。<br/>观察当前形态：A(${A.key}) 的 BF 仍为 <strong>+2</strong>，新左孩子 C(${C.key}) 的 BF = <strong>${formatBF(C.bf)}</strong>，已成功转化为标准的 <strong>LL 型</strong>！`,
+              imbalanceRootId: A.id,
+              subtreeBoxRootId: A.id,
+              abcRoles: roles,
+              activePathIds: [A.id, C.id, B.id],
+              currentNodeId: C.id,
+            });
+
+            // 步骤 5-2：对 A 执行右单旋
+            const newRoot = this.rotateRight(A);
+            this.replaceChild(parent, A, newRoot);
+
+            this.recordStep({
+              phase: 'ROTATE_STEP2',
+              badge: 'LR 第2步：右旋',
+              badgeColor: 'emerald',
+              operationGroup: opGroup,
+              title: `LR 双旋（第 2/2 步）：对 A(${A.key}) 右单旋`,
+              explanation: `再对失衡根 A(<strong>${A.key}</strong>) 执行<strong>右单旋</strong>：中值节点 C(<strong>${C.key}</strong>) 上提为该子树新根，B(${B.key}) 居左、A(${A.key}) 居右。<br/>重新计算高度与 BF：C(${C.key}) BF=${formatBF(C.bf)}，B(${B.key}) BF=${formatBF(B.bf)}，A(${A.key}) BF=${formatBF(A.bf)}，中序序列保持严格递增！`,
+              subtreeBoxRootId: newRoot.id,
+              subtreeBoxBalanced: true,
+              abcRoles: roles,
+              currentNodeId: newRoot.id,
+            });
+            return newRoot;
+          }
+        } else {
+          // Right-heavy: A.bf == -2
+          const B = A.right;
+          if (B.bf <= 0) {
+            // RR 型
+            const C = B.right;
+            const roles = { [A.id]: 'A', [B.id]: 'B' };
+            if (C) roles[C.id] = 'C';
+            const bfZeroNote = B.bf === 0 ? '（删除特例：右孩子 BF=0 时与 RR 同理，采用左单旋即可恢复平衡）' : '';
+
+            this.recordStep({
+              phase: 'IMBALANCE',
+              badge: 'RR型失衡',
+              badgeColor: 'rose',
+              operationGroup: opGroup,
+              title: `发现最小不平衡子树（根 ${A.key}）→ 判定为 RR 型`,
+              explanation: `节点 <strong>${A.key}</strong> 的 <strong>BF = -2</strong>（右高左低），其右孩子 <strong>${B.key}</strong> 的 <strong>BF = ${formatBF(B.bf)}</strong>（符号同向非正）${bfZeroNote}。<br/>判定为 <strong>RR 型失衡</strong>，需对失衡根 A(${A.key}) 执行 <strong>左单旋</strong>，让中值节点 B(${B.key}) 上提为新根。`,
+              imbalanceRootId: A.id,
+              subtreeBoxRootId: A.id,
+              abcRoles: roles,
+              activePathIds: C ? [A.id, B.id, C.id] : [A.id, B.id],
+            });
+
+            const handoverNote = B.left
+              ? `原 B(${B.key}) 的左子树（根 ${B.left.key}）按大小顺序挂接为 A(${A.key}) 的右子树。`
+              : `B(${B.key}) 无左子树，直接将 A(${A.key}) 降为 B 的左孩子。`;
+            const newRoot = this.rotateLeft(A);
+            this.replaceChild(parent, A, newRoot);
+
+            this.recordStep({
+              phase: 'ROTATE_STEP2',
+              badge: '左单旋完成',
+              badgeColor: 'emerald',
+              operationGroup: opGroup,
+              title: `对 A(${A.key}) 执行左单旋 → B(${B.key}) 成为新根`,
+              explanation: `左单旋完成！B(<strong>${B.key}</strong>) 上提替代 A(<strong>${A.key}</strong>) 的位置，A 成为 B 的左孩子。${handoverNote}<br/>更新高度与平衡因子：A(${A.key}) BF=${formatBF(A.bf)}，B(${B.key}) BF=${formatBF(B.bf)}，局部恢复平衡！`,
+              subtreeBoxRootId: newRoot.id,
+              subtreeBoxBalanced: true,
+              abcRoles: roles,
+              currentNodeId: newRoot.id,
+            });
+            return newRoot;
+          } else {
+            // RL 型：必须拆分为两步！（先对 B 右旋，再对 A 左旋）
+            const B = A.right;
+            const C = B.left;
+            const roles = { [A.id]: 'A', [B.id]: 'B', [C.id]: 'C' };
+
+            this.recordStep({
+              phase: 'IMBALANCE',
+              badge: 'RL型失衡',
+              badgeColor: 'rose',
+              operationGroup: opGroup,
+              title: `发现最小不平衡子树（根 ${A.key}）→ 判定为 RL 型`,
+              explanation: `节点 A(<strong>${A.key}</strong>) 的 <strong>BF = -2</strong>，但其右孩子 B(<strong>${B.key}</strong>) 的 <strong>BF = +1</strong>（一负一正，<strong>异号双旋</strong>！）。<br/>判定为 <strong>RL 型失衡</strong>，需执行两步旋转：<strong>① 先对右孩子 B(${B.key}) 右单旋</strong>，<strong>② 再对失衡根 A(${A.key}) 左单旋</strong>，最终由中值节点 C(<strong>${C.key}</strong>) 担任新根。`,
+              imbalanceRootId: A.id,
+              subtreeBoxRootId: A.id,
+              abcRoles: roles,
+              activePathIds: [A.id, B.id, C.id],
+            });
+
+            // 第 1 步：对 B 右单旋
+            A.right = this.rotateRight(B);
+            updateNodeStats(A);
+
+            this.recordStep({
+              phase: 'ROTATE_STEP1',
+              badge: 'RL 第1步：右旋',
+              badgeColor: 'amber',
+              operationGroup: opGroup,
+              title: `RL 双旋（第 1/2 步）：对 B(${B.key}) 右单旋`,
+              explanation: `先对右孩子 B(<strong>${B.key}</strong>) 执行<strong>右单旋</strong>：C(<strong>${C.key}</strong>) 上提成为 A(${A.key}) 的新右孩子，B 降为 C 的右孩子。<br/>观察当前形态：A(${A.key}) 的 BF 仍为 <strong>-2</strong>，新右孩子 C(${C.key}) 的 BF = <strong>${formatBF(C.bf)}</strong>，已成功转化为标准的 <strong>RR 型</strong>！`,
+              imbalanceRootId: A.id,
+              subtreeBoxRootId: A.id,
+              abcRoles: roles,
+              activePathIds: [A.id, C.id, B.id],
+              currentNodeId: C.id,
+            });
+
+            // 第 2 步：对 A 左单旋
+            const newRoot = this.rotateLeft(A);
+            this.replaceChild(parent, A, newRoot);
+
+            this.recordStep({
+              phase: 'ROTATE_STEP2',
+              badge: 'RL 第2步：左旋',
+              badgeColor: 'emerald',
+              operationGroup: opGroup,
+              title: `RL 双旋（第 2/2 步）：对 A(${A.key}) 左单旋`,
+              explanation: `再对失衡根 A(<strong>${A.key}</strong>) 执行<strong>左单旋</strong>：中值节点 C(<strong>${C.key}</strong>) 上提为该子树新根，A(${A.key}) 居左、B(${B.key}) 居右。<br/>重新计算高度与 BF：C(${C.key}) BF=${formatBF(C.bf)}，A(${A.key}) BF=${formatBF(A.bf)}，B(${B.key}) BF=${formatBF(B.bf)}，中序序列保持有序！`,
+              subtreeBoxRootId: newRoot.id,
+              subtreeBoxBalanced: true,
+              abcRoles: roles,
+              currentNodeId: newRoot.id,
+            });
+            return newRoot;
+          }
+        }
+      }
+
+      /**
+       * 插入节点并生成完整教学步骤
+       * @returns {{ ok: boolean, startStepIndex: number, reason?: string }}
+       */
+      insert(key) {
+        const startStepIndex = this.steps.length;
+        const opGroup = `插入 ${key}`;
+
+        // 情况 1：空树直接作为根
+        if (!this.root) {
+          this.root = new AVLNode(key);
+          this.recordStep({
+            phase: 'INSERT',
+            badge: '插入根节点',
+            badgeColor: 'indigo',
+            operationGroup: opGroup,
+            title: `树为空，创建根节点 ${key}`,
+            explanation: `当前树为空，直接将关键字 <strong>${key}</strong> 作为根节点插入。初始高度 <strong>h = 1</strong>，平衡因子 <strong>BF = 0</strong>。`,
+            newNodeId: this.root.id,
+            currentNodeId: this.root.id,
+          });
+          return { ok: true, startStepIndex };
+        }
+
+        // 步骤 1：按 BST 规则查找插入位置
+        const path = [];
+        const comparisons = [];
+        let curr = this.root;
+        while (curr) {
+          path.push(curr);
+          if (key === curr.key) {
+            this.recordStep({
+              phase: 'INFO',
+              badge: '重复键值',
+              badgeColor: 'amber',
+              operationGroup: opGroup,
+              title: `节点 ${key} 已存在，忽略重复插入`,
+              explanation: `沿 BST 路径查找到已有节点 <strong>${key}</strong>。考研中二叉平衡树关键字通常互异，无需重复插入。`,
+              activePathIds: path.map((n) => n.id),
+              currentNodeId: curr.id,
+            });
+            return { ok: false, startStepIndex, reason: 'duplicate' };
+          } else if (key < curr.key) {
+            comparisons.push(`${key} &lt; ${curr.key}(往左)`);
+            if (!curr.left) break;
+            curr = curr.left;
+          } else {
+            comparisons.push(`${key} &gt; ${curr.key}(往右)`);
+            if (!curr.right) break;
+            curr = curr.right;
+          }
+        }
+
+        this.recordStep({
+          phase: 'SEARCH',
+          badge: '① BST 查找位置',
+          badgeColor: 'indigo',
+          operationGroup: opGroup,
+          title: `按 BST 规则查找 ${key} 的插入位置`,
+          explanation: `从根出发比较路径：${comparisons.join(' → ')}。<br/>确定将 <strong>${key}</strong> 作为节点 <strong>${curr.key}</strong> 的<strong>${key < curr.key ? '左' : '右'}孩子</strong>插入。`,
+          activePathIds: path.map((n) => n.id),
+          currentNodeId: curr.id,
+        });
+
+        // 步骤 2：插入新叶节点（此时尚未回溯更新祖先高度与 BF）
+        const newNode = new AVLNode(key);
+        if (key < curr.key) {
+          curr.left = newNode;
+        } else {
+          curr.right = newNode;
+        }
+
+        this.recordStep({
+          phase: 'INSERT',
+          badge: '② 插入新节点',
+          badgeColor: 'teal',
+          operationGroup: opGroup,
+          title: `插入叶节点 ${key}（h=1, BF=0）`,
+          explanation: `已将新节点 <strong>${key}</strong> 挂载到 <strong>${curr.key}</strong> 的${key < curr.key ? '左' : '右'}侧。接下来需要<strong>自底向上回溯</strong>所有祖先节点，更新高度 h 与平衡因子 BF。`,
+          activePathIds: [...path.map((n) => n.id), newNode.id],
+          newNodeId: newNode.id,
+          currentNodeId: newNode.id,
+        });
+
+        // 步骤 3 & 4 & 5：自底向上回溯更新高度与 BF
+        let rotated = false;
+        for (let i = path.length - 1; i >= 0; i--) {
+          const ancestor = path[i];
+          const parent = i > 0 ? path[i - 1] : null;
+          const oldH = ancestor.height;
+          const oldBF = ancestor.bf;
+          updateNodeStats(ancestor);
+
+          if (Math.abs(ancestor.bf) >= 2) {
+            // 发现首个失衡节点（最小不平衡子树）
+            const newSubRoot = this.rebalanceAt(ancestor, parent, opGroup, false);
+            path[i] = newSubRoot;
+            rotated = true;
+
+            // 插入旋转后，新子树高度必然等于插入前该位置高度，祖先高度不受影响（更新保险起见）
+            for (let j = i - 1; j >= 0; j--) {
+              updateNodeStats(path[j]);
+            }
+            break;
+          } else {
+            // 未失衡，记录回溯更新步骤
+            const changed = oldH !== ancestor.height || oldBF !== ancestor.bf;
+            if (changed) {
+              this.recordStep({
+                phase: 'BACKTRACK',
+                badge: '③ 回溯更新 BF',
+                badgeColor: 'amber',
+                operationGroup: opGroup,
+                title: `回溯更新节点 ${ancestor.key}：h=${ancestor.height}, BF=${formatBF(ancestor.bf)}`,
+                explanation: `检查祖先节点 <strong>${ancestor.key}</strong>：高度由 ${oldH} 变为 <strong>${ancestor.height}</strong>，平衡因子 BF 由 ${formatBF(oldBF)} 变为 <strong>${formatBF(ancestor.bf)}</strong>，满足 |BF| ≤ 1，继续向上回溯。`,
+                activePathIds: path.slice(i).map((n) => n.id),
+                currentNodeId: ancestor.id,
+                newNodeId: newNode.id,
+              });
+            }
+          }
+        }
+
+        // 步骤 6：完成验证
+        const inorderStr = getInorder(this.root).join(', ');
+        this.recordStep({
+          phase: 'DONE',
+          badge: rotated ? '调整完毕·全局平衡' : '插入完成·无需旋转',
+          badgeColor: 'emerald',
+          operationGroup: opGroup,
+          title: rotated
+            ? `插入 ${key} 完成！旋转后整棵树恢复平衡`
+            : `插入 ${key} 完成！所有祖先 |BF| ≤ 1，全树平衡`,
+          explanation: rotated
+            ? `<strong>考研核心规律：</strong>插入导致失衡时，对最小不平衡子树做 1 次单旋或双旋后，子树高度恢复原状，更高层祖先的 BF 不变，整棵树已全局平衡。<br/>验证中序序列：<code>[${inorderStr}]</code>（严格有序 ✓）。`
+            : `自底向上回溯至根节点，所有节点均满足 |BF| ≤ 1，无需旋转。<br/>当前中序序列：<code>[${inorderStr}]</code>（严格有序 ✓）。`,
+          currentNodeId: newNode.id,
+        });
+
+        return { ok: true, startStepIndex };
+      }
+
+      /**
+       * 删除节点并生成完整教学步骤（支持度为 0/1/2 及向上传播多次旋转）
+       */
+      delete(key) {
+        const startStepIndex = this.steps.length;
+        const opGroup = `删除 ${key}`;
+
+        if (!this.root) {
+          return { ok: false, startStepIndex, reason: 'empty' };
+        }
+
+        // 步骤 1：BST 查找待删节点
+        const path = [];
+        const comparisons = [];
+        let curr = this.root;
+        while (curr && curr.key !== key) {
+          path.push(curr);
+          if (key < curr.key) {
+            comparisons.push(`${key} &lt; ${curr.key}(往左)`);
+            curr = curr.left;
+          } else {
+            comparisons.push(`${key} &gt; ${curr.key}(往右)`);
+            curr = curr.right;
+          }
+        }
+
+        if (!curr) {
+          this.recordStep({
+            phase: 'INFO',
+            badge: '查找失败',
+            badgeColor: 'amber',
+            operationGroup: opGroup,
+            title: `树中不存在关键字 ${key}，无法删除`,
+            explanation: `比较路径：${comparisons.join(' → ')} → 抵达空指针，未找到节点 <strong>${key}</strong>。`,
+            activePathIds: path.map((n) => n.id),
+          });
+          return { ok: false, startStepIndex, reason: 'not_found' };
+        }
+
+        path.push(curr);
+        this.recordStep({
+          phase: 'DELETE_FIND',
+          badge: '① 定位待删节点',
+          badgeColor: 'rose',
+          operationGroup: opGroup,
+          title: `查找到待删除节点 ${key}`,
+          explanation: `${comparisons.length ? '比较路径：' + comparisons.join(' → ') + ' → ' : ''}命中节点 <strong>${key}</strong>。该节点当前有 <strong>${(curr.left ? 1 : 0) + (curr.right ? 1 : 0)}</strong> 个孩子。`,
+          activePathIds: path.map((n) => n.id),
+          targetDeleteId: curr.id,
+          currentNodeId: curr.id,
+        });
+
+        // 步骤 2：处理度为 2 / 度为 1 / 度为 0 的删除
+        const target = curr;
+        if (target.left && target.right) {
+          // 度为 2：查找中序后继（右子树最左下节点）
+          let succ = target.right;
+          path.push(succ);
+          while (succ.left) {
+            succ = succ.left;
+            path.push(succ);
+          }
+
+          const succKey = succ.key;
+          this.recordStep({
+            phase: 'DELETE_REPLACE',
+            badge: '② 中序后继定位',
+            badgeColor: 'amber',
+            operationGroup: opGroup,
+            title: `节点 ${key} 度为 2 → 找到中序后继 ${succKey}`,
+            explanation: `待删节点 <strong>${key}</strong> 同时拥有左右子树。按考研 BST 删除规则，在右子树中找到最小节点（中序后继）<strong>${succKey}</strong> 替代其值，从而将问题转化为删除度 ≤ 1 的节点 ${succKey}。`,
+            activePathIds: path.map((n) => n.id),
+            targetDeleteId: target.id,
+            replaceNodeId: succ.id,
+          });
+
+          // 用后继值覆盖 target.key
+          target.key = succKey;
+          this.recordStep({
+            phase: 'DELETE_REPLACE',
+            badge: '② 键值替代',
+            badgeColor: 'amber',
+            operationGroup: opGroup,
+            title: `用后继值 ${succKey} 覆盖原节点 ${key}`,
+            explanation: `将中序后继 <strong>${succKey}</strong> 的值复制到原位置，下一步物理移除原后继节点（其必无左孩子）。`,
+            activePathIds: path.map((n) => n.id),
+            currentNodeId: target.id,
+            targetDeleteId: succ.id,
+          });
+
+          // 移除物理后继节点
+          const succParent = path[path.length - 2];
+          this.replaceChild(succParent, succ, succ.right);
+          path.pop(); // 弹出已被移除的 succ
+
+          this.recordStep({
+            phase: 'DELETE_REMOVE',
+            badge: '③ 移除物理节点',
+            badgeColor: 'rose',
+            operationGroup: opGroup,
+            title: `移除原后继节点 ${succKey}，准备向上回溯`,
+            explanation: `物理节点已删除${succ.right ? `（其右孩子 ${succ.right.key} 自动上接）` : ''}。接下来从其父节点 <strong>${succParent.key}</strong> 开始，自底向上检查所有祖先的平衡因子。`,
+            activePathIds: path.map((n) => n.id),
+            currentNodeId: succParent.id,
+          });
+        } else {
+          // 度为 0 或度为 1
+          const child = target.left || target.right;
+          const parent = path.length >= 2 ? path[path.length - 2] : null;
+          this.replaceChild(parent, target, child);
+          path.pop();
+
+          this.recordStep({
+            phase: 'DELETE_REMOVE',
+            badge: '② 移除节点',
+            badgeColor: 'rose',
+            operationGroup: opGroup,
+            title: child
+              ? `删除度为 1 的节点 ${key}，孩子 ${child.key} 上替`
+              : `直接删除叶节点 ${key}`,
+            explanation: child
+              ? `节点 <strong>${key}</strong> 仅有单个孩子 <strong>${child.key}</strong>，将其直接上提顶替原位置。${parent ? `接下来从父节点 <strong>${parent.key}</strong> 向上回溯更新。` : ''}`
+              : `节点 <strong>${key}</strong> 为叶子节点，直接移除。${parent ? `接下来从父节点 <strong>${parent.key}</strong> 向上回溯更新高度与 BF。` : '树已变为空树。'}`,
+            activePathIds: path.map((n) => n.id),
+            currentNodeId: parent ? parent.id : (child ? child.id : null),
+          });
+        }
+
+        // 步骤 3 & 4 & 5：自底向上回溯至根（删除必须检查完整个祖先链，可能触发多次旋转！）
+        let rotationCount = 0;
+        for (let i = path.length - 1; i >= 0; i--) {
+          const ancestor = path[i];
+          const parent = i > 0 ? path[i - 1] : null;
+          const oldH = ancestor.height;
+          const oldBF = ancestor.bf;
+          updateNodeStats(ancestor);
+
+          if (Math.abs(ancestor.bf) >= 2) {
+            rotationCount++;
+            const newSubRoot = this.rebalanceAt(ancestor, parent, opGroup, true);
+            path[i] = newSubRoot;
+            // 删除场景不 break！因为旋转后子树可能变矮，需继续向上检查更高层祖先
+          } else {
+            const changed = oldH !== ancestor.height || oldBF !== ancestor.bf;
+            if (changed || i === path.length - 1) {
+              this.recordStep({
+                phase: 'BACKTRACK',
+                badge: '③ 回溯检查 BF',
+                badgeColor: 'amber',
+                operationGroup: opGroup,
+                title: `回溯检查节点 ${ancestor.key}：h=${ancestor.height}, BF=${formatBF(ancestor.bf)}`,
+                explanation: `祖先节点 <strong>${ancestor.key}</strong> 更新后：高度 h = <strong>${ancestor.height}</strong>，平衡因子 BF = <strong>${formatBF(ancestor.bf)}</strong>，处于平衡区间 [-1, 1]。${i > 0 ? '继续向上检查更高层祖先。' : '已回溯至根节点。'}`,
+                activePathIds: path.slice(0, i + 1).map((n) => n.id),
+                currentNodeId: ancestor.id,
+              });
+            }
+          }
+        }
+
+        // 步骤 6：删除结束确认
+        const inorderStr = this.root ? getInorder(this.root).join(', ') : '空';
+        this.recordStep({
+          phase: 'DONE',
+          badge: rotationCount > 1 ? `连锁调整 ${rotationCount} 次完成` : (rotationCount === 1 ? '删除并调整平衡' : '删除完成·平衡'),
+          badgeColor: 'emerald',
+          operationGroup: opGroup,
+          title: rotationCount > 1
+            ? `删除 ${key} 完成！向上传播共触发 ${rotationCount} 次失衡调整`
+            : (rotationCount === 1 ? `删除 ${key} 完成！已通过旋转恢复全局平衡` : `删除 ${key} 完成，未引发失衡`),
+          explanation: rotationCount > 1
+            ? `<strong>考研高能考点验证：</strong>本次删除触发了 <strong>${rotationCount} 次</strong>向上传播的失衡调整！这是因为删除旋转后子树变矮，会继续波及上层祖先。<br/>中序遍历：<code>[${inorderStr}]</code>（严格有序 ✓）。`
+            : `全树各节点均满足 |BF| ≤ 1。<br/>当前中序遍历：<code>[${inorderStr}]</code>${this.root ? '（严格有序 ✓）' : ''}。`,
+        });
+
+        return { ok: true, startStepIndex };
+      }
+
+      /**
+       * 查找节点（逐步高亮比较过程）
+       */
+      search(key) {
+        const startStepIndex = this.steps.length;
+        const opGroup = `查找 ${key}`;
+
+        if (!this.root) {
+          return { ok: false, startStepIndex, reason: 'empty' };
+        }
+
+        const visited = [];
+        let curr = this.root;
+        let stepNum = 1;
+
+        while (curr) {
+          visited.push(curr.id);
+          if (key === curr.key) {
+            this.recordStep({
+              phase: 'DONE',
+              badge: '查找成功',
+              badgeColor: 'emerald',
+              operationGroup: opGroup,
+              title: `第 ${stepNum} 次比较：命中目标节点 ${key}！`,
+              explanation: `比较 <strong>${key} == ${curr.key}</strong>，查找成功！AVL 树高度被严格控制在 O(log<sub>2</sub>n)，查找性能稳定。`,
+              activePathIds: visited,
+              currentNodeId: curr.id,
+            });
+            return { ok: true, startStepIndex };
+          } else if (key < curr.key) {
+            this.recordStep({
+              phase: 'SEARCH',
+              badge: `比较第 ${stepNum} 步`,
+              badgeColor: 'indigo',
+              operationGroup: opGroup,
+              title: `${key} < ${curr.key}，进入左子树查找`,
+              explanation: `目标值 <strong>${key}</strong> 小于当前节点 <strong>${curr.key}</strong>，根据二叉排序树性质转向其<strong>左孩子</strong>。`,
+              activePathIds: visited,
+              currentNodeId: curr.id,
+            });
+            curr = curr.left;
+          } else {
+            this.recordStep({
+              phase: 'SEARCH',
+              badge: `比较第 ${stepNum} 步`,
+              badgeColor: 'indigo',
+              operationGroup: opGroup,
+              title: `${key} > ${curr.key}，进入右子树查找`,
+              explanation: `目标值 <strong>${key}</strong> 大于当前节点 <strong>${curr.key}</strong>，根据二叉排序树性质转向其<strong>右孩子</strong>。`,
+              activePathIds: visited,
+              currentNodeId: curr.id,
+            });
+            curr = curr.right;
+          }
+          stepNum++;
+        }
+
+        this.recordStep({
+          phase: 'INFO',
+          badge: '查找失败',
+          badgeColor: 'rose',
+          operationGroup: opGroup,
+          title: `抵达空子树，未找到节点 ${key}`,
+          explanation: `经过 ${stepNum - 1} 次比较后到达空指针，说明当前 AVL 树中不存在关键字 <strong>${key}</strong>。`,
+          activePathIds: visited,
+        });
+        return { ok: true, startStepIndex };
+      }
+
+      /**
+       * 直接静默构建一棵预设 AVL 树（用于“删除触发调整”初始场景）
+       */
+      loadSilentTree(keys, title, explanation) {
+        this.reset();
+        const insertSilent = (node, key) => {
+          if (!node) return new AVLNode(key);
+          if (key < node.key) node.left = insertSilent(node.left, key);
+          else if (key > node.key) node.right = insertSilent(node.right, key);
+          else return node;
+          updateNodeStats(node);
+          if (node.bf > 1) {
+            if (node.left.bf < 0) node.left = this.rotateLeft(node.left);
+            return this.rotateRight(node);
+          }
+          if (node.bf < -1) {
+            if (node.right.bf > 0) node.right = this.rotateRight(node.right);
+            return this.rotateLeft(node);
+          }
+          return node;
+        };
+        for (const k of keys) {
+          this.root = insertSilent(this.root, k);
+        }
+        this.recordStep({
+          phase: 'INFO',
+          badge: '预设平衡树就绪',
+          badgeColor: 'teal',
+          operationGroup: '删除场景预设',
+          title,
+          explanation,
+        });
+      }
+
+      /**
+       * 手动装载特定结构的 12 节点高为 5 的最少节点 AVL 树（用于连锁两次旋转删除演示）
+       */
+      loadCascadeDeleteTree() {
+        this.reset();
+        const n = (k, l = null, r = null) => {
+          const node = new AVLNode(k);
+          node.left = l;
+          node.right = r;
+          updateNodeStats(node);
+          return node;
+        };
+        // 左子树：高 3（4 节点）
+        const leftSub = n(20, n(10), n(30, n(25), null));
+        // 右子树：高 4（7 节点）
+        const rightSub = n(60, n(50, n(45), null), n(80, n(70), n(90, null, n(95))));
+        // 根节点：高 5（12 节点 = N_5）
+        this.root = n(40, leftSub, rightSub);
+
+        this.recordStep({
+          phase: 'INFO',
+          badge: 'N₅=12 极限平衡树',
+          badgeColor: 'indigo',
+          operationGroup: '连锁旋转预设',
+          title: '已载入高度 h=5 的最少节点 AVL 树（12 节点）',
+          explanation: '这是一棵恰好满足 <strong>N<sub>5</sub> = 12</strong> 的极限平衡树！接下来将自动演示<strong>删除叶节点 10</strong>：先在节点 20 触发 <strong>RL 双旋</strong>（子树变矮），紧接着向上传播至根节点 40 触发 <strong>RR 左单旋</strong>！',
+        });
+      }
+    }
+
+    function formatBF(bf) {
+      return bf > 0 ? `+${bf}` : `${bf}`;
+    }
+
+    /*************************************************************************
+     * 3. 树布局计算 + 60fps 平滑 SVG 动画渲染器
+     *************************************************************************/
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const NODE_RADIUS = 25;
+    const H_SPACING = 76;
+    const V_SPACING = 94;
+
+    /**
+     * 使用中序编号确定 X 坐标、深度确定 Y 坐标：
+     * 严格保证任意左右子树永不重叠，且 LL/RR/LR/RL 几何形态清晰直观
+     */
+    function computeTreeLayout(root) {
+      const positions = new Map();
+      const edges = [];
+      const nodes = [];
+      let index = 0;
+
+      function traverse(node, depth, parentId = null) {
+        if (!node) return;
+        traverse(node.left, depth + 1, node.id);
+        const x = index * H_SPACING;
+        const y = depth * V_SPACING;
+        index++;
+        positions.set(node.id, { x, y, node });
+        nodes.push(node);
+        if (parentId !== null) {
+          edges.push({ fromId: parentId, toId: node.id });
+        }
+        traverse(node.right, depth + 1, node.id);
+      }
+
+      traverse(root, 0, null);
+
+      // 计算边界框并居中到 (0, 0) 附近，方便缩放与平滑过渡
+      if (positions.size > 0) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const p of positions.values()) {
+          if (p.x < minX) minX = p.x;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.y > maxY) maxY = p.y;
+        }
+        const cx = (minX + maxX) / 2;
+        const cy = (minY + maxY) / 2;
+        for (const p of positions.values()) {
+          p.x -= cx;
+          p.y -= cy;
+        }
+      }
+      return { positions, edges, nodes };
+    }
+
+    class TreeRenderer {
+      constructor(svgEl) {
+        this.svg = svgEl;
+        this.viewportGroup = document.getElementById('viewportGroup');
+        this.subtreeBoxLayer = document.getElementById('subtreeBoxLayer');
+        this.edgesLayer = document.getElementById('edgesLayer');
+        this.nodesLayer = document.getElementById('nodesLayer');
+
+        // 视口变换状态
+        this.zoom = 1;
+        this.panX = 0;
+        this.panY = 0;
+        this.userManualView = false;
+
+        // 动画插值状态
+        this.currentPositions = new Map(); // id -> { x, y }
+        this.animFrameId = null;
+        this.lastSnapshot = null;
+
+        this.bindPanZoom();
+        window.addEventListener('resize', () => {
+          if (!this.userManualView && this.lastSnapshot) {
+            this.fitToViewport(this.lastSnapshot.tree);
+          }
+        });
+      }
+
+      /** 绑定鼠标拖拽、滚轮缩放与触摸交互 */
+      bindPanZoom() {
+        let isDragging = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        this.svg.addEventListener('mousedown', (e) => {
+          isDragging = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!isDragging) return;
+          this.panX += e.clientX - lastX;
+          this.panY += e.clientY - lastY;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          this.userManualView = true;
+          this.applyTransform();
+        });
+        window.addEventListener('mouseup', () => {
+          isDragging = false;
+        });
+
+        // 滚轮缩放
+        this.svg.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const factor = e.deltaY < 0 ? 1.1 : 0.9;
+          this.setZoom(this.zoom * factor);
+        }, { passive: false });
+
+        // 触摸平移
+        let touchStart = null;
+        this.svg.addEventListener('touchstart', (e) => {
+          if (e.touches.length === 1) {
+            touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+          }
+        }, { passive: true });
+        this.svg.addEventListener('touchmove', (e) => {
+          if (e.touches.length === 1 && touchStart) {
+            this.panX += e.touches[0].clientX - touchStart.x;
+            this.panY += e.touches[0].clientY - touchStart.y;
+            touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+            this.userManualView = true;
+            this.applyTransform();
+          }
+        }, { passive: true });
+        this.svg.addEventListener('touchend', () => {
+          touchStart = null;
+        });
+      }
+
+      setZoom(newZoom) {
+        this.zoom = Math.max(0.35, Math.min(2.2, newZoom));
+        this.userManualView = true;
+        this.applyTransform();
+      }
+
+      applyTransform() {
+        const rect = this.svg.getBoundingClientRect();
+        const cx = rect.width / 2 + this.panX;
+        const cy = rect.height / 2 + this.panY;
+        this.viewportGroup.setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${this.zoom.toFixed(3)})`);
+        document.getElementById('zoomLabel').textContent = `${Math.round(this.zoom * 100)}%`;
+      }
+
+      /** 根据树宽和树高自动计算最佳居中缩放比例 */
+      fitToViewport(tree) {
+        const rect = this.svg.getBoundingClientRect();
+        if (!tree || rect.width === 0 || rect.height === 0) {
+          this.zoom = 1;
+          this.panX = 0;
+          this.panY = 0;
+          this.applyTransform();
+          return;
+        }
+        const { positions } = computeTreeLayout(tree);
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const p of positions.values()) {
+          if (p.x < minX) minX = p.x;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.y > maxY) maxY = p.y;
+        }
+        const padX = 140;
+        const padY = 150;
+        const treeW = Math.max(160, (maxX - minX) + padX);
+        const treeH = Math.max(160, (maxY - minY) + padY);
+        const scaleX = rect.width / treeW;
+        const scaleY = rect.height / treeH;
+        this.zoom = Math.max(0.42, Math.min(1.18, Math.min(scaleX, scaleY)));
+        this.panX = 0;
+        this.panY = 6; // 略微下移，避开顶部悬浮图例
+        this.userManualView = false;
+        this.applyTransform();
+      }
+
+      /** 渲染指定快照，并对节点位置、连线、虚线框进行平滑过渡动画 */
+      renderSnapshot(snapshot, animate = true) {
+        this.lastSnapshot = snapshot;
+        const emptyState = document.getElementById('emptyState');
+
+        if (!snapshot || !snapshot.tree) {
+          if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
+          this.subtreeBoxLayer.innerHTML = '';
+          this.edgesLayer.innerHTML = '';
+          this.nodesLayer.innerHTML = '';
+          this.currentPositions.clear();
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        if (!this.userManualView) {
+          this.fitToViewport(snapshot.tree);
+        }
+
+        const layout = computeTreeLayout(snapshot.tree);
+        const targetPositions = layout.positions;
+
+        // 构造插值起点
+        const startPositions = new Map();
+        const parentMap = new Map();
+        for (const e of layout.edges) {
+          parentMap.set(e.toId, e.fromId);
+        }
+
+        for (const [id, target] of targetPositions.entries()) {
+          if (this.currentPositions.has(id)) {
+            startPositions.set(id, { ...this.currentPositions.get(id) });
+          } else {
+            // 新节点从其父节点位置平滑生长出来
+            const pId = parentMap.get(id);
+            if (pId && this.currentPositions.has(pId)) {
+              startPositions.set(id, { ...this.currentPositions.get(pId) });
+            } else if (pId && targetPositions.has(pId)) {
+              startPositions.set(id, { x: targetPositions.get(pId).x, y: targetPositions.get(pId).y });
+            } else {
+              startPositions.set(id, { x: target.x, y: target.y - 30 });
+            }
+          }
+        }
+
+        if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
+
+        const duration = animate ? 440 : 0;
+        const startTime = performance.now();
+
+        const drawFrame = (now) => {
+          const t = duration === 0 ? 1 : Math.min(1, (now - startTime) / duration);
+          // easeOutCubic 平滑缓动曲线
+          const ease = 1 - Math.pow(1 - t, 3);
+
+          const framePos = new Map();
+          for (const [id, target] of targetPositions.entries()) {
+            const start = startPositions.get(id) || target;
+            framePos.set(id, {
+              x: start.x + (target.x - start.x) * ease,
+              y: start.y + (target.y - start.y) * ease,
+              node: target.node,
+            });
+          }
+
+          this.drawSVGFrame(snapshot, layout, framePos);
+          this.currentPositions = framePos;
+
+          if (t < 1) {
+            this.animFrameId = requestAnimationFrame(drawFrame);
+          } else {
+            this.animFrameId = null;
+          }
+        };
+
+        this.animFrameId = requestAnimationFrame(drawFrame);
+      }
+
+      /** 绘制单帧 SVG（虚线框、连线、节点、高度与平衡因子角标、A/B/C 标签） */
+      drawSVGFrame(snapshot, layout, framePos) {
+        const activeSet = new Set(snapshot.activePathIds || []);
+
+        // 1. 绘制最小不平衡子树虚线高亮框
+        this.subtreeBoxLayer.innerHTML = '';
+        if (snapshot.subtreeBoxRootId !== null) {
+          const boxRoot = findNodeById(snapshot.tree, snapshot.subtreeBoxRootId);
+          if (boxRoot) {
+            const subIds = collectSubtreeIds(boxRoot);
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            for (const id of subIds) {
+              const p = framePos.get(id);
+              if (p) {
+                minX = Math.min(minX, p.x);
+                maxX = Math.max(maxX, p.x);
+                minY = Math.min(minY, p.y);
+                maxY = Math.max(maxY, p.y);
+              }
+            }
+            if (minX < Infinity) {
+              const padX = 54;
+              const padTop = 58;
+              const padBottom = 42;
+              const rx = minX - padX;
+              const ry = minY - padTop;
+              const rw = (maxX - minX) + padX * 2;
+              const rh = (maxY - minY) + padTop + padBottom;
+              const balanced = snapshot.subtreeBoxBalanced;
+
+              const rect = document.createElementNS(SVG_NS, 'rect');
+              rect.setAttribute('x', rx);
+              rect.setAttribute('y', ry);
+              rect.setAttribute('width', rw);
+              rect.setAttribute('height', rh);
+              rect.setAttribute('rx', 18);
+              rect.setAttribute('fill', balanced ? 'rgba(16, 185, 129, 0.08)' : 'rgba(239, 68, 68, 0.065)');
+              rect.setAttribute('stroke', balanced ? '#10b981' : '#ef4444');
+              rect.setAttribute('stroke-width', '2.2');
+              rect.setAttribute('stroke-dasharray', '8 6');
+              if (!balanced) rect.setAttribute('class', 'animated-dash');
+              this.subtreeBoxLayer.appendChild(rect);
+
+              // 左上角标签条
+              const labelText = balanced ? '局部已恢复平衡 ✓' : '最小不平衡子树';
+              const tagBg = document.createElementNS(SVG_NS, 'rect');
+              tagBg.setAttribute('x', rx + 10);
+              tagBg.setAttribute('y', ry - 12);
+              tagBg.setAttribute('width', balanced ? 116 : 104);
+              tagBg.setAttribute('height', 22);
+              tagBg.setAttribute('rx', 11);
+              tagBg.setAttribute('fill', balanced ? '#10b981' : '#ef4444');
+              this.subtreeBoxLayer.appendChild(tagBg);
+
+              const tagTxt = document.createElementNS(SVG_NS, 'text');
+              tagTxt.setAttribute('x', rx + 10 + (balanced ? 58 : 52));
+              tagTxt.setAttribute('y', ry + 3);
+              tagTxt.setAttribute('text-anchor', 'middle');
+              tagTxt.setAttribute('fill', '#ffffff');
+              tagTxt.setAttribute('font-size', '11');
+              tagTxt.setAttribute('font-weight', '700');
+              tagTxt.textContent = labelText;
+              this.subtreeBoxLayer.appendChild(tagTxt);
+            }
+          }
+        }
+
+        // 2. 绘制边（连线）
+        this.edgesLayer.innerHTML = '';
+        for (const edge of layout.edges) {
+          const p1 = framePos.get(edge.fromId);
+          const p2 = framePos.get(edge.toId);
+          if (!p1 || !p2) continue;
+
+          const isHighlightedEdge = activeSet.has(edge.fromId) && activeSet.has(edge.toId);
+          const line = document.createElementNS(SVG_NS, 'line');
+          line.setAttribute('x1', p1.x);
+          line.setAttribute('y1', p1.y);
+          line.setAttribute('x2', p2.x);
+          line.setAttribute('y2', p2.y);
+          line.setAttribute('stroke', isHighlightedEdge ? '#6366f1' : '#94a3b8');
+          line.setAttribute('stroke-width', isHighlightedEdge ? '3.2' : '2');
+          line.setAttribute('stroke-linecap', 'round');
+          this.edgesLayer.appendChild(line);
+        }
+
+        // 3. 绘制节点及角标
+        this.nodesLayer.innerHTML = '';
+        for (const node of layout.nodes) {
+          const pos = framePos.get(node.id);
+          if (!pos) continue;
+
+          const g = document.createElementNS(SVG_NS, 'g');
+          g.setAttribute('transform', `translate(${pos.x.toFixed(1)}, ${pos.y.toFixed(1)})`);
+
+          const isImbalanced = Math.abs(node.bf) >= 2;
+          const isImbRoot = snapshot.imbalanceRootId === node.id;
+          const isNew = snapshot.newNodeId === node.id;
+          const isDeleteTarget = snapshot.targetDeleteId === node.id;
+          const isReplace = snapshot.replaceNodeId === node.id;
+          const isCurrent = snapshot.currentNodeId === node.id;
+          const isPath = activeSet.has(node.id);
+          const role = snapshot.abcRoles ? snapshot.abcRoles[node.id] : null;
+
+          // 失衡脉冲外圈
+          if (isImbalanced || isImbRoot) {
+            const pulse = document.createElementNS(SVG_NS, 'circle');
+            pulse.setAttribute('r', NODE_RADIUS + 4);
+            pulse.setAttribute('fill', 'none');
+            pulse.setAttribute('stroke', '#ef4444');
+            pulse.setAttribute('stroke-width', '3.5');
+            pulse.setAttribute('class', 'pulse-ring');
+            g.appendChild(pulse);
+          }
+
+          // 主圆配色逻辑
+          let fill = '#ffffff';
+          let stroke = '#64748b';
+          let strokeW = '2.4';
+          let textColor = '#0f172a';
+          let filter = 'url(#nodeShadow)';
+
+          if (isImbalanced || isImbRoot) {
+            fill = '#fef2f2';
+            stroke = '#ef4444';
+            strokeW = '3.2';
+            textColor = '#b91c1c';
+            filter = 'url(#imbalanceGlow)';
+          } else if (isDeleteTarget) {
+            fill = '#fff1f2';
+            stroke = '#e11d48';
+            strokeW = '3.2';
+            textColor = '#9f1239';
+          } else if (isReplace) {
+            fill = '#fffbeb';
+            stroke = '#d97706';
+            strokeW = '3.2';
+            textColor = '#92400e';
+          } else if (isNew) {
+            fill = '#f0fdfa';
+            stroke = '#0d9488';
+            strokeW = '3.2';
+            textColor = '#0f766e';
+          } else if (isCurrent) {
+            fill = '#eef2ff';
+            stroke = '#4f46e5';
+            strokeW = '3.2';
+            textColor = '#312e81';
+            filter = 'url(#activeGlow)';
+          } else if (isPath) {
+            fill = '#fffbeb';
+            stroke = '#f59e0b';
+            strokeW = '2.8';
+            textColor = '#78350f';
+          } else if (role) {
+            fill = '#eef2ff';
+            stroke = '#6366f1';
+            strokeW = '2.8';
+          }
+
+          const circle = document.createElementNS(SVG_NS, 'circle');
+          circle.setAttribute('r', NODE_RADIUS);
+          circle.setAttribute('fill', fill);
+          circle.setAttribute('stroke', stroke);
+          circle.setAttribute('stroke-width', strokeW);
+          circle.setAttribute('filter', filter);
+          g.appendChild(circle);
+
+          // 居中大字：关键字值
+          const keyText = document.createElementNS(SVG_NS, 'text');
+          keyText.setAttribute('y', '5.5');
+          keyText.setAttribute('text-anchor', 'middle');
+          keyText.setAttribute('fill', textColor);
+          keyText.setAttribute('font-size', String(node.key).length >= 4 ? '13' : '15.5');
+          keyText.setAttribute('font-weight', '700');
+          keyText.setAttribute('font-family', 'Inter, sans-serif');
+          keyText.textContent = node.key;
+          g.appendChild(keyText);
+
+          // 左上角标：节点高度 h
+          const hPill = document.createElementNS(SVG_NS, 'rect');
+          hPill.setAttribute('x', -39);
+          hPill.setAttribute('y', -31);
+          hPill.setAttribute('width', 29);
+          hPill.setAttribute('height', 17);
+          hPill.setAttribute('rx', 8.5);
+          hPill.setAttribute('fill', '#f1f5f9');
+          hPill.setAttribute('stroke', '#cbd5e1');
+          hPill.setAttribute('stroke-width', '1.2');
+          g.appendChild(hPill);
+
+          const hTxt = document.createElementNS(SVG_NS, 'text');
+          hTxt.setAttribute('x', -24.5);
+          hTxt.setAttribute('y', -19);
+          hTxt.setAttribute('text-anchor', 'middle');
+          hTxt.setAttribute('fill', '#475569');
+          hTxt.setAttribute('font-size', '10');
+          hTxt.setAttribute('font-weight', '600');
+          hTxt.setAttribute('font-family', 'JetBrains Mono, monospace');
+          hTxt.textContent = `h${node.height}`;
+          g.appendChild(hTxt);
+
+          // 右上角标：平衡因子 BF = 左高 - 右高
+          const bfStr = formatBF(node.bf);
+          const bfPill = document.createElementNS(SVG_NS, 'rect');
+          bfPill.setAttribute('x', 10);
+          bfPill.setAttribute('y', -31);
+          bfPill.setAttribute('width', 30);
+          bfPill.setAttribute('height', 17);
+          bfPill.setAttribute('rx', 8.5);
+          bfPill.setAttribute('fill', isImbalanced ? '#ef4444' : '#ecfdf5');
+          bfPill.setAttribute('stroke', isImbalanced ? '#b91c1c' : '#10b981');
+          bfPill.setAttribute('stroke-width', '1.2');
+          g.appendChild(bfPill);
+
+          const bfTxt = document.createElementNS(SVG_NS, 'text');
+          bfTxt.setAttribute('x', 25);
+          bfTxt.setAttribute('y', -19);
+          bfTxt.setAttribute('text-anchor', 'middle');
+          bfTxt.setAttribute('fill', isImbalanced ? '#ffffff' : '#047857');
+          bfTxt.setAttribute('font-size', '10.5');
+          bfTxt.setAttribute('font-weight', '700');
+          bfTxt.setAttribute('font-family', 'JetBrains Mono, monospace');
+          bfTxt.textContent = bfStr;
+          g.appendChild(bfTxt);
+
+          // 旋转关键节点角色标签（A / B / C）
+          if (role) {
+            const roleColors = {
+              A: { bg: '#ef4444', border: '#b91c1c' },
+              B: { bg: '#4f46e5', border: '#3730a3' },
+              C: { bg: '#0d9488', border: '#115e59' },
+            };
+            const rc = roleColors[role] || roleColors.B;
+            const rPill = document.createElementNS(SVG_NS, 'rect');
+            rPill.setAttribute('x', -11);
+            rPill.setAttribute('y', -48);
+            rPill.setAttribute('width', 22);
+            rPill.setAttribute('height', 18);
+            rPill.setAttribute('rx', 6);
+            rPill.setAttribute('fill', rc.bg);
+            rPill.setAttribute('stroke', '#ffffff');
+            rPill.setAttribute('stroke-width', '1.5');
+            g.appendChild(rPill);
+
+            const rTxt = document.createElementNS(SVG_NS, 'text');
+            rTxt.setAttribute('x', 0);
+            rTxt.setAttribute('y', -35.5);
+            rTxt.setAttribute('text-anchor', 'middle');
+            rTxt.setAttribute('fill', '#ffffff');
+            rTxt.setAttribute('font-size', '11');
+            rTxt.setAttribute('font-weight', '800');
+            rTxt.textContent = role;
+            g.appendChild(rTxt);
+          }
+
+          this.nodesLayer.appendChild(g);
+        }
+      }
+    }
+
+    /*************************************************************************
+     * 4. 应用主控制器（播放控制、状态同步、预设、计算器、C 代码）
+     *************************************************************************/
+    const engine = new AVLEngine();
+    const renderer = new TreeRenderer(document.getElementById('treeSvg'));
+
+    let currentStepIdx = -1;
+    let isPlaying = false;
+    let playTimer = null;
+    let speedMultiplier = 1.0;
+
+    // DOM 引用
+    const singleInput = document.getElementById('singleInput');
+    const batchInput = document.getElementById('batchInput');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const iconPlay = document.getElementById('iconPlay');
+    const iconPause = document.getElementById('iconPause');
+    const playPauseText = document.getElementById('playPauseText');
+    const stepScrubber = document.getElementById('stepScrubber');
+    const stepCounter = document.getElementById('stepCounter');
+    const speedSlider = document.getElementById('speedSlider');
+    const speedLabel = document.getElementById('speedLabel');
+    const deleteHintBanner = document.getElementById('deleteHintBanner');
+
+    /** 暂停播放 */
+    function stopPlayback() {
+      isPlaying = false;
+      if (playTimer) {
+        clearTimeout(playTimer);
+        playTimer = null;
+      }
+      updatePlaybackButtons();
+    }
+
+    /** 开始自动播放 */
+    function startPlayback() {
+      if (engine.steps.length === 0) return;
+      if (currentStepIdx >= engine.steps.length - 1) {
+        currentStepIdx = 0;
+        goToStep(0, true);
+      }
+      isPlaying = true;
+      updatePlaybackButtons();
+      scheduleNextStep();
+    }
+
+    function scheduleNextStep() {
+      if (!isPlaying) return;
+      if (currentStepIdx >= engine.steps.length - 1) {
+        stopPlayback();
+        return;
+      }
+      const curr = engine.steps[currentStepIdx];
+      // 失衡判定与旋转步骤多停留一会，便于学生看清细节
+      const baseDelay = (curr && (curr.phase === 'IMBALANCE' || curr.phase === 'ROTATE_STEP1' || curr.phase === 'ROTATE_STEP2'))
+        ? 1850
+        : 1200;
+      const delay = Math.max(380, baseDelay / speedMultiplier);
+
+      playTimer = setTimeout(() => {
+        if (!isPlaying) return;
+        goToStep(currentStepIdx + 1, true);
+        scheduleNextStep();
+      }, delay);
+    }
+
+    /** 跳转到指定步骤索引并更新所有视图 */
+    function goToStep(index, animate = true) {
+      if (engine.steps.length === 0) {
+        currentStepIdx = -1;
+        renderer.renderSnapshot(null, false);
+        updateStepUI(null);
+        updatePlaybackButtons();
+        updateStatusBar(null);
+        renderStepHistory();
+        return;
+      }
+
+      const clamped = Math.max(0, Math.min(engine.steps.length - 1, index));
+      currentStepIdx = clamped;
+      const snap = engine.steps[currentStepIdx];
+
+      renderer.renderSnapshot(snap, animate);
+      updateStepUI(snap);
+      updatePlaybackButtons();
+      updateStatusBar(snap.tree);
+      renderStepHistory();
+    }
+
+    /** 同步播放控制条按钮与进度条 */
+    function updatePlaybackButtons() {
+      const total = engine.steps.length;
+      btnPrev.disabled = total === 0 || currentStepIdx <= 0;
+      btnNext.disabled = total === 0 || currentStepIdx >= total - 1;
+      btnPlayPause.disabled = total === 0;
+
+      stepScrubber.max = Math.max(0, total - 1);
+      stepScrubber.value = Math.max(0, currentStepIdx);
+      stepCounter.textContent = total === 0 ? '0 / 0' : `${currentStepIdx + 1} / ${total}`;
+
+      if (isPlaying) {
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        playPauseText.textContent = '暂停';
+      } else {
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        playPauseText.textContent = currentStepIdx >= total - 1 && total > 0 ? '重播' : '播放';
+      }
+    }
+
+    /** 同步右侧步骤讲解卡片与画布悬浮提示 */
+    function updateStepUI(snap) {
+      const badgeEl = document.getElementById('stepCardBadge');
+      const opEl = document.getElementById('stepCardOp');
+      const titleEl = document.getElementById('stepCardTitle');
+      const descEl = document.getElementById('stepCardDesc');
+      const cardEl = document.getElementById('currentStepCard');
+      const overlay = document.getElementById('canvasStepOverlay');
+      const overlayBadge = document.getElementById('overlayBadge');
+      const overlayTitle = document.getElementById('overlayTitle');
+
+      if (!snap) {
+        badgeEl.textContent = '准备就绪';
+        badgeEl.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white';
+        opEl.textContent = 'AVL 教学引擎';
+        titleEl.textContent = '欢迎使用 AVL 二叉平衡树交互课堂';
+        descEl.innerHTML = '点击顶部预设按钮（如 <strong>LL型</strong>、<strong>LR型</strong> 或 <strong>考研综合建树</strong>），系统将把每次插入/删除拆解为标准的考研解题步骤，并同步高亮<strong>最小不平衡子树</strong>。';
+        overlay.classList.add('hidden');
+        return;
+      }
+
+      const colorMap = {
+        indigo: { badge: 'bg-indigo-600 text-white', border: 'border-indigo-200 from-indigo-50/70' },
+        rose: { badge: 'bg-rose-600 text-white', border: 'border-rose-300 from-rose-50/80' },
+        amber: { badge: 'bg-amber-500 text-white', border: 'border-amber-300 from-amber-50/80' },
+        teal: { badge: 'bg-teal-600 text-white', border: 'border-teal-200 from-teal-50/70' },
+        emerald: { badge: 'bg-emerald-600 text-white', border: 'border-emerald-200 from-emerald-50/70' },
+      };
+      const theme = colorMap[snap.badgeColor] || colorMap.indigo;
+
+      badgeEl.textContent = snap.badge;
+      badgeEl.className = `inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold ${theme.badge}`;
+      cardEl.className = `rounded-xl border ${theme.border} bg-gradient-to-br via-white to-slate-50 p-3.5 shadow-sm shrink-0 transition-colors`;
+      opEl.textContent = snap.operationGroup ? `当前操作：${snap.operationGroup}` : '';
+      titleEl.textContent = snap.title;
+      descEl.innerHTML = snap.explanation;
+
+      overlay.classList.remove('hidden');
+      overlayBadge.textContent = snap.badge;
+      overlayBadge.className = `px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${theme.badge}`;
+      overlayTitle.textContent = snap.title;
+    }
+
+    /** 更新画布底部实时状态栏 */
+    function updateStatusBar(tree) {
+      const count = countNodes(tree);
+      const height = getHeight(tree);
+      const imbalanced = hasImbalance(tree);
+      const inorder = getInorder(tree);
+
+      document.getElementById('statCount').textContent = count;
+      document.getElementById('statHeight').textContent = height;
+
+      const balEl = document.getElementById('statBalance');
+      if (count === 0) {
+        balEl.textContent = '空树 / 平衡';
+        balEl.className = 'font-semibold text-slate-600 bg-slate-100 border border-slate-200 px-2 py-0.5 rounded-md text-xs';
+      } else if (imbalanced) {
+        balEl.textContent = '检测到失衡 (|BF|=2)';
+        balEl.className = 'font-bold text-rose-700 bg-rose-50 border border-rose-300 px-2 py-0.5 rounded-md text-xs animate-pulse';
+      } else {
+        balEl.textContent = '全局平衡 ✓';
+        balEl.className = 'font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md text-xs';
+      }
+
+      const inorderEl = document.getElementById('statInorder');
+      if (inorder.length === 0) {
+        inorderEl.innerHTML = '<span class="text-slate-400 italic">（空）</span>';
+      } else {
+        inorderEl.innerHTML = inorder
+          .map((v) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200/80 text-slate-800 font-semibold shrink-0">${v}</span>`)
+          .join('<span class="text-slate-300">→</span>');
+      }
+    }
+
+    /** 渲染右侧步骤历史列表，支持点击直接跳转 */
+    function renderStepHistory() {
+      const listEl = document.getElementById('stepHistoryList');
+      const countEl = document.getElementById('historyCountLabel');
+      countEl.textContent = `${engine.steps.length} 步`;
+
+      if (engine.steps.length === 0) {
+        listEl.innerHTML = '<div class="text-center text-xs text-slate-400 py-8">暂无操作步骤记录</div>';
+        return;
+      }
+
+      const dotColors = {
+        indigo: 'bg-indigo-500',
+        rose: 'bg-rose-500',
+        amber: 'bg-amber-500',
+        teal: 'bg-teal-500',
+        emerald: 'bg-emerald-500',
+      };
+
+      listEl.innerHTML = '';
+      engine.steps.forEach((step, idx) => {
+        const active = idx === currentStepIdx;
+        const btn = document.createElement('button');
+        btn.className = `w-full text-left px-2.5 py-2 rounded-lg border text-xs transition flex items-start gap-2 ${
+          active
+            ? 'bg-indigo-50 border-indigo-300 text-indigo-950 shadow-sm font-semibold'
+            : 'bg-white border-slate-200/70 text-slate-600 hover:bg-slate-50 hover:border-slate-300'
+        }`;
+        btn.innerHTML = `
+          <span class="mt-1 w-2 h-2 rounded-full shrink-0 ${dotColors[step.badgeColor] || 'bg-slate-400'}"></span>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-1">
+              <span class="truncate">${idx + 1}. ${step.title}</span>
+            </div>
+            <div class="text-[10.5px] text-slate-400 mt-0.5 flex items-center gap-1.5">
+              <span>${step.operationGroup || ''}</span>
+              <span>·</span>
+              <span>${step.badge}</span>
+            </div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          stopPlayback();
+          goToStep(idx, true);
+        });
+        listEl.appendChild(btn);
+
+        if (active) {
+          requestAnimationFrame(() => {
+            btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          });
+        }
+      });
+    }
+
+    /*************************************************************************
+     * 5. 交互事件绑定（插入 / 删除 / 查找 / 批量建树 / 预设）
+     *************************************************************************/
+    function parseSingleNumber() {
+      const raw = singleInput.value.trim();
+      if (raw === '') {
+        showToast('请输入一个整数键值', 'warning');
+        singleInput.focus();
+        return null;
+      }
+      const num = Number(raw);
+      if (!Number.isInteger(num) || num < -9999 || num > 9999) {
+        showToast('请输入 -9999 到 9999 之间的整数', 'warning');
+        return null;
+      }
+      return num;
+    }
+
+    function handleInsert() {
+      const val = parseSingleNumber();
+      if (val === null) return;
+      stopPlayback();
+      renderer.userManualView = false;
+      const res = engine.insert(val);
+      singleInput.value = '';
+      if (!res.ok && res.reason === 'duplicate') {
+        showToast(`节点 ${val} 已存在，无需重复插入`, 'warning');
+      }
+      goToStep(res.startStepIndex, true);
+      startPlayback();
+    }
+
+    function handleDelete(explicitVal = null) {
+      const val = explicitVal !== null ? explicitVal : parseSingleNumber();
+      if (val === null) return;
+      if (!engine.root) {
+        showToast('当前树为空，无法执行删除', 'warning');
+        return;
+      }
+      stopPlayback();
+      renderer.userManualView = false;
+      const res = engine.delete(val);
+      if (explicitVal === null) singleInput.value = '';
+      if (!res.ok && res.reason === 'not_found') {
+        showToast(`未找到节点 ${val}`, 'error');
+      }
+      goToStep(res.startStepIndex, true);
+      startPlayback();
+    }
+
+    function handleSearch() {
+      const val = parseSingleNumber();
+      if (val === null) return;
+      if (!engine.root) {
+        showToast('当前树为空，无法执行查找', 'warning');
+        return;
+      }
+      stopPlayback();
+      const res = engine.search(val);
+      singleInput.value = '';
+      goToStep(res.startStepIndex, true);
+      startPlayback();
+    }
+
+    function handleBatchBuild(sequenceStr, hideDeleteBanner = true) {
+      const tokens = sequenceStr.trim().split(/[\s,，;；]+/).filter(Boolean);
+      if (tokens.length === 0) {
+        showToast('请输入以逗号或空格分隔的整数序列', 'warning');
+        return;
+      }
+      const nums = [];
+      for (const tok of tokens) {
+        const n = Number(tok);
+        if (!Number.isInteger(n)) {
+          showToast(`序列包含无效数字：“${tok}”`, 'error');
+          return;
+        }
+        nums.push(n);
+      }
+      if (nums.length > 25) {
+        showToast('为保证教学演示清晰，单次批量建树请不超过 25 个节点', 'warning');
+        return;
+      }
+
+      stopPlayback();
+      if (hideDeleteBanner) deleteHintBanner.classList.add('hidden');
+      engine.reset();
+      renderer.userManualView = false;
+
+      for (const n of nums) {
+        engine.insert(n);
+      }
+      goToStep(0, true);
+      startPlayback();
+    }
+
+    // 按钮绑定
+    document.getElementById('btnInsert').addEventListener('click', handleInsert);
+    document.getElementById('btnDelete').addEventListener('click', () => handleDelete(null));
+    document.getElementById('btnSearch').addEventListener('click', handleSearch);
+    singleInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleInsert();
+    });
+
+    document.getElementById('btnBatch').addEventListener('click', () => {
+      handleBatchBuild(batchInput.value);
+    });
+    batchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleBatchBuild(batchInput.value);
+    });
+
+    document.getElementById('btnClear').addEventListener('click', () => {
+      stopPlayback();
+      deleteHintBanner.classList.add('hidden');
+      engine.reset();
+      goToStep(-1, false);
+      showToast('已清空当前 AVL 树', 'info');
+    });
+
+    // 考研经典预设例题
+    const PRESETS = {
+      LL: { seq: '30, 20, 10', name: 'LL型（右单旋）' },
+      RR: { seq: '10, 20, 30', name: 'RR型（左单旋）' },
+      LR: { seq: '30, 10, 20', name: 'LR型（先左后右）' },
+      RL: { seq: '10, 30, 20', name: 'RL型（先右后左）' },
+      CLASSIC: { seq: '16, 3, 7, 11, 9, 26, 18, 14, 15', name: '考研综合建树' },
+    };
+
+    document.querySelectorAll('.preset-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.preset;
+        if (key === 'DELETE_DEMO') {
+          stopPlayback();
+          renderer.userManualView = false;
+          // 载入精心构造的 8 节点平衡树，支持演示 RL 双旋、LL(BF=0) 单旋、度为 2 后继替代
+          engine.loadSilentTree(
+            [30, 20, 50, 10, 40, 60, 35, 45],
+            '删除触发调整实验树已就绪（共 8 节点）',
+            '推荐尝试点击画布上方快捷按钮：<br/>① <strong>删除 10</strong>：触发 <strong>RL 双旋</strong>（节点 30 失衡）；<br/>② <strong>删除 60</strong>：触发 <strong>LL 单旋</strong>（演示删除特有的 <strong>B.bf = 0</strong> 场景）；<br/>③ <strong>删除 30</strong>：演示度为 2 节点的<strong>中序后继替代</strong>；<br/>④ <strong>连锁两次旋转</strong>：体验删除失衡向上传播！'
+          );
+          deleteHintBanner.classList.remove('hidden');
+          goToStep(0, true);
+          showToast('已载入删除演示平衡树，请选择推荐节点删除', 'success');
+          return;
+        }
+        const preset = PRESETS[key];
+        if (preset) {
+          batchInput.value = preset.seq;
+          showToast(`开始演示：${preset.name}`, 'info');
+          handleBatchBuild(preset.seq, true);
+        }
+      });
+    });
+
+    // 删除提示条内的快捷删除按钮
+    document.querySelectorAll('.quick-del-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetVal = Number(btn.dataset.quickDel);
+        // 每次点击快捷实验，先恢复预设树再执行该删除，防止连续点击找不到节点
+        stopPlayback();
+        renderer.userManualView = false;
+        engine.loadSilentTree(
+          [30, 20, 50, 10, 40, 60, 35, 45],
+          '初始平衡树状态',
+          `准备在预设平衡树中演示删除节点 <strong>${targetVal}</strong>。`
+        );
+        const res = engine.delete(targetVal);
+        goToStep(res.startStepIndex, true);
+        startPlayback();
+      });
+    });
+
+    // 进阶：12 节点极限树删除 10，触发两次连锁旋转（RL -> RR）
+    document.getElementById('btnCascadeDemo').addEventListener('click', () => {
+      stopPlayback();
+      renderer.userManualView = false;
+      engine.loadCascadeDeleteTree();
+      engine.delete(10);
+      goToStep(0, true);
+      startPlayback();
+      showToast('正在演示删除 10 触发的连锁两次旋转（RL → RR）', 'info');
+    });
+
+    // 播放控制绑定
+    btnPrev.addEventListener('click', () => {
+      stopPlayback();
+      if (currentStepIdx > 0) goToStep(currentStepIdx - 1, true);
+    });
+    btnNext.addEventListener('click', () => {
+      stopPlayback();
+      if (currentStepIdx < engine.steps.length - 1) goToStep(currentStepIdx + 1, true);
+    });
+    btnPlayPause.addEventListener('click', () => {
+      if (isPlaying) stopPlayback();
+      else startPlayback();
+    });
+    stepScrubber.addEventListener('input', (e) => {
+      stopPlayback();
+      goToStep(Number(e.target.value), true);
+    });
+    speedSlider.addEventListener('input', (e) => {
+      speedMultiplier = Number(e.target.value);
+      speedLabel.textContent = `${speedMultiplier.toFixed(1)}x`;
+    });
+
+    // 视图缩放按钮
+    document.getElementById('btnZoomIn').addEventListener('click', () => renderer.setZoom(renderer.zoom * 1.18));
+    document.getElementById('btnZoomOut').addEventListener('click', () => renderer.setZoom(renderer.zoom / 1.18));
+    document.getElementById('btnResetView').addEventListener('click', () => {
+      const snap = engine.steps[currentStepIdx];
+      renderer.fitToViewport(snap ? snap.tree : null);
+    });
+
+    // 键盘左右方向键单步控制（非输入框聚焦时）
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement.tagName === 'INPUT') return;
+      if (e.key === 'ArrowLeft' && !btnPrev.disabled) {
+        stopPlayback();
+        goToStep(currentStepIdx - 1, true);
+      } else if (e.key === 'ArrowRight' && !btnNext.disabled) {
+        stopPlayback();
+        goToStep(currentStepIdx + 1, true);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        if (isPlaying) stopPlayback();
+        else startPlayback();
+      }
+    });
+
+    /*************************************************************************
+     * 6. 右侧学习面板 Tab 切换 + 考研递推计算器 + C 语言代码高亮
+     *************************************************************************/
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach((b) => {
+          const isAct = b.dataset.tab === target;
+          b.className = isAct
+            ? 'tab-btn py-2 px-2 rounded-xl text-xs sm:text-[13px] font-semibold transition bg-white text-indigo-700 shadow-sm border border-slate-200/80'
+            : 'tab-btn py-2 px-2 rounded-xl text-xs sm:text-[13px] font-medium transition text-slate-600 hover:text-slate-900 hover:bg-white/60';
+        });
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          panel.classList.toggle('hidden', panel.id !== `tab-${target}`);
+        });
+      });
+    });
+
+    // 最少节点数递推数组 N[h]（支持 h=0..40）
+    const minNodesArr = [0, 1, 2];
+    for (let h = 3; h <= 40; h++) {
+      minNodesArr[h] = minNodesArr[h - 1] + minNodesArr[h - 2] + 1;
+    }
+
+    const calcHInput = document.getElementById('calcHInput');
+    const calcHResult = document.getElementById('calcHResult');
+    const calcHDetail = document.getElementById('calcHDetail');
+
+    function updateCalcH() {
+      let h = parseInt(calcHInput.value, 10);
+      if (isNaN(h) || h < 0) h = 0;
+      if (h > 30) h = 30;
+      const val = minNodesArr[h];
+      calcHResult.textContent = val.toLocaleString();
+      if (h === 0) {
+        calcHDetail.textContent = '基准值：N₀ = 0（空树）';
+      } else if (h === 1) {
+        calcHDetail.textContent = '基准值：N₁ = 1（仅根节点）';
+      } else if (h === 2) {
+        calcHDetail.textContent = '基准值：N₂ = N₁ + N₀ + 1 = 1 + 0 + 1 = 2';
+      } else {
+        calcHDetail.textContent = `N_${h} = N_${h - 1} + N_${h - 2} + 1 = ${minNodesArr[h - 1]} + ${minNodesArr[h - 2]} + 1 = ${val}`;
+      }
+    }
+    calcHInput.addEventListener('input', updateCalcH);
+    updateCalcH();
+
+    const calcNInput = document.getElementById('calcNInput');
+    const calcNResult = document.getElementById('calcNResult');
+    const calcNDetail = document.getElementById('calcNDetail');
+
+    function updateCalcN() {
+      let n = parseInt(calcNInput.value, 10);
+      if (isNaN(n) || n < 1) {
+        calcNResult.textContent = '0';
+        calcNDetail.innerHTML = '请输入大于等于 1 的正整数节点数。';
+        return;
+      }
+      if (n > 10000000) n = 10000000;
+      let maxH = 0;
+      while (maxH + 1 < minNodesArr.length && minNodesArr[maxH + 1] <= n) {
+        maxH++;
+      }
+      const minH = Math.floor(Math.log2(n)) + 1;
+      calcNResult.textContent = maxH;
+      calcNDetail.innerHTML = `因为 <strong>N<sub>${maxH}</sub> = ${minNodesArr[maxH]} ≤ ${n} &lt; N<sub>${maxH + 1}</sub> = ${minNodesArr[maxH + 1]}</strong>，故 ${n} 个节点的 AVL 树最大可能高度为 <strong>${maxH}</strong>（最小高度即完全二叉树高度 ⌊log₂${n}⌋ + 1 = <strong>${minH}</strong>）。`;
+    }
+    calcNInput.addEventListener('input', updateCalcN);
+    updateCalcN();
+
+    // C 语言考研标准代码片段
+    const C_SNIPPETS = {
+      struct: `/* 1. 考研标准 AVL 树节点结构体定义 */
+typedef struct AVLNode {
+    int key;                 // 关键字
+    int height;              // 当前子树高度（空树为 0，叶节点为 1）
+    struct AVLNode *lchild;  // 左孩子指针
+    struct AVLNode *rchild;  // 右孩子指针
+} AVLNode, *AVLTree;
+
+/* 2. 获取节点高度（处理空指针防越界） */
+int GetHeight(AVLNode *p) {
+    return p ? p->height : 0;
+}
+
+/* 3. 获取平衡因子 BF = 左子树高 - 右子树高 */
+int GetBF(AVLNode *p) {
+    return p ? (GetHeight(p->lchild) - GetHeight(p->rchild)) : 0;
+}
+
+/* 4. 更新节点高度 */
+void UpdateHeight(AVLNode *p) {
+    int lh = GetHeight(p->lchild);
+    int rh = GetHeight(p->rchild);
+    p->height = (lh > rh ? lh : rh) + 1;
+}`,
+
+      rotate: `/* 右单旋（用于 LL 型，及 LR/RL 双旋中的右旋子步）
+ * 参数 A 为最小不平衡子树根，返回旋转后的新根 B */
+AVLNode* RightRotate(AVLNode *A) {
+    AVLNode *B = A->lchild;    // B 为 A 的左孩子（即将上提）
+    A->lchild = B->rchild;     // B 的原右子树挂给 A 作左子树
+    B->rchild = A;             // A 下沉为 B 的右孩子
+
+    // 注意顺序：必须先更新下沉节点 A，再更新新根 B！
+    UpdateHeight(A);
+    UpdateHeight(B);
+    return B;                  // 返回新子树根
+}
+
+/* 左单旋（用于 RR 型，及 LR/RL 双旋中的左旋子步）
+ * 参数 A 为最小不平衡子树根，返回旋转后的新根 B */
+AVLNode* LeftRotate(AVLNode *A) {
+    AVLNode *B = A->rchild;    // B 为 A 的右孩子（即将上提）
+    A->rchild = B->lchild;     // B 的原左子树挂给 A 作右子树
+    B->lchild = A;             // A 下沉为 B 的左孩子
+
+    // 先更新下沉节点 A，再更新新根 B
+    UpdateHeight(A);
+    UpdateHeight(B);
+    return B;
+}`,
+
+      insert: `/* AVL 树递归插入与平衡调整（考研大题核心框架） */
+AVLNode* InsertAVL(AVLNode *root, int key) {
+    // 1. 按 BST 规则递归插入新节点
+    if (root == NULL) {
+        AVLNode *node = (AVLNode*)malloc(sizeof(AVLNode));
+        node->key = key;
+        node->height = 1;
+        node->lchild = node->rchild = NULL;
+        return node;
+    }
+    if (key < root->key)
+        root->lchild = InsertAVL(root->lchild, key);
+    else if (key > root->key)
+        root->rchild = InsertAVL(root->rchild, key);
+    else
+        return root; // 关键字重复，直接返回
+
+    // 2. 回溯更新当前祖先节点高度
+    UpdateHeight(root);
+
+    // 3. 计算平衡因子并判断 4 种失衡类型
+    int bf = GetBF(root);
+
+    // LL 型：BF=+2 且左孩子 BF>=0 → 直接右单旋
+    if (bf > 1 && GetBF(root->lchild) >= 0)
+        return RightRotate(root);
+
+    // RR 型：BF=-2 且右孩子 BF<=0 → 直接左单旋
+    if (bf < -1 && GetBF(root->rchild) <= 0)
+        return LeftRotate(root);
+
+    // LR 型：BF=+2 且左孩子 BF<0 → 先左孩子左旋，再根右旋
+    if (bf > 1 && GetBF(root->lchild) < 0) {
+        root->lchild = LeftRotate(root->lchild);
+        return RightRotate(root);
+    }
+
+    // RL 型：BF=-2 且右孩子 BF>0 → 先右孩子右旋，再根左旋
+    if (bf < -1 && GetBF(root->rchild) > 0) {
+        root->rchild = RightRotate(root->rchild);
+        return LeftRotate(root);
+    }
+
+    return root; // 未失衡，原样返回
+}`,
+    };
+
+    let currentCodeKey = 'struct';
+
+    /** 轻量级 C 语言词法高亮（安全转义 HTML） */
+    function highlightC(code) {
+      const escaped = code
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      // 按注释、关键字、类型、数字分层正则替换
+      return escaped.replace(
+        /(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|\b(typedef|struct|if|else|return|void|int|NULL)\b|\b(AVLNode|AVLTree)\b|\b(GetHeight|GetBF|UpdateHeight|RightRotate|LeftRotate|InsertAVL|malloc|sizeof)\b|\b(\d+)\b/g,
+        (match, comment, kw, type, fn, num) => {
+          if (comment) return `<span class="tok-cm">${comment}</span>`;
+          if (kw) return `<span class="tok-kw">${kw}</span>`;
+          if (type) return `<span class="tok-type">${type}</span>`;
+          if (fn) return `<span class="tok-fn">${fn}</span>`;
+          if (num) return `<span class="tok-num">${num}</span>`;
+          return match;
+        }
+      );
+    }
+
+    function renderCodeTab(key) {
+      currentCodeKey = key;
+      document.getElementById('codeDisplay').innerHTML = highlightC(C_SNIPPETS[key]);
+      document.querySelectorAll('.code-tab-btn').forEach((btn) => {
+        const isAct = btn.dataset.code === key;
+        btn.className = isAct
+          ? 'code-tab-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-sm transition'
+          : 'code-tab-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+
+    document.querySelectorAll('.code-tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => renderCodeTab(btn.dataset.code));
+    });
+    renderCodeTab('struct');
+
+    // 复制代码（兼容 iframe 环境，使用 document.execCommand('copy')）
+    document.getElementById('btnCopyCode').addEventListener('click', () => {
+      const text = C_SNIPPETS[currentCodeKey];
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('已复制 C 语言核心代码到剪贴板', 'success');
+      } catch (err) {
+        showToast('复制失败，请手动选中复制', 'error');
+      }
+      document.body.removeChild(textarea);
+    });
+
+    /*************************************************************************
+     * 7. 初始化：默认载入 LR 型双旋演示的初始视角（或停在综合建树第 1 步）
+     *************************************************************************/
+    window.addEventListener('DOMContentLoaded', () => {
+      batchInput.value = '16, 3, 7, 11, 9, 26, 18, 14, 15';
+      // 默认载入一个清爽的 LR 双旋经典教学例子，让学生一打开就能直观体验
+      engine.insert(30);
+      engine.insert(10);
+      engine.insert(20);
+      goToStep(0, false);
+      // 略微延迟后自动播放，让初次打开就有生动的引导体验
+      setTimeout(() => {
+        startPlayback();
+      }, 450);
+    });
+  </script>
+</body>
+</html>

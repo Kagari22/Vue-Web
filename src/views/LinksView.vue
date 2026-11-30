@@ -55,12 +55,12 @@
               {{ isFavorite(link.name) ? '★' : '☆' }}
             </button>
             <div class="link-main">
-              <a class="link-name" :href="link.url" target="_blank" rel="noopener noreferrer">
+              <a class="link-name" :href="resolveHref(link.url)" target="_blank" rel="noopener noreferrer">
                 {{ link.name }}
               </a>
               <span class="link-category">{{ link.category }}</span>
             </div>
-            <a class="link-url" :href="link.url" target="_blank" rel="noopener noreferrer">{{ link.url }}</a>
+            <a class="link-url" :href="resolveHref(link.url)" target="_blank" rel="noopener noreferrer">{{ link.url }}</a>
             <span class="link-note">{{ link.note }}</span>
           </article>
         </div>
@@ -138,10 +138,7 @@ export default {
         { name: 'DP 专题（AtCoder）', url: 'https://atcoder.jp/contests/dp/tasks', note: 'AtCoder DP 专题训练', category: '题库与评测' },
         { name: 'CCPCOJ 外榜', url: 'https://cpc.csgrandeur.cn/outrank', note: 'CCPC 外榜', category: '榜单与选手' },
         { name: 'xcpc rating', url: 'https://hei-maom.github.io/xcpcrating/#/', note: '选手积分与赛事数据', category: '榜单与选手'},
-        { name: 'VisuAlgo', url: 'https://visualgo.net/zh', note: '数据结构与算法动画演示（中文）', category: '算法可视化' },
-        { name: 'USFCA 算法可视化', url: 'https://www.cs.usfca.edu/~galles/visualization/Algorithms.html', note: '经典算法动画合集', category: '算法可视化' },
-        { name: 'Algorithm Visualizer', url: 'https://algorithm-visualizer.org/', note: '代码驱动的算法可视化', category: '算法可视化' },
-        { name: 'C++ Tutor', url: 'https://pythontutor.com/cpp.html', note: '单步执行，可视化内存与指针', category: '算法可视化' },
+        { name: 'AVL 平衡树可视化', url: '/visual/avl-tree.html', note: 'AVL 树失衡与旋转分步演示', category: '算法可视化' },
       ],
     }
   },
@@ -190,6 +187,13 @@ export default {
     }
   },
   methods: {
+    // 站内页面（本站 public 下的静态页）需要拼上部署 base，外链原样返回
+    resolveHref(url) {
+      if (/^https?:\/\//i.test(url)) {
+        return url
+      }
+      return `${import.meta.env.BASE_URL}${url.replace(/^\//, '')}`
+    },
     isFavorite(name) {
       return this.favoriteNames.includes(name)
     },
