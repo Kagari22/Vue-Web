@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>考研 408 数据结构 · KMP 算法交互式可视化</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"PingFang SC"', '"Microsoft YaHei"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Fira Code"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            academic: {
+              bg: '#f8fafc',
+              card: '#ffffff',
+              border: '#e2e8f0',
+              primary: '#2563eb',
+              accent: '#0f172a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 自定义动画与精确像素对齐样式 */
+    body {
+      background-color: #f4f7fb;
+      color: #1e293b;
+    }
+
+    /* 字符方块固定宽度与间距，确保主串 S 与模式串 T 严格垂直对齐 */
+    :root {
+      --cell-w: 44px;
+      --cell-gap: 6px;
+      --cell-pitch: 50px; /* 44 + 6 */
+    }
+    @media (max-width: 640px) {
+      :root {
+        --cell-w: 36px;
+        --cell-gap: 4px;
+        --cell-pitch: 40px;
+      }
+    }
+
+    .char-cell {
+      width: var(--cell-w);
+      height: var(--cell-w);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 1.125rem;
+      border-radius: 0.5rem;
+      transition: all 0.25s ease;
+      user-select: none;
+    }
+    .idx-cell {
+      width: var(--cell-w);
+      flex-shrink: 0;
+      text-align: center;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.75rem;
+    }
+    .char-row {
+      display: flex;
+      gap: var(--cell-gap);
+      align-items: center;
+    }
+
+    /* 模式串平滑滑动过渡 */
+    .pattern-slider {
+      transition: transform 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+      will-change: transform;
+    }
+
+    /* 失配抖动动画 */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .anim-shake {
+      animation: shake 0.35s ease-in-out;
+    }
+
+    /* 匹配脉冲动画 */
+    @keyframes pulseMatch {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
+      50% { transform: scale(1.07); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .anim-pulse-match {
+      animation: pulseMatch 0.4s ease-out;
+    }
+
+    /* 代码行高亮 */
+    .code-line {
+      padding: 2px 10px;
+      border-left: 3px solid transparent;
+      border-radius: 0 4px 4px 0;
+      transition: background-color 0.2s, border-color 0.2s;
+      white-space: pre;
+    }
+    .code-line.active {
+      background-color: #dbeafe;
+      border-left-color: #2563eb;
+      color: #1e3a8a;
+      font-weight: 600;
+    }
+
+    /* 自定义滚动条 */
+    .custom-scroll::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- 顶部导航栏 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- 品牌标题 -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            KMP
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+              考研 408 数据结构 · KMP 算法可视化
+            </h1>
+            <p class="text-xs text-slate-500">王道数据结构 / 严蔚敏教材标准 · 交互式精讲与手算实战</p>
+          </div>
+        </div>
+
+        <!-- 下标标准切换开关 -->
+        <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200 self-start md:self-auto">
+          <button id="btn-std-1" onclick="setIndexStandard(1)"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-blue-700 shadow-sm">
+            考研标准 (位序1起, next[1]=0)
+          </button>
+          <button id="btn-std-0" onclick="setIndexStandard(0)"
+            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+            编程标准 (下标0起, next[0]=-1)
+          </button>
+        </div>
+      </div>
+
+      <!-- 三大核心模块标签页 -->
+      <nav class="flex gap-2 mt-3 pt-2 border-t border-slate-100 overflow-x-auto custom-scroll">
+        <button id="tab-match" onclick="switchTab('match')"
+          class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+          ① KMP 匹配过程可视化
+        </button>
+        <button id="tab-derive" onclick="switchTab('derive')"
+          class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap">
+          ② next 与 nextval 手算推导动画
+        </button>
+        <button id="tab-quiz" onclick="switchTab('quiz')"
+          class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap">
+          ③ 考研手算自测（实战练习）
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 全局提示消息条（替代 alert） -->
+  <div id="toast-bar" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2 transition-all">
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- 主内容区 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =================================================================== -->
+    <!-- 模块一：KMP 匹配过程可视化                                           -->
+    <!-- =================================================================== -->
+    <section id="section-match" class="space-y-5">
+      <!-- 顶部控制与例题卡片 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">考研经典例题：</span>
+            <button onclick="loadPreset('ababcabcacbab', 'abcac')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200 transition">王道经典</button>
+            <button onclick="loadPreset('aaabaaaab', 'aaaab')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200 transition">nextval 威力对比</button>
+            <button onclick="loadPreset('ababaaababaa', 'ababaa')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200 transition">严蔚敏教材例题</button>
+            <button onclick="loadPreset('aabaabaaf', 'aabaaf')" class="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 border border-slate-200 transition">真题风格</button>
+          </div>
+
+          <!-- next vs nextval 切换 -->
+          <div class="flex items-center gap-2 bg-indigo-50/70 p-1 rounded-xl border border-indigo-100">
+            <button id="btn-mode-next" onclick="setMatchMode('next')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm">
+              使用 next 数组
+            </button>
+            <button id="btn-mode-nextval" onclick="setMatchMode('nextval')"
+              class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-indigo-700 hover:bg-indigo-100">
+              使用 nextval 数组
+            </button>
+          </div>
+        </div>
+
+        <!-- 自定义输入 -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">主串 S（最多 24 个字符）</label>
+            <input id="input-s" type="text" maxlength="24" value="ababcabcacbab"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">模式串 T（最多 14 个字符）</label>
+            <input id="input-t" type="text" maxlength="14" value="abcac"
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <button onclick="applyCustomStrings()"
+              class="w-full py-2 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+              应用并重置
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主舞台 + 侧边面板布局 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- 左侧：动画舞台 + 播放控制 + 数组对照表 -->
+        <div class="lg:col-span-8 space-y-5">
+          <!-- 动画舞台卡片 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold text-slate-800">匹配过程动态舞台</h2>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+                  主串指针 i 永不回溯
+                </span>
+              </div>
+              <div id="step-counter" class="text-xs font-mono font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">
+                步骤 0 / 0
+              </div>
+            </div>
+
+            <!-- 状态图例 -->
+            <div class="flex flex-wrap gap-3 text-xs text-slate-600 mb-4 pb-3 border-b border-slate-100">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400"></span>已匹配前缀</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500"></span>当前比较相等</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span>当前失配</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400"></span>j=0 / 右移</span>
+            </div>
+
+            <!-- 舞台滚动容器 -->
+            <div class="overflow-x-auto custom-scroll pb-4 pt-2 px-2 bg-slate-50/70 rounded-xl border border-slate-200/80">
+              <div id="stage-inner" class="inline-block min-w-full px-4 py-3">
+                <!-- 指针 i 行 -->
+                <div class="flex items-center mb-1">
+                  <div class="w-12 text-xs font-bold text-slate-400 shrink-0">指针 i</div>
+                  <div id="row-ptr-i" class="char-row h-6"></div>
+                </div>
+                <!-- 主串下标行 -->
+                <div class="flex items-center mb-1">
+                  <div class="w-12 text-xs font-mono text-slate-400 shrink-0">位序</div>
+                  <div id="row-idx-s" class="char-row"></div>
+                </div>
+                <!-- 主串 S 行 -->
+                <div class="flex items-center mb-3">
+                  <div class="w-12 text-xs font-bold text-slate-700 shrink-0">主串 S</div>
+                  <div id="row-str-s" class="char-row"></div>
+                </div>
+
+                <!-- 比较连接/失配提示条 -->
+                <div class="flex items-center mb-3 min-h-[28px]">
+                  <div class="w-12 shrink-0"></div>
+                  <div id="backtrack-banner" class="text-xs font-semibold px-3 py-1 rounded-full hidden"></div>
+                </div>
+
+                <!-- 模式串 T 行（带平滑滑动） -->
+                <div class="flex items-center mb-1">
+                  <div class="w-12 text-xs font-bold text-indigo-700 shrink-0">模式 T</div>
+                  <div class="relative overflow-visible">
+                    <div id="pattern-slider" class="pattern-slider">
+                      <div id="row-str-t" class="char-row"></div>
+                      <div id="row-idx-t" class="char-row mt-1"></div>
+                      <div id="row-ptr-j" class="char-row h-6 mt-1"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 播放控制栏 -->
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div class="flex items-center gap-2">
+                <button onclick="matchReset()" title="重置"
+                  class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition">
+                  ⟲ 重置
+                </button>
+                <button onclick="matchPrev()" title="上一步 (←)"
+                  class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+                  ◀ 上一步
+                </button>
+                <button id="btn-match-play" onclick="matchTogglePlay()" title="播放/暂停 (Space)"
+                  class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition min-w-[96px]">
+                  ▶ 播放
+                </button>
+                <button onclick="matchNext()" title="下一步 (→)"
+                  class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+                  下一步 ▶
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2 text-xs text-slate-600">
+                <span>速度:</span>
+                <input id="match-speed" type="range" min="150" max="1500" step="50" value="750"
+                  class="w-28 accent-blue-600 cursor-pointer" style="direction: rtl;" />
+                <span class="text-slate-400 hidden sm:inline">(支持 ← → 与空格键)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 当前步骤中文讲解栏 -->
+          <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-start gap-3">
+              <div class="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
+                讲
+              </div>
+              <div class="flex-1">
+                <h3 class="text-xs font-bold text-blue-900 uppercase tracking-wider mb-1">当前步骤通俗解析</h3>
+                <p id="match-explanation" class="text-sm text-slate-800 leading-relaxed">
+                  准备就绪，点击「播放」或「下一步」开始演示 KMP 匹配过程。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 同步数组对照表 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-800">模式串 T 辅助数组对照表（失配查表时实时高亮）</h3>
+              <span id="table-std-badge" class="text-xs font-mono text-slate-500">1-based 考研标准</span>
+            </div>
+            <div class="overflow-x-auto custom-scroll">
+              <table class="w-full text-center border-collapse font-mono text-sm">
+                <tbody id="ref-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：统计对比 + 王道 408 伪代码 -->
+        <div class="lg:col-span-4 space-y-5">
+          <!-- 实时统计与算法对比卡片 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold text-slate-800">实时统计与性能对比</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+                <div class="text-xs text-slate-500">当前字符比较次数</div>
+                <div id="stat-cmp" class="text-2xl font-bold font-mono text-blue-600 mt-1">0</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
+                <div class="text-xs text-slate-500">模式串回溯/滑动</div>
+                <div id="stat-slide" class="text-2xl font-bold font-mono text-indigo-600 mt-1">0</div>
+              </div>
+            </div>
+
+            <!-- 三种算法总比较次数对比条 -->
+            <div class="space-y-2.5 pt-2 border-t border-slate-100">
+              <div class="text-xs font-semibold text-slate-600">本例总字符比较次数对比：</div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-slate-600">BF 朴素匹配算法</span>
+                  <span id="cmp-bf-val" class="font-mono font-bold text-slate-700">0 次</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                  <div id="cmp-bf-bar" class="bg-slate-400 h-2.5 rounded-full transition-all duration-500" style="width: 100%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-blue-700 font-medium">KMP (next 数组)</span>
+                  <span id="cmp-next-val" class="font-mono font-bold text-blue-700">0 次</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                  <div id="cmp-next-bar" class="bg-blue-500 h-2.5 rounded-full transition-all duration-500" style="width: 50%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs mb-1">
+                  <span class="text-emerald-700 font-medium">KMP (nextval 优化)</span>
+                  <span id="cmp-nextval-val" class="font-mono font-bold text-emerald-700">0 次</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                  <div id="cmp-nextval-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: 40%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 王道 408 风格 C 语言伪代码面板 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold text-slate-800">王道 408 核心伪代码</h3>
+              <span class="text-xs text-slate-400 font-mono">C / C++</span>
+            </div>
+            <div id="pseudocode-box" class="bg-slate-50 rounded-xl p-3 border border-slate-200 font-mono text-xs leading-6 overflow-x-auto custom-scroll text-slate-700">
+              <!-- 动态渲染 -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 模块二：next 与 nextval 手算推导动画                                 -->
+    <!-- =================================================================== -->
+    <section id="section-derive" class="hidden space-y-5">
+      <!-- 顶部模式串设置与播放控制 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="text-sm font-bold text-slate-700">当前推导模式串 T：</label>
+            <input id="derive-input-t" type="text" maxlength="14" value="ababaa"
+              class="px-3 py-1.5 rounded-xl border border-slate-300 font-mono text-sm w-44 focus:ring-2 focus:ring-blue-500 outline-none" />
+            <button onclick="applyDerivePattern()"
+              class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition">
+              开始推导
+            </button>
+            <div class="flex gap-1.5">
+              <button onclick="setDerivePreset('abaabcac')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">abaabcac</button>
+              <button onclick="setDerivePreset('aaaab')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">aaaab</button>
+              <button onclick="setDerivePreset('ababaa')" class="px-2.5 py-1 text-xs rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">ababaa</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="deriveReset()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">⟲ 重置</button>
+            <button onclick="derivePrev()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">◀ 上一步</button>
+            <button id="btn-derive-play" onclick="deriveTogglePlay()" class="px-4 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold min-w-[76px]">▶ 播放</button>
+            <button onclick="deriveNext()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold">下一步 ▶</button>
+            <span id="derive-step-badge" class="text-xs font-mono text-slate-500 ml-1">0/0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 上半部分：next 数组手算推导 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-bold text-slate-800">
+            第一阶段：手算 <code class="text-blue-600 font-mono">next</code> 数组（最长相等前后缀法）
+          </h2>
+          <div class="flex gap-3 text-xs">
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-200 border border-emerald-500"></span>最长相等前缀</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-purple-200 border border-purple-500"></span>最长相等后缀</span>
+            <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-gradient-to-r from-emerald-200 to-purple-200 border border-indigo-500"></span>前后缀重叠部分</span>
+          </div>
+        </div>
+
+        <!-- 前后缀可视化区 -->
+        <div id="derive-next-visual" class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 overflow-x-auto custom-scroll">
+          <!-- 动态生成 -->
+        </div>
+
+        <!-- next 讲解栏 -->
+        <div id="derive-next-explain" class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-sm text-slate-800 leading-relaxed">
+          点击「下一步」逐步查看每个位置的 next 值如何通过 PM（最长相等前后缀）手算得出。
+        </div>
+      </div>
+
+      <!-- 下半部分：nextval 数组手算推导 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base font-bold text-slate-800">
+            第二阶段：手算 <code class="text-emerald-600 font-mono">nextval</code> 数组（避免无效重复比较）
+          </h2>
+          <span class="text-xs text-slate-500">口诀：看 T[j] 是否等于 T[next[j]]，相等就“抄作业”继承 nextval[next[j]]</span>
+        </div>
+
+        <!-- nextval 可视化表格 -->
+        <div id="derive-nextval-visual" class="overflow-x-auto custom-scroll">
+          <!-- 动态生成 -->
+        </div>
+
+        <!-- nextval 讲解栏 -->
+        <div id="derive-nextval-explain" class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-sm text-slate-800 leading-relaxed">
+          完成 next 数组推导后，将自动进入 nextval 数组的逐位优化推导。
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 模块三：考研手算自测（实战练习）                                     -->
+    <!-- =================================================================== -->
+    <section id="section-quiz" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">考研 408 手算 next & nextval 实战自测</h2>
+            <p class="text-xs text-slate-500 mt-1">
+              当前批改标准：<span id="quiz-std-label" class="font-semibold text-blue-700">考研标准（下标从 1 开始，next[1] = 0）</span>
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadQuizQuestion('next_bank')"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+              切换高频真题串
+            </button>
+            <button onclick="loadQuizQuestion('random')"
+              class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">
+              🎲 随机生成新题
+            </button>
+          </div>
+        </div>
+
+        <!-- 题目展示 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold text-slate-500 uppercase">题目模式串 T：</span>
+            <span id="quiz-pattern-text" class="text-xl font-mono font-bold tracking-widest text-slate-900 bg-white px-3 py-1 rounded-lg border border-slate-200">
+              abaabcac
+            </span>
+          </div>
+          <div id="quiz-score-badge" class="hidden px-3 py-1.5 rounded-lg text-sm font-bold"></div>
+        </div>
+
+        <!-- 答题表格 -->
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-center border-collapse font-mono text-sm">
+            <tbody id="quiz-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- 交卷与解析按钮 -->
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button onclick="gradeQuiz()"
+            class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition">
+            ✓ 交卷批改
+          </button>
+          <button onclick="toggleQuizSolution()"
+            class="px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-sm font-semibold transition">
+            📖 查看该串逐位解析
+          </button>
+          <button onclick="clearQuizInputs()"
+            class="px-4 py-2.5 rounded-xl text-slate-500 hover:text-slate-700 text-sm font-medium transition">
+            清空重填
+          </button>
+        </div>
+
+        <!-- 逐位解析面板 -->
+        <div id="quiz-solution-panel" class="hidden mt-4 p-4 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2">
+          <h3 class="text-sm font-bold text-amber-900 mb-2">该串逐位手算解析：</h3>
+          <div id="quiz-solution-list" class="space-y-1.5 text-xs sm:text-sm text-slate-800 leading-relaxed"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 页脚 -->
+  <footer class="text-center py-4 text-xs text-slate-400 border-t border-slate-200/70 bg-white mt-8">
+    考研 408 数据结构 KMP 算法交互式可视化 · 严格遵循王道数据结构与严蔚敏教材定义
+  </footer>
+
+  <!-- 核心逻辑脚本 -->
+  <script>
+    /*************************************************************************
+     * 全局状态管理
+     *************************************************************************/
+    const state = {
+      indexBase: 1, // 1: 考研标准 (1-based, next[1]=0); 0: 编程标准 (0-based, next[0]=-1)
+      activeTab: 'match', // 'match' | 'derive' | 'quiz'
+
+      // 模块一状态
+      S: 'ababcabcacbab',
+      T: 'abcac',
+      matchMode: 'next', // 'next' | 'nextval'
+      matchSteps: [],
+      matchStepIdx: 0,
+      matchTimer: null,
+
+      // 模块二状态
+      deriveT: 'ababaa',
+      deriveSteps: [],
+      deriveStepIdx: 0,
+      deriveTimer: null,
+
+      // 模块三状态
+      quizBank: ['abaabcac', 'ababaaababaa', 'aaabaaab', 'abcaabbabcab', 'aabaabaaf', 'abcabaa', 'aaaaab'],
+      quizBankIdx: 0,
+      quizT: 'abaabcac',
+      quizGraded: false,
+      quizShowSol: false,
+    };
+
+    /*************************************************************************
+     * 工具函数：Toast 提示、核心 KMP 数学计算（1-based 为基准，0-based 偏移 -1）
+     *************************************************************************/
+    let toastTimeout = null;
+    function showToast(msg) {
+      const bar = document.getElementById('toast-bar');
+      document.getElementById('toast-msg').textContent = msg;
+      bar.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => bar.classList.add('hidden'), 2600);
+    }
+
+    /**
+     * 计算 1-based 的 PM, next, nextval 数组
+     * 数组索引 1..m 有效（索引 0 留空）
+     */
+    function computeKMPTables(T) {
+      const m = T.length;
+      const pm = new Array(m + 1).fill(0);
+      const next1 = new Array(m + 1).fill(0);
+      const nextval1 = new Array(m + 1).fill(0);
+
+      // 1. 计算 PM (部分匹配值：T[1..k] 的最长相等前后缀长度)
+      for (let k = 1; k <= m; k++) {
+        const sub = T.slice(0, k);
+        let maxLen = 0;
+        for (let len = 1; len < k; len++) {
+          if (sub.slice(0, len) === sub.slice(k - len)) {
+            maxLen = len;
+          }
+        }
+        pm[k] = maxLen;
+      }
+
+      // 2. 计算 1-based next: next[1] = 0; j >= 2 时 next[j] = pm[j-1] + 1
+      if (m >= 1) next1[1] = 0;
+      for (let j = 2; j <= m; j++) {
+        next1[j] = pm[j - 1] + 1;
+      }
+
+      // 3. 计算 1-based nextval
+      if (m >= 1) nextval1[1] = 0;
+      for (let j = 2; j <= m; j++) {
+        if (T[j - 1] === T[next1[j] - 1]) {
+          nextval1[j] = nextval1[next1[j]];
+        } else {
+          nextval1[j] = next1[j];
+        }
+      }
+
+      return { pm, next1, nextval1 };
+    }
+
+    /**
+     * 将 1-based 值转换为当前标准（1-based 原样返回，0-based 减 1）
+     */
+    function fmtVal(val1Based) {
+      return state.indexBase === 1 ? val1Based : val1Based - 1;
+    }
+
+    /**
+     * 预计算 BF 朴素匹配的总字符比较次数
+     */
+    function computeBFComparisons(S, T) {
+      const n = S.length, m = T.length;
+      if (m === 0 || n === 0 || m > n) return 0;
+      let i = 1, j = 1, cmp = 0;
+      while (i <= n && j <= m) {
+        cmp++;
+        if (S[i - 1] === T[j - 1]) {
+          i++; j++;
+        } else {
+          i = i - j + 2;
+          j = 1;
+        }
+      }
+      return cmp;
+    }
+
+    /**
+     * 预计算 KMP 匹配步骤序列（严格 1-based 逻辑，展示时按 indexBase 映射）
+     */
+    function generateMatchSteps(S, T, mode) {
+      const n = S.length, m = T.length;
+      const { pm, next1, nextval1 } = computeKMPTables(T);
+      const arr = mode === 'next' ? next1 : nextval1;
+      const arrName = mode === 'next' ? 'next' : 'nextval';
+
+      const steps = [];
+      let i = 1, j = 1, cmp = 0, slide = 0;
+
+      // 初始步骤
+      steps.push({
+        type: 'init',
+        i, j, cmp, slide,
+        codeLine: 1,
+        lookupJ: null,
+        backtrackInfo: null,
+        explain: `初始化指针：主串 i = ${fmtVal(1)}，模式串 j = ${fmtVal(1)}。当前使用 ${arrName} 数组进行匹配。`
+      });
+
+      if (m > n) {
+        steps.push({
+          type: 'fail',
+          i, j, cmp, slide,
+          codeLine: 9,
+          lookupJ: null,
+          backtrackInfo: null,
+          explain: `模式串长度 (${m}) 大于主串长度 (${n})，直接判定匹配失败。`
+        });
+        return { steps, totalCmp: cmp };
+      }
+
+      while (i <= n && j <= m) {
+        if (j === 0) {
+          // j == 0 不计入字符比较次数，直接 ++i, ++j
+          steps.push({
+            type: 'shift_zero',
+            i, j, cmp, slide,
+            codeLine: 3,
+            lookupJ: null,
+            backtrackInfo: `j == ${fmtVal(0)}，模式串整体右移 1 位，i 与 j 同时加 1`,
+            explain: `当前 j == ${fmtVal(0)}（不计入字符比较次数），说明模式串首字符已无法匹配当前主串字符，直接执行 ++i, ++j，主串与模式串同步前进一位。`
+          });
+          i++;
+          j++;
+        } else {
+          cmp++;
+          if (S[i - 1] === T[j - 1]) {
+            steps.push({
+              type: 'match',
+              i, j, cmp, slide,
+              codeLine: 4,
+              lookupJ: null,
+              backtrackInfo: null,
+              explain: `比较 S[${fmtVal(i)}]='${S[i - 1]}' 与 T[${fmtVal(j)}]='${T[j - 1]}'：字符相等！（比较次数 +1）。接下来执行 ++i, ++j 继续比较下一位。`
+            });
+            i++;
+            j++;
+          } else {
+            const nextJ = arr[j];
+            const shiftDist = j - nextJ;
+            slide++;
+            steps.push({
+              type: 'mismatch',
+              i, j, cmp, slide,
+              codeLine: 6,
+              lookupJ: j,
+              backtrackInfo: `失配！查 ${arrName}[${fmtVal(j)}] = ${fmtVal(nextJ)}，j 回溯至 ${fmtVal(nextJ)}（模式串右滑 ${shiftDist} 位，i 不动）`,
+              explain: `比较 S[${fmtVal(i)}]='${S[i - 1]}' 与 T[${fmtVal(j)}]='${T[j - 1]}'：发生失配！（比较次数 +1）。主串指针 i = ${fmtVal(i)} 保持不动，查表得 ${arrName}[${fmtVal(j)}] = ${fmtVal(nextJ)}，因此 j 回溯为 ${fmtVal(nextJ)}，模式串向右滑动 ${shiftDist} 位。`
+            });
+            j = nextJ;
+          }
+        }
+      }
+
+      if (j > m) {
+        const pos = i - m;
+        steps.push({
+          type: 'success',
+          i: i - 1, j: m, startPos: pos, cmp, slide,
+          codeLine: 8,
+          lookupJ: null,
+          backtrackInfo: `🎉 匹配成功！起始位置为 ${fmtVal(pos)}`,
+          explain: `🎉 匹配成功！模式串已全部匹配完成，在主串中的起始位序为 i - len(T) = ${fmtVal(pos)}。本次共进行 ${cmp} 次字符比较。`
+        });
+      } else {
+        steps.push({
+          type: 'fail',
+          i, j, cmp, slide,
+          codeLine: 9,
+          lookupJ: null,
+          backtrackInfo: `匹配结束，主串中未找到模式串`,
+          explain: `主串已扫描完毕（i > ${fmtVal(n)}），未能找到与模式串完全匹配的子串，返回失败标志。本次共进行 ${cmp} 次字符比较。`
+        });
+      }
+
+      return { steps, totalCmp: cmp };
+    }
+
+    /*************************************************************************
+     * 顶部切换：下标标准 & 三大标签页
+     *************************************************************************/
+    function setIndexStandard(base) {
+      if (state.indexBase === base) return;
+      state.indexBase = base;
+
+      const btn1 = document.getElementById('btn-std-1');
+      const btn0 = document.getElementById('btn-std-0');
+      if (base === 1) {
+        btn1.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-blue-700 shadow-sm';
+        btn0.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+      } else {
+        btn0.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-blue-700 shadow-sm';
+        btn1.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+      }
+
+      // 重新生成当前模块视图
+      rebuildMatchModule(true);
+      rebuildDeriveModule(true);
+      renderQuizTable();
+      showToast(base === 1 ? '已切换至：考研 408 标准（位序 1 起，next[1]=0）' : '已切换至：编程标准（下标 0 起，next[0]=-1）');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      stopMatchTimer();
+      stopDeriveTimer();
+
+      ['match', 'derive', 'quiz'].forEach(t => {
+        document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          btn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all text-slate-600 hover:bg-slate-100 border border-transparent whitespace-nowrap';
+        }
+      });
+
+      if (tab === 'derive') renderDeriveStep();
+      if (tab === 'quiz') renderQuizTable();
+    }
+
+    /*************************************************************************
+     * 模块一：KMP 匹配过程可视化渲染与控制
+     *************************************************************************/
+    function loadPreset(s, t) {
+      document.getElementById('input-s').value = s;
+      document.getElementById('input-t').value = t;
+      applyCustomStrings();
+    }
+
+    function applyCustomStrings() {
+      const s = document.getElementById('input-s').value.replace(/\s+/g, '');
+      const t = document.getElementById('input-t').value.replace(/\s+/g, '');
+      if (!s || !t) {
+        showToast('主串 S 和模式串 T 均不能为空！');
+        return;
+      }
+      state.S = s;
+      state.T = t;
+      document.getElementById('input-s').value = s;
+      document.getElementById('input-t').value = t;
+      // 同步模式串到模块二
+      state.deriveT = t;
+      document.getElementById('derive-input-t').value = t;
+      rebuildDeriveModule(false);
+      rebuildMatchModule(false);
+    }
+
+    function setMatchMode(mode) {
+      if (state.matchMode === mode) return;
+      state.matchMode = mode;
+      const bNext = document.getElementById('btn-mode-next');
+      const bVal = document.getElementById('btn-mode-nextval');
+      if (mode === 'next') {
+        bNext.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm';
+        bVal.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-indigo-700 hover:bg-indigo-100';
+      } else {
+        bVal.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm';
+        bNext.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-indigo-700 hover:bg-indigo-100';
+      }
+      rebuildMatchModule(false);
+    }
+
+    function rebuildMatchModule(keepStep) {
+      stopMatchTimer();
+      const prevIdx = state.matchStepIdx;
+      const resNext = generateMatchSteps(state.S, state.T, 'next');
+      const resNextval = generateMatchSteps(state.S, state.T, 'nextval');
+      const bfCmp = computeBFComparisons(state.S, state.T);
+
+      state.matchSteps = state.matchMode === 'next' ? resNext.steps : resNextval.steps;
+      state.matchStepIdx = keepStep ? Math.min(prevIdx, state.matchSteps.length - 1) : 0;
+
+      // 更新对比条
+      const maxCmp = Math.max(bfCmp, resNext.totalCmp, resNextval.totalCmp, 1);
+      document.getElementById('cmp-bf-val').textContent = `${bfCmp} 次`;
+      document.getElementById('cmp-next-val').textContent = `${resNext.totalCmp} 次`;
+      document.getElementById('cmp-nextval-val').textContent = `${resNextval.totalCmp} 次`;
+      document.getElementById('cmp-bf-bar').style.width = `${(bfCmp / maxCmp) * 100}%`;
+      document.getElementById('cmp-next-bar').style.width = `${(resNext.totalCmp / maxCmp) * 100}%`;
+      document.getElementById('cmp-nextval-bar').style.width = `${(resNextval.totalCmp / maxCmp) * 100}%`;
+
+      renderPseudocode();
+      renderMatchStep();
+    }
+
+    function renderPseudocode() {
+      const arrName = state.matchMode;
+      const is1 = state.indexBase === 1;
+      const lines = is1 ? [
+        `int Index_KMP(SString S, SString T, int ${arrName}[]) {`,
+        `  int i = 1, j = 1;`,
+        `  while (i <= S.length && j <= T.length) {`,
+        `    if (j == 0 || S.ch[i] == T.ch[j]) {`,
+        `      ++i; ++j;   // 继续比较后继字符`,
+        `    } else {`,
+        `      j = ${arrName}[j];  // 模式串向右移动`,
+        `    }`,
+        `  }`,
+        `  if (j > T.length) return i - T.length;`,
+        `  else return 0;`,
+        `}`
+      ] : [
+        `int Index_KMP(string S, string T, int ${arrName}[]) {`,
+        `  int i = 0, j = 0;`,
+        `  while (i < S.size() && j < (int)T.size()) {`,
+        `    if (j == -1 || S[i] == T[j]) {`,
+        `      ++i; ++j;   // 继续比较后继字符`,
+        `    } else {`,
+        `      j = ${arrName}[j];  // 模式串向右移动`,
+        `    }`,
+        `  }`,
+        `  if (j == (int)T.size()) return i - j;`,
+        `  else return -1;`,
+        `}`
+      ];
+
+      // 映射到 step.codeLine
+      const lineMap = { 1: 1, 3: 3, 4: 4, 6: 6, 8: 9, 9: 10 };
+      const step = state.matchSteps[state.matchStepIdx] || { codeLine: 1 };
+      const activeIdx = lineMap[step.codeLine] ?? -1;
+
+      const box = document.getElementById('pseudocode-box');
+      box.innerHTML = lines.map((line, idx) =>
+        `<div class="code-line ${idx === activeIdx ? 'active' : ''}">${line.replace(/</g, '&lt;')}</div>`
+      ).join('');
+    }
+
+    function getCellPitch() {
+      return window.innerWidth <= 640 ? 40 : 50;
+    }
+
+    function renderMatchStep() {
+      const step = state.matchSteps[state.matchStepIdx];
+      if (!step) return;
+
+      const S = state.S, T = state.T;
+      const n = S.length, m = T.length;
+      const pitch = getCellPitch();
+
+      // 更新计数器和统计
+      document.getElementById('step-counter').textContent = `步骤 ${state.matchStepIdx} / ${state.matchSteps.length - 1}`;
+      document.getElementById('stat-cmp').textContent = step.cmp;
+      document.getElementById('stat-slide').textContent = step.slide;
+      document.getElementById('match-explanation').textContent = step.explain;
+
+      // 1. 渲染主串指针 i、位序、字符
+      let htmlPtrI = '', htmlIdxS = '', htmlStrS = '';
+      for (let k = 1; k <= n; k++) {
+        const isCurrentI = (k === step.i && step.type !== 'fail' && step.type !== 'success');
+        htmlPtrI += `<div class="idx-cell flex justify-center items-center">
+          ${isCurrentI ? `<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[11px] font-bold shadow-sm">i=${fmtVal(k)}</span>` : ''}
+        </div>`;
+
+        htmlIdxS += `<div class="idx-cell text-slate-400">${fmtVal(k)}</div>`;
+
+        // 确定主串单元格颜色
+        let cellCls = 'bg-white border-2 border-slate-200 text-slate-800';
+        if (step.type === 'success' && k >= step.startPos && k < step.startPos + m) {
+          cellCls = 'bg-emerald-500 border-2 border-emerald-600 text-white shadow-sm';
+        } else if (step.type === 'match' && k === step.i) {
+          cellCls = 'bg-emerald-500 border-2 border-emerald-600 text-white anim-pulse-match';
+        } else if (step.type === 'mismatch' && k === step.i) {
+          cellCls = 'bg-rose-500 border-2 border-rose-600 text-white anim-shake';
+        } else if (step.type === 'shift_zero' && k === step.i) {
+          cellCls = 'bg-amber-100 border-2 border-amber-400 text-amber-900';
+        } else if (step.j > 1 && k >= step.i - step.j + 1 && k < step.i && step.type !== 'fail') {
+          cellCls = 'bg-emerald-50 border-2 border-emerald-300 text-emerald-800';
+        }
+
+        htmlStrS += `<div class="char-cell ${cellCls}">${S[k - 1]}</div>`;
+      }
+      document.getElementById('row-ptr-i').innerHTML = htmlPtrI;
+      document.getElementById('row-idx-s').innerHTML = htmlIdxS;
+      document.getElementById('row-str-s').innerHTML = htmlStrS;
+
+      // 2. 渲染模式串 T（平滑滑动：偏移量 = (i - j) * pitch）
+      let offsetSlots = step.i - step.j;
+      if (step.type === 'success') offsetSlots = step.startPos - 1;
+      const slider = document.getElementById('pattern-slider');
+      slider.style.transform = `translateX(${offsetSlots * pitch}px)`;
+
+      let htmlStrT = '', htmlIdxT = '', htmlPtrJ = '';
+      for (let k = 1; k <= m; k++) {
+        let cellCls = 'bg-white border-2 border-indigo-200 text-indigo-900';
+        if (step.type === 'success') {
+          cellCls = 'bg-emerald-500 border-2 border-emerald-600 text-white shadow-sm';
+        } else if (step.type === 'match' && k === step.j) {
+          cellCls = 'bg-emerald-500 border-2 border-emerald-600 text-white anim-pulse-match';
+        } else if (step.type === 'mismatch' && k === step.j) {
+          cellCls = 'bg-rose-500 border-2 border-rose-600 text-white anim-shake';
+        } else if (step.type !== 'fail' && k < step.j) {
+          cellCls = 'bg-emerald-50 border-2 border-emerald-300 text-emerald-800';
+        }
+
+        htmlStrT += `<div class="char-cell ${cellCls}">${T[k - 1]}</div>`;
+        htmlIdxT += `<div class="idx-cell text-indigo-400">${fmtVal(k)}</div>`;
+
+        const isCurrentJ = (k === step.j && step.type !== 'fail' && step.type !== 'success');
+        htmlPtrJ += `<div class="idx-cell flex justify-center items-center">
+          ${isCurrentJ ? `<span class="px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[11px] font-bold shadow-sm">j=${fmtVal(k)}</span>` : ''}
+        </div>`;
+      }
+      document.getElementById('row-str-t').innerHTML = htmlStrT;
+      document.getElementById('row-idx-t').innerHTML = htmlIdxT;
+      document.getElementById('row-ptr-j').innerHTML = htmlPtrJ;
+
+      // 3. 失配/右移/成功横幅提示
+      const banner = document.getElementById('backtrack-banner');
+      if (step.backtrackInfo) {
+        banner.classList.remove('hidden', 'bg-rose-100', 'text-rose-800', 'bg-amber-100', 'text-amber-800', 'bg-emerald-100', 'text-emerald-800', 'bg-slate-200', 'text-slate-700');
+        if (step.type === 'mismatch') banner.classList.add('bg-rose-100', 'text-rose-800');
+        else if (step.type === 'shift_zero') banner.classList.add('bg-amber-100', 'text-amber-800');
+        else if (step.type === 'success') banner.classList.add('bg-emerald-100', 'text-emerald-800');
+        else banner.classList.add('bg-slate-200', 'text-slate-700');
+        banner.textContent = step.backtrackInfo;
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      // 4. 渲染下方同步数组对照表
+      renderRefTable(step.lookupJ);
+      renderPseudocode();
+    }
+
+    function renderRefTable(lookupJ) {
+      const T = state.T;
+      const m = T.length;
+      const { pm, next1, nextval1 } = computeKMPTables(T);
+      document.getElementById('table-std-badge').textContent =
+        state.indexBase === 1 ? '1-based 考研标准 (next[1]=0)' : '0-based 编程标准 (next[0]=-1)';
+
+      const rows = [
+        { label: '位序 j', vals: Array.from({ length: m }, (_, i) => fmtVal(i + 1)), cls: 'bg-slate-50 text-slate-500 font-semibold' },
+        { label: '字符 T[j]', vals: T.split(''), cls: 'bg-white text-slate-900 font-bold' },
+        { label: 'PM 值', vals: pm.slice(1), cls: 'bg-white text-slate-500' },
+        { label: 'next[j]', vals: next1.slice(1).map(fmtVal), key: 'next', cls: 'bg-blue-50/40 text-blue-700 font-semibold' },
+        { label: 'nextval[j]', vals: nextval1.slice(1).map(fmtVal), key: 'nextval', cls: 'bg-emerald-50/40 text-emerald-700 font-semibold' },
+      ];
+
+      const tbody = document.getElementById('ref-table-body');
+      tbody.innerHTML = rows.map(r => {
+        const tds = r.vals.map((v, idx) => {
+          const j1 = idx + 1;
+          const isHighlight = lookupJ === j1 && r.key === state.matchMode;
+          const hlCls = isHighlight
+            ? 'bg-rose-500 text-white ring-2 ring-rose-300 font-extrabold scale-105'
+            : r.cls;
+          return `<td class="border border-slate-200 px-2.5 py-2 min-w-[40px] transition-all ${hlCls}">${v}</td>`;
+        }).join('');
+        return `<tr>
+          <td class="border border-slate-200 px-3 py-2 bg-slate-100 text-slate-700 font-sans font-semibold text-xs text-left whitespace-nowrap">${r.label}</td>
+          ${tds}
+        </tr>`;
+      }).join('');
+    }
+
+    // 模块一播放控制
+    function matchNext() {
+      if (state.matchStepIdx < state.matchSteps.length - 1) {
+        state.matchStepIdx++;
+        renderMatchStep();
+      } else {
+        stopMatchTimer();
+      }
+    }
+    function matchPrev() {
+      stopMatchTimer();
+      if (state.matchStepIdx > 0) {
+        state.matchStepIdx--;
+        renderMatchStep();
+      }
+    }
+    function matchReset() {
+      stopMatchTimer();
+      state.matchStepIdx = 0;
+      renderMatchStep();
+    }
+    function stopMatchTimer() {
+      if (state.matchTimer) {
+        clearInterval(state.matchTimer);
+        state.matchTimer = null;
+      }
+      document.getElementById('btn-match-play').textContent = '▶ 播放';
+    }
+    function matchTogglePlay() {
+      if (state.matchTimer) {
+        stopMatchTimer();
+      } else {
+        if (state.matchStepIdx >= state.matchSteps.length - 1) {
+          state.matchStepIdx = 0;
+          renderMatchStep();
+        }
+        document.getElementById('btn-match-play').textContent = '⏸ 暂停';
+        const speed = parseInt(document.getElementById('match-speed').value, 10);
+        state.matchTimer = setInterval(matchNext, speed);
+      }
+    }
+
+    /*************************************************************************
+     * 模块二：next 与 nextval 手算推导动画
+     *************************************************************************/
+    function setDerivePreset(t) {
+      document.getElementById('derive-input-t').value = t;
+      applyDerivePattern();
+    }
+
+    function applyDerivePattern() {
+      const t = document.getElementById('derive-input-t').value.replace(/\s+/g, '');
+      if (!t) {
+        showToast('模式串 T 不能为空！');
+        return;
+      }
+      state.deriveT = t;
+      document.getElementById('derive-input-t').value = t;
+      rebuildDeriveModule(false);
+    }
+
+    function rebuildDeriveModule(keepStep) {
+      stopDeriveTimer();
+      const T = state.deriveT;
+      const m = T.length;
+      const { pm, next1, nextval1 } = computeKMPTables(T);
+      const steps = [];
+
+      // 阶段一：next 数组逐位推导 (j = 1 .. m)
+      for (let j = 1; j <= m; j++) {
+        if (j === 1) {
+          steps.push({
+            phase: 'next',
+            j,
+            prefixLen: 0,
+            explain: `【位序 ${fmtVal(1)}】根据定义，第 1 位前面没有字符，固定规定 next[${fmtVal(1)}] = ${fmtVal(0)}。`
+          });
+        } else {
+          const pLen = pm[j - 1];
+          const sub = T.slice(0, j - 1);
+          const pref = pLen > 0 ? sub.slice(0, pLen) : '无';
+          steps.push({
+            phase: 'next',
+            j,
+            prefixLen: pLen,
+            explain: `【位序 ${fmtVal(j)}】考察前 ${j - 1} 个字符组成的子串 "${sub}"：最长相等前后缀为 ${pLen > 0 ? `"${pref}"（长度 ${pLen}）` : '空（长度 0）'}。因此 PM[${j - 1}] = ${pLen}，手算公式 next[${fmtVal(j)}] = ${state.indexBase === 1 ? `PM[${j - 1}] + 1 = ${pLen + 1}` : `PM[${j - 1}] = ${pLen}`}。`
+          });
+        }
+      }
+
+      // 阶段二：nextval 数组逐位推导 (j = 1 .. m)
+      for (let j = 1; j <= m; j++) {
+        if (j === 1) {
+          steps.push({
+            phase: 'nextval',
+            j,
+            equal: false,
+            explain: `【位序 ${fmtVal(1)}】固定规定 nextval[${fmtVal(1)}] = ${fmtVal(0)}。`
+          });
+        } else {
+          const nj = next1[j];
+          const isEq = T[j - 1] === T[nj - 1];
+          steps.push({
+            phase: 'nextval',
+            j,
+            nj,
+            equal: isEq,
+            explain: isEq
+              ? `【位序 ${fmtVal(j)}】检查 T[${fmtVal(j)}]='${T[j - 1]}' 与 T[next[${fmtVal(j)}]] = T[${fmtVal(nj)}]='${T[nj - 1]}'：两者相等！如果在这里失配，跳到 ${fmtVal(nj)} 还是同一个字符 '${T[j - 1]}'，必然再次失配，所以直接“抄作业”继承 nextval[${fmtVal(nj)}] = ${fmtVal(nextval1[nj])}。`
+              : `【位序 ${fmtVal(j)}】检查 T[${fmtVal(j)}]='${T[j - 1]}' 与 T[next[${fmtVal(j)}]] = T[${fmtVal(nj)}]='${T[nj - 1]}'：两者不相等！跳到 ${fmtVal(nj)} 有可能匹配成功，因此保持原值 nextval[${fmtVal(j)}] = next[${fmtVal(j)}] = ${fmtVal(nj)}。`
+          });
+        }
+      }
+
+      const prevIdx = state.deriveStepIdx;
+      state.deriveSteps = steps;
+      state.deriveStepIdx = keepStep ? Math.min(prevIdx, steps.length - 1) : 0;
+      renderDeriveStep();
+    }
+
+    function renderDeriveStep() {
+      const T = state.deriveT;
+      const m = T.length;
+      const { pm, next1, nextval1 } = computeKMPTables(T);
+      const step = state.deriveSteps[state.deriveStepIdx];
+      if (!step) return;
+
+      document.getElementById('derive-step-badge').textContent = `${state.deriveStepIdx + 1} / ${state.deriveSteps.length}`;
+
+      // 1. 渲染上半部分：next 前后缀可视化
+      const nextDoneCount = step.phase === 'next' ? step.j : m;
+      const curNextJ = step.phase === 'next' ? step.j : -1;
+      const pLen = step.phase === 'next' ? step.prefixLen : 0;
+
+      let cellsHtml = '';
+      for (let k = 1; k <= m; k++) {
+        let cls = 'bg-white border-2 border-slate-200 text-slate-700';
+        if (step.phase === 'next') {
+          if (k === curNextJ) {
+            cls = 'bg-blue-600 border-2 border-blue-700 text-white shadow-md scale-105';
+          } else if (k < curNextJ && pLen > 0) {
+            const inPref = k <= pLen;
+            const inSuff = k >= (curNextJ - pLen) && k < curNextJ;
+            if (inPref && inSuff) {
+              cls = 'bg-gradient-to-br from-emerald-200 to-purple-200 border-2 border-indigo-500 text-indigo-950 font-extrabold';
+            } else if (inPref) {
+              cls = 'bg-emerald-100 border-2 border-emerald-500 text-emerald-900';
+            } else if (inSuff) {
+              cls = 'bg-purple-100 border-2 border-purple-500 text-purple-900';
+            }
+          } else if (k > curNextJ) {
+            cls = 'bg-slate-100 border-2 border-slate-200 text-slate-400';
+          }
+        }
+        const nextValShow = k <= nextDoneCount ? fmtVal(next1[k]) : '?';
+        cellsHtml += `
+          <div class="flex flex-col items-center gap-1.5">
+            <div class="text-[11px] font-mono text-slate-400">${fmtVal(k)}</div>
+            <div class="char-cell ${cls}">${T[k - 1]}</div>
+            <div class="text-xs font-mono font-bold px-2 py-0.5 rounded ${k === curNextJ ? 'bg-blue-100 text-blue-800' : 'text-slate-600'}">
+              ${nextValShow}
+            </div>
+          </div>`;
+      }
+
+      document.getElementById('derive-next-visual').innerHTML = `
+        <div class="flex items-center gap-2 min-w-max">
+          <div class="flex flex-col gap-1.5 text-xs font-semibold text-slate-500 mr-2 text-right">
+            <div class="h-4">位序 j</div>
+            <div class="h-[44px] flex items-center justify-end">字符 T[j]</div>
+            <div class="h-5 flex items-center justify-end text-blue-700">next[j]</div>
+          </div>
+          ${cellsHtml}
+        </div>
+      `;
+
+      if (step.phase === 'next') {
+        document.getElementById('derive-next-explain').textContent = step.explain;
+        document.getElementById('derive-nextval-explain').textContent = '正在进行第一阶段（next 数组推导），完成后将自动进入 nextval 推导。';
+      } else {
+        document.getElementById('derive-next-explain').textContent = '✓ 第一阶段 next 数组已全部推导完成！请看下方第二阶段 nextval 优化推导。';
+        document.getElementById('derive-nextval-explain').textContent = step.explain;
+      }
+
+      // 2. 渲染下半部分：nextval 表格
+      const nvDoneCount = step.phase === 'nextval' ? step.j : 0;
+      const curNvJ = step.phase === 'nextval' ? step.j : -1;
+      const targetNj = step.phase === 'nextval' && step.j > 1 ? step.nj : -1;
+
+      let trIdx = '', trChar = '', trNext = '', trNv = '';
+      for (let k = 1; k <= m; k++) {
+        const isCur = k === curNvJ;
+        const isTarget = k === targetNj;
+        trIdx += `<td class="border border-slate-200 px-3 py-1.5 bg-slate-50 text-slate-500">${fmtVal(k)}</td>`;
+        trChar += `<td class="border border-slate-200 px-3 py-2 font-bold ${isCur ? 'bg-blue-100 text-blue-900' : isTarget ? 'bg-amber-100 text-amber-900' : 'bg-white'}">${T[k - 1]}</td>`;
+        trNext += `<td class="border border-slate-200 px-3 py-1.5 text-blue-700 ${isCur ? 'bg-blue-50 font-bold' : 'bg-white'}">${k <= nextDoneCount ? fmtVal(next1[k]) : '?'}</td>`;
+
+        let nvCellCls = 'bg-white text-slate-400';
+        let nvText = '?';
+        if (k <= nvDoneCount) {
+          nvText = fmtVal(nextval1[k]);
+          nvCellCls = isCur
+            ? (step.equal ? 'bg-emerald-500 text-white font-extrabold' : 'bg-blue-600 text-white font-extrabold')
+            : (isTarget && step.equal ? 'bg-emerald-100 text-emerald-900 font-bold ring-2 ring-emerald-400' : 'bg-emerald-50/40 text-emerald-700 font-semibold');
+        }
+        trNv += `<td class="border border-slate-200 px-3 py-2 transition-all ${nvCellCls}">${nvText}</td>`;
+      }
+
+      document.getElementById('derive-nextval-visual').innerHTML = `
+        <table class="w-full text-center border-collapse font-mono text-sm">
+          <tbody>
+            <tr><td class="border border-slate-200 px-3 py-1.5 bg-slate-100 text-xs font-sans font-semibold text-left">位序 j</td>${trIdx}</tr>
+            <tr><td class="border border-slate-200 px-3 py-2 bg-slate-100 text-xs font-sans font-semibold text-left">字符 T[j]</td>${trChar}</tr>
+            <tr><td class="border border-slate-200 px-3 py-1.5 bg-slate-100 text-xs font-sans font-semibold text-left">next[j]</td>${trNext}</tr>
+            <tr><td class="border border-slate-200 px-3 py-2 bg-slate-100 text-xs font-sans font-semibold text-left">nextval[j]</td>${trNv}</tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    // 模块二播放控制
+    function deriveNext() {
+      if (state.deriveStepIdx < state.deriveSteps.length - 1) {
+        state.deriveStepIdx++;
+        renderDeriveStep();
+      } else {
+        stopDeriveTimer();
+      }
+    }
+    function derivePrev() {
+      stopDeriveTimer();
+      if (state.deriveStepIdx > 0) {
+        state.deriveStepIdx--;
+        renderDeriveStep();
+      }
+    }
+    function deriveReset() {
+      stopDeriveTimer();
+      state.deriveStepIdx = 0;
+      renderDeriveStep();
+    }
+    function stopDeriveTimer() {
+      if (state.deriveTimer) {
+        clearInterval(state.deriveTimer);
+        state.deriveTimer = null;
+      }
+      document.getElementById('btn-derive-play').textContent = '▶ 播放';
+    }
+    function deriveTogglePlay() {
+      if (state.deriveTimer) {
+        stopDeriveTimer();
+      } else {
+        if (state.deriveStepIdx >= state.deriveSteps.length - 1) {
+          state.deriveStepIdx = 0;
+          renderDeriveStep();
+        }
+        document.getElementById('btn-derive-play').textContent = '⏸ 暂停';
+        state.deriveTimer = setInterval(deriveNext, 1300);
+      }
+    }
+
+    /*************************************************************************
+     * 模块三：考研手算自测（实战练习）
+     *************************************************************************/
+    function loadQuizQuestion(type) {
+      if (type === 'next_bank') {
+        state.quizBankIdx = (state.quizBankIdx + 1) % state.quizBank.length;
+        state.quizT = state.quizBank[state.quizBankIdx];
+      } else {
+        // 随机生成 6~9 位由 a, b, c 组成的考研风格模式串
+        const len = 6 + Math.floor(Math.random() * 4);
+        const chars = Math.random() > 0.4 ? ['a', 'b'] : ['a', 'b', 'c'];
+        let s = '';
+        for (let i = 0; i < len; i++) {
+          s += chars[Math.floor(Math.random() * chars.length)];
+        }
+        state.quizT = s;
+      }
+      state.quizGraded = false;
+      state.quizShowSol = false;
+      document.getElementById('quiz-solution-panel').classList.add('hidden');
+      document.getElementById('quiz-score-badge').classList.add('hidden');
+      renderQuizTable();
+    }
+
+    function renderQuizTable() {
+      const T = state.quizT;
+      const m = T.length;
+      document.getElementById('quiz-pattern-text').textContent = T;
+      document.getElementById('quiz-std-label').textContent =
+        state.indexBase === 1 ? '考研标准（下标从 1 开始，next[1] = 0）' : '编程标准（下标从 0 开始，next[0] = -1）';
+
+      let trIdx = '', trChar = '', trNext = '', trNv = '';
+      for (let k = 1; k <= m; k++) {
+        trIdx += `<td class="border border-slate-200 px-2 py-2 bg-slate-50 text-slate-500 font-semibold">${fmtVal(k)}</td>`;
+        trChar += `<td class="border border-slate-200 px-2 py-2 bg-white text-slate-900 font-bold text-base">${T[k - 1]}</td>`;
+        trNext += `<td class="border border-slate-200 p-1.5 bg-white">
+          <input id="q-next-${k}" type="number" class="w-12 text-center py-1 rounded-lg border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="?" />
+          <div id="q-next-fb-${k}" class="text-[11px] font-bold mt-0.5 hidden"></div>
+        </td>`;
+        trNv += `<td class="border border-slate-200 p-1.5 bg-white">
+          <input id="q-nv-${k}" type="number" class="w-12 text-center py-1 rounded-lg border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-emerald-500 outline-none" placeholder="?" />
+          <div id="q-nv-fb-${k}" class="text-[11px] font-bold mt-0.5 hidden"></div>
+        </td>`;
+      }
+
+      document.getElementById('quiz-table-body').innerHTML = `
+        <tr><td class="border border-slate-200 px-3 py-2 bg-slate-100 text-xs font-sans font-semibold text-left">位序 j</td>${trIdx}</tr>
+        <tr><td class="border border-slate-200 px-3 py-2 bg-slate-100 text-xs font-sans font-semibold text-left">字符 T[j]</td>${trChar}</tr>
+        <tr><td class="border border-slate-200 px-3 py-2 bg-blue-50 text-blue-800 text-xs font-sans font-semibold text-left">填写 next[j]</td>${trNext}</tr>
+        <tr><td class="border border-slate-200 px-3 py-2 bg-emerald-50 text-emerald-800 text-xs font-sans font-semibold text-left">填写 nextval[j]</td>${trNv}</tr>
+      `;
+    }
+
+    function gradeQuiz() {
+      const T = state.quizT;
+      const m = T.length;
+      const { next1, nextval1 } = computeKMPTables(T);
+      let correct = 0;
+      const total = m * 2;
+
+      for (let k = 1; k <= m; k++) {
+        // 批改 next
+        const inpN = document.getElementById(`q-next-${k}`);
+        const fbN = document.getElementById(`q-next-fb-${k}`);
+        const expN = fmtVal(next1[k]);
+        const valN = inpN.value.trim() === '' ? NaN : parseInt(inpN.value, 10);
+
+        inpN.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+        fbN.classList.remove('hidden', 'text-emerald-600', 'text-rose-600');
+        if (valN === expN) {
+          correct++;
+          inpN.classList.add('border-emerald-500', 'bg-emerald-50');
+          fbN.classList.add('text-emerald-600');
+          fbN.textContent = '✓';
+        } else {
+          inpN.classList.add('border-rose-500', 'bg-rose-50');
+          fbN.classList.add('text-rose-600');
+          fbN.textContent = `解:${expN}`;
+        }
+
+        // 批改 nextval
+        const inpV = document.getElementById(`q-nv-${k}`);
+        const fbV = document.getElementById(`q-nv-fb-${k}`);
+        const expV = fmtVal(nextval1[k]);
+        const valV = inpV.value.trim() === '' ? NaN : parseInt(inpV.value, 10);
+
+        inpV.classList.remove('border-emerald-500', 'bg-emerald-50', 'border-rose-500', 'bg-rose-50');
+        fbV.classList.remove('hidden', 'text-emerald-600', 'text-rose-600');
+        if (valV === expV) {
+          correct++;
+          inpV.classList.add('border-emerald-500', 'bg-emerald-50');
+          fbV.classList.add('text-emerald-600');
+          fbV.textContent = '✓';
+        } else {
+          inpV.classList.add('border-rose-500', 'bg-rose-50');
+          fbV.classList.add('text-rose-600');
+          fbV.textContent = `解:${expV}`;
+        }
+      }
+
+      const acc = Math.round((correct / total) * 100);
+      const badge = document.getElementById('quiz-score-badge');
+      badge.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-amber-100', 'text-amber-800', 'bg-rose-100', 'text-rose-800');
+      if (acc === 100) badge.classList.add('bg-emerald-100', 'text-emerald-800');
+      else if (acc >= 60) badge.classList.add('bg-amber-100', 'text-amber-800');
+      else badge.classList.add('bg-rose-100', 'text-rose-800');
+      badge.textContent = `得分：${correct} / ${total}（正确率 ${acc}%）`;
+    }
+
+    function clearQuizInputs() {
+      document.getElementById('quiz-score-badge').classList.add('hidden');
+      renderQuizTable();
+    }
+
+    function toggleQuizSolution() {
+      const panel = document.getElementById('quiz-solution-panel');
+      state.quizShowSol = !state.quizShowSol;
+      if (!state.quizShowSol) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const T = state.quizT;
+      const m = T.length;
+      const { pm, next1, nextval1 } = computeKMPTables(T);
+      let html = '';
+
+      for (let k = 1; k <= m; k++) {
+        if (k === 1) {
+          html += `<div><b>位序 ${fmtVal(1)} ('${T[0]}')：</b>固定定义 next[${fmtVal(1)}] = <b>${fmtVal(0)}</b>，nextval[${fmtVal(1)}] = <b>${fmtVal(0)}</b>。</div>`;
+        } else {
+          const sub = T.slice(0, k - 1);
+          const pLen = pm[k - 1];
+          const nj = next1[k];
+          const isEq = T[k - 1] === T[nj - 1];
+          html += `<div><b>位序 ${fmtVal(k)} ('${T[k - 1]}')：</b>前子串 "${sub}" 最长相等前后缀长为 ${pLen} ⇒ next[${fmtVal(k)}] = <b>${fmtVal(nj)}</b>；` +
+            `比较 T[${fmtVal(k)}]='${T[k - 1]}' 与 T[${fmtVal(nj)}]='${T[nj - 1]}'，` +
+            (isEq ? `相等 ⇒ 继承 nextval[${fmtVal(nj)}] = <b>${fmtVal(nextval1[k])}</b>。` : `不等 ⇒ 保留 <b>${fmtVal(nextval1[k])}</b>。`) +
+            `</div>`;
+        }
+      }
+
+      document.getElementById('quiz-solution-list').innerHTML = html;
+      panel.classList.remove('hidden');
+    }
+
+    /*************************************************************************
+     * 键盘快捷键 & 窗口大小自适应
+     *************************************************************************/
+    document.addEventListener('keydown', (e) => {
+      // 在输入框中时不触发快捷键
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      if (state.activeTab === 'match') {
+        if (e.code === 'ArrowRight') { e.preventDefault(); matchNext(); }
+        else if (e.code === 'ArrowLeft') { e.preventDefault(); matchPrev(); }
+        else if (e.code === 'Space') { e.preventDefault(); matchTogglePlay(); }
+      } else if (state.activeTab === 'derive') {
+        if (e.code === 'ArrowRight') { e.preventDefault(); deriveNext(); }
+        else if (e.code === 'ArrowLeft') { e.preventDefault(); derivePrev(); }
+        else if (e.code === 'Space') { e.preventDefault(); deriveTogglePlay(); }
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.activeTab === 'match') renderMatchStep();
+    });
+
+    // 初始化启动
+    window.onload = function () {
+      rebuildMatchModule(false);
+      rebuildDeriveModule(false);
+      renderQuizTable();
+    };
+  </script>
+</body>
+</html>
+
+
+
+
+
