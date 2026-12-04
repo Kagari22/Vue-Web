@@ -143,6 +143,7 @@ export default {
         { name: '单链表倒数第 k 个元素', url: '/visual/linked-list-kth.html', note: '快慢指针一次遍历分步演示', category: '算法可视化' },
         { name: '排序算法全章可视化', url: '/visual/sorting.html', note: '八大排序 + 外部排序分步演示', category: '算法可视化' },
         { name: 'KMP 算法可视化', url: '/visual/kmp.html', note: '匹配过程 + next/nextval 手算 + 自测', category: '算法可视化' },
+        { name: '拓扑排序实验室', url: '/visual/topological-sort.html', note: 'Kahn + DFS 逆拓扑 + 唯一性实验', category: '算法可视化' },
       ],
     }
   },
