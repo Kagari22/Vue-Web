@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>大根堆与小根堆精讲实验室 · 考研数据结构 408 / 王道标准</title>
+  <style>
+    /* =====================================================================
+       1. 设计令牌与主题变量（大根堆：琥珀橙/暖红；小根堆：青蓝/翠绿）
+       ===================================================================== */
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --green-border: #a7f3d0;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fecaca;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    body[data-mode="max"] {
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-soft: #fff7ed;
+      --accent-border: #fed7aa;
+      --accent-text: #9a3412;
+      --accent-grad: linear-gradient(135deg, #ea580c, #d97706);
+    }
+
+    body[data-mode="min"] {
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --accent-text: #115e59;
+      --accent-grad: linear-gradient(135deg, #0d9488, #059669);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font-family: inherit; }
+    .mono { font-family: var(--font-mono); }
+
+    /* =====================================================================
+       2. 顶部导航栏与全局模式切换
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-grad);
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+      transition: background 0.25s ease;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .mode-switch-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      padding: 4px 6px 4px 12px;
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+
+    .mode-switch-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-text);
+    }
+
+    .mode-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--text-muted);
+      transition: all 0.18s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn:hover { background: #e2e8f0; color: var(--text); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.15);
+    }
+
+    .tab-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .tab-btn.active .tab-num {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .main-wrap {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 18px 20px 48px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* =====================================================================
+       3. 通用卡片、网格、按钮与表单
+       ===================================================================== */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card-pad { padding: 15px 16px; }
+
+    .card-header {
+      padding: 11px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover:not(:disabled) { background: #f1f5f9; border-color: #94a3b8; }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn-green:hover:not(:disabled) { background: #047857; }
+
+    .btn-red { background: var(--red); border-color: var(--red); color: #fff; }
+    .btn-red:hover:not(:disabled) { background: #b91c1c; }
+
+    .input-box {
+      padding: 6px 10px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input-box:focus { border-color: var(--accent); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    .pill-accent { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-text); }
+    .pill-green { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .pill-red { background: var(--red-soft); border-color: var(--red-border); color: var(--red); }
+    .pill-blue { background: var(--blue-soft); border-color: var(--blue-border); color: var(--blue); }
+
+    .grid-2-asym {
+      display: grid;
+      grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.88fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .grid-2-eq {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    @media (max-width: 1024px) {
+      .grid-2-asym, .grid-2-eq { grid-template-columns: 1fr; }
+    }
+
+    /* =====================================================================
+       4. SVG 画布与 1-based 数组条
+       ===================================================================== */
+    .svg-stage {
+      background-color: #ffffff;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 18px 18px;
+      width: 100%;
+      position: relative;
+      user-select: none;
+    }
+
+    .svg-stage svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .array-strip-wrap {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: #fcfdff;
+      overflow-x: auto;
+    }
+
+    .array-strip {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      min-width: max-content;
+    }
+
+    .arr-cell {
+      width: 48px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 9px;
+      background: #ffffff;
+      text-align: center;
+      overflow: hidden;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .arr-cell:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+    .arr-cell.sentinel {
+      border-style: dashed;
+      border-color: #94a3b8;
+      background: #f8fafc;
+      margin-right: 6px;
+    }
+
+    .arr-cell.sentinel.active-sentinel {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .arr-cell.hl-self {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.15);
+    }
+
+    .arr-cell.hl-parent {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+
+    .arr-cell.hl-child {
+      border-color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .arr-cell.hl-compare {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .arr-cell.hl-swap {
+      border-color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .arr-cell.hl-sorted {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #065f46;
+    }
+
+    .arr-cell.hl-leaf {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+    }
+
+    .arr-idx {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 0;
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--text-light);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .arr-cell.hl-self .arr-idx {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .arr-val {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 6px 2px;
+    }
+
+    /* =====================================================================
+       5. 播放控制栏、进度条、代码高亮与解说框
+       ===================================================================== */
+    .player-bar {
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .player-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progress-range {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .code-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: var(--radius);
+      overflow: hidden;
+      color: #e2e8f0;
+    }
+
+    .code-header {
+      padding: 9px 14px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .code-body {
+      margin: 0;
+      padding: 10px 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.62;
+      overflow-x: auto;
+    }
+
+    .code-line {
+      display: flex;
+      padding: 1px 12px;
+      border-left: 3px solid transparent;
+      white-space: pre;
+    }
+
+    .code-line.active {
+      background: rgba(245, 158, 11, 0.22);
+      border-left-color: #f59e0b;
+      color: #fef3c7;
+      font-weight: 600;
+    }
+
+    .code-ln {
+      width: 24px;
+      color: #64748b;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .code-line.active .code-ln { color: #fbbf24; }
+
+    .narration-box {
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .narration-box.is-green {
+      border-color: var(--green-border);
+      background: var(--green-soft);
+      color: #065f46;
+    }
+
+    .narration-box.is-red {
+      border-color: var(--red-border);
+      background: var(--red-soft);
+      color: #991b1b;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .stat-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .stat-label { font-size: 11px; color: var(--text-light); font-weight: 600; }
+    .stat-val { font-size: 19px; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+    .log-list {
+      max-height: 155px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .log-item {
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .log-item.latest {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: #92400e;
+      font-weight: 600;
+    }
+
+    /* =====================================================================
+       6. 模块四：诊断徽章、考点表与自测题
+       ===================================================================== */
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .diag-badge {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .diag-badge.pass {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: #065f46;
+    }
+
+    .diag-badge.fail {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: #991b1b;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .compare-table th, .compare-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .compare-table th { background: #f1f5f9; font-weight: 700; }
+    .compare-table tr:nth-child(even) td { background: #fcfdff; }
+
+    .quiz-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .quiz-q {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 11px;
+      line-height: 1.6;
+    }
+
+    .quiz-opts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 8px;
+    }
+
+    .quiz-opt-btn {
+      text-align: left;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+      line-height: 1.5;
+    }
+
+    .quiz-opt-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .quiz-opt-btn.opt-correct {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .quiz-opt-btn.opt-wrong {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: #991b1b;
+    }
+
+    .quiz-explain {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: #f8fafc;
+      border-left: 4px solid var(--accent);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      display: none;
+    }
+    .quiz-explain.show { display: block; }
+
+    /* Toast 轻提示 */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* 内联编辑弹窗（替代 prompt） */
+    .inline-editor {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: var(--amber-soft);
+      border-bottom: 1px solid var(--amber-border);
+      font-size: 12.5px;
+      color: #92400e;
+    }
+    .inline-editor.show { display: flex; flex-wrap: wrap; }
+  </style>
+</head>
+<body data-mode="max">
+
+  <!-- ==================== 顶部导航与全局模式切换 ==================== -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-row">
+        <div class="brand">
+          <div class="brand-badge" id="brandBadge">MAX</div>
+          <div>
+            <h1>大根堆与小根堆精讲实验室</h1>
+            <p>对标考研数据结构 408 / 王道标准 · 1-based 下标 + A[0] 哨兵位 · 全程快照精准回放</p>
+          </div>
+        </div>
+
+        <div class="mode-switch-wrap">
+          <span class="mode-switch-label">当前堆模式：</span>
+          <button class="mode-btn active" data-mode="max">大根堆 (Max-Heap)</button>
+          <button class="mode-btn" data-mode="min">小根堆 (Min-Heap)</button>
+        </div>
+      </div>
+
+      <nav class="tabs" id="mainTabs">
+        <button class="tab-btn active" data-tab="ops">
+          <span class="tab-num">1</span> 双视图联动与基础操作
+        </button>
+        <button class="tab-btn" data-tab="build">
+          <span class="tab-num">2</span> Floyd 原地建堆 O(n) 对比
+        </button>
+        <button class="tab-btn" data-tab="sort">
+          <span class="tab-num">3</span> 堆排序全过程 (Heap Sort)
+        </button>
+        <button class="tab-btn" data-tab="diag">
+          <span class="tab-num">4</span> 堆 vs BST 诊断与 408 自测
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="toast" id="toast"></div>
+
+  <main class="main-wrap">
+
+    <!-- ==================== 模块一：双视图联动与基础操作 ==================== -->
+    <section id="panel-ops" class="tab-panel active">
+      <div class="toolbar">
+        <div class="btn-group">
+          <input type="number" id="opsInsertVal" class="input-box mono" style="width:86px;" value="90" placeholder="数值" />
+          <button class="btn btn-accent" id="btnOpsInsert">+ 插入并上滤 (SiftUp)</button>
+          <button class="btn btn-red" id="btnOpsDelTop">✕ 删除堆顶 (SiftDown)</button>
+        </div>
+        <div class="btn-group">
+          <span style="font-size:12px;font-weight:600;color:var(--text-light);">删任意位置 k=</span>
+          <select id="opsDelKSelect" class="input-box mono" style="padding:5px 8px;"></select>
+          <button class="btn" id="btnOpsDelK">删除 A[k] (408考点)</button>
+          <button class="btn" id="btnOpsRandom">🔀 随机重建</button>
+          <button class="btn" id="btnOpsClassic">↺ 经典示例</button>
+        </div>
+      </div>
+
+      <div class="grid-2-asym">
+        <!-- 左侧：完全二叉树 SVG + 1-based 数组 + 悬停公式验证 + 播放器 -->
+        <div class="stack-col">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="dot" style="background:var(--accent)"></span>完全二叉树 ↔ 顺序数组 <span class="mono">A[1..n]</span> 双视图联动</h2>
+              <span class="pill pill-accent mono" id="opsFormulaBadge">父 ⌊i/2⌋ · 左 2i · 右 2i+1</span>
+            </div>
+
+            <div class="svg-stage">
+              <svg id="opsTreeSvg" viewBox="0 0 640 310"></svg>
+            </div>
+
+            <div class="array-strip-wrap">
+              <div style="font-size:11.5px;color:var(--text-light);margin-bottom:6px;display:flex;justify-content:space-between;">
+                <span>点击或悬停任意树结点 / 数组格子，实时验证父子下标与堆不等式：</span>
+                <span class="mono">A[0] 为暂存哨兵位</span>
+              </div>
+              <div class="array-strip" id="opsArrayStrip"></div>
+            </div>
+
+            <div class="player-bar">
+              <div class="player-row">
+                <div class="btn-group">
+                  <button class="btn" id="opsReset">↺ 重置本操作</button>
+                  <button class="btn" id="opsPrev">← 上一步</button>
+                  <button class="btn btn-accent" id="opsNext">下一步 →</button>
+                  <button class="btn btn-green" id="opsPlay">▶ 自动播放</button>
+                </div>
+                <span class="pill mono" id="opsStepBadge">步骤 0 / 0</span>
+              </div>
+              <input type="range" class="progress-range" id="opsRange" min="0" max="0" value="0" />
+            </div>
+          </div>
+
+          <!-- 悬停/点击联动不等式验证条 -->
+          <div class="narration-box is-green" id="opsInspectBanner">
+            <strong>👆 联动检验：</strong>将鼠标悬停或点击上方任意结点，即可高亮其双亲 <span class="mono">⌊i/2⌋</span>、左孩子 <span class="mono">2i</span>、右孩子 <span class="mono">2i+1</span> 并实时检验堆性质。
+          </div>
+        </div>
+
+        <!-- 右侧：同步 C 伪代码 + 比较/移动计数 + 分步解说 -->
+        <div class="stack-col">
+          <div class="code-card">
+            <div class="code-header">
+              <span class="mono" id="opsCodeTitle">HeadAdjust(ElemType A[], int k, int len)</span>
+              <span style="font-size:11px;color:#94a3b8;">王道 / 严蔚敏 1-based 标准</span>
+            </div>
+            <div class="code-body" id="opsCodeBody"></div>
+          </div>
+
+          <div class="card card-pad stack-col">
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-label">本操作关键字比较次数</div>
+                <div class="stat-val mono" id="opsCompCount">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">本操作元素移动/赋值次数</div>
+                <div class="stat-val mono" id="opsMoveCount">0</div>
+              </div>
+            </div>
+            <div class="narration-box" id="opsNarration"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模块二：Floyd 原地建堆 O(n) 对比 ==================== -->
+    <section id="panel-build" class="tab-panel">
+      <div class="toolbar">
+        <div class="btn-group" style="flex:1;min-width:260px;">
+          <span style="font-size:12px;font-weight:700;color:var(--text-light);">输入序列(3~15个数)：</span>
+          <input type="text" id="buildInput" class="input-box mono" style="flex:1;min-width:190px;" value="53, 17, 78, 9, 45, 65, 87, 32" />
+          <button class="btn btn-accent" id="btnBuildApply">开始原地建堆</button>
+        </div>
+        <div class="btn-group">
+          <button class="btn" data-bpreset="wangdao">王道经典</button>
+          <button class="btn" data-bpreset="asc">升序 [10..70]</button>
+          <button class="btn" data-bpreset="desc">降序 [70..10]</button>
+          <button class="btn" data-bpreset="rand">随机 9 数</button>
+        </div>
+      </div>
+
+      <div class="grid-2-asym">
+        <!-- 左侧：建堆动画画布 + 数组 + 播放控制 -->
+        <div class="stack-col">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="dot" style="background:var(--accent)"></span>Floyd 自底向上原地建堆：<span class="mono">for (i = ⌊n/2⌋; i ≥ 1; i--)</span></h2>
+              <span class="pill pill-accent mono" id="buildCursorBadge">i = 4</span>
+            </div>
+            <div class="svg-stage">
+              <svg id="buildTreeSvg" viewBox="0 0 640 310"></svg>
+            </div>
+            <div class="array-strip-wrap">
+              <div class="array-strip" id="buildArrayStrip"></div>
+            </div>
+            <div class="player-bar">
+              <div class="player-row">
+                <div class="btn-group">
+                  <button class="btn" id="buildReset">↺ 重置</button>
+                  <button class="btn" id="buildPrev">← 上一步</button>
+                  <button class="btn btn-accent" id="buildNext">下一步 →</button>
+                  <button class="btn btn-green" id="buildPlay">▶ 自动播放</button>
+                </div>
+                <span class="pill mono" id="buildStepBadge">步骤 0 / 0</span>
+              </div>
+              <input type="range" class="progress-range" id="buildRange" min="0" max="0" value="0" />
+            </div>
+          </div>
+
+          <!-- 原地建堆 vs 逐个插入建堆 对比卡片 -->
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="dot" style="background:var(--blue)"></span>同一序列对比：Floyd 原地建堆 O(n) vs 逐个插入建堆 O(n log n)</h2>
+              <span class="pill pill-blue" id="buildSameDiffPill">结果对比</span>
+            </div>
+            <div class="card-pad">
+              <div class="grid-2-eq">
+                <div class="stat-box" style="text-align:left;">
+                  <div style="font-size:12.5px;font-weight:800;color:var(--accent-text);margin-bottom:6px;">① Floyd 原地建堆（自底向上下滤）</div>
+                  <div class="mono" style="font-size:12px;background:#fff;padding:6px 8px;border-radius:7px;border:1px solid var(--border);margin-bottom:6px;" id="cmpFloydArr"></div>
+                  <div style="font-size:12px;color:var(--text-muted);" id="cmpFloydStats"></div>
+                </div>
+                <div class="stat-box" style="text-align:left;">
+                  <div style="font-size:12.5px;font-weight:800;color:var(--blue);margin-bottom:6px;">② 逐个插入建堆（自顶向下上滤）</div>
+                  <div class="mono" style="font-size:12px;background:#fff;padding:6px 8px;border-radius:7px;border:1px solid var(--border);margin-bottom:6px;" id="cmpInsertArr"></div>
+                  <div style="font-size:12px;color:var(--text-muted);" id="cmpInsertStats"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：解说 + 精确比较明细日志 -->
+        <div class="stack-col">
+          <div class="narration-box" id="buildNarration"></div>
+
+          <div class="card card-pad stack-col">
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-label">累计关键字比较次数 (408精确口径)</div>
+                <div class="stat-val mono" id="buildCompCount">0</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">累计元素赋值/移动次数</div>
+                <div class="stat-val mono" id="buildMoveCount">0</div>
+              </div>
+            </div>
+            <div>
+              <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">每次关键字比较明细（先比左右孩子，再比 A[0]）：</div>
+              <div class="log-list mono" id="buildCompLog"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模块三：堆排序全过程 ==================== -->
+    <section id="panel-sort" class="tab-panel">
+      <div class="toolbar">
+        <div class="btn-group">
+          <span class="pill pill-accent" id="sortRulePill">当前大根堆 → 最终排为【升序】</span>
+          <span style="font-size:12px;color:var(--text-muted);" id="sortRuleReason">每趟把堆顶最大值换到堆尾 len，固定在右侧有序区</span>
+        </div>
+        <div class="btn-group">
+          <button class="btn" id="btnSortClassic">王道经典 [53,17,78,9,45,65,87,32]</button>
+          <button class="btn" id="btnSortRandom">🔀 随机 8 数</button>
+        </div>
+      </div>
+
+      <div class="grid-2-asym">
+        <div class="stack-col">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title"><span class="dot" style="background:var(--accent)"></span>堆排序双区视图（未排序堆区 1..len vs 已就位有序区 len+1..n）</h2>
+              <span class="pill pill-green mono" id="sortPhaseBadge">阶段 1：建初始堆</span>
+            </div>
+            <div class="svg-stage">
+              <svg id="sortTreeSvg" viewBox="0 0 640 310"></svg>
+            </div>
+            <div class="array-strip-wrap">
+              <div class="array-strip" id="sortArrayStrip"></div>
+            </div>
+            <div class="player-bar">
+              <div class="player-row">
+                <div class="btn-group">
+                  <button class="btn" id="sortReset">↺ 重置</button>
+                  <button class="btn" id="sortPrev">← 上一步</button>
+                  <button class="btn btn-accent" id="sortNext">下一步 →</button>
+                  <button class="btn btn-green" id="sortPlay">▶ 自动播放</button>
+                </div>
+                <span class="pill mono" id="sortStepBadge">步骤 0 / 0</span>
+              </div>
+              <input type="range" class="progress-range" id="sortRange" min="0" max="0" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="stack-col">
+          <div class="card card-pad stack-col">
+            <div class="stat-grid">
+              <div class="stat-box">
+                <div class="stat-label">当前排序趟数 / 剩余堆长 len</div>
+                <div class="stat-val mono" id="sortPassLen">建堆中 / len=8</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">累计比较 / 交换次数</div>
+                <div class="stat-val mono" id="sortCompSwap">0 / 0</div>
+              </div>
+            </div>
+            <div class="narration-box" id="sortNarration"></div>
+          </div>
+
+          <div class="code-card">
+            <div class="code-header">
+              <span class="mono">HeapSort(ElemType A[], int len)</span>
+              <span style="font-size:11px;color:#94a3b8;">时间 O(n log n) · 空间 O(1)</span>
+            </div>
+            <div class="code-body" id="sortCodeBody"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 模块四：堆 vs BST 诊断 & 408 考点自测 ==================== -->
+    <section id="panel-diag" class="tab-panel">
+      <div class="stack-col" style="gap:18px;">
+        <!-- 交互式形态诊断实验室 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="dot" style="background:var(--accent)"></span>交互式「堆 vs 二叉查找树(BST)」形态诊断实验室</h2>
+            <div class="btn-group" id="diagPresetBtns">
+              <button class="btn btn-accent" data-dpreset="maxheap">1. 标准大根堆</button>
+              <button class="btn" data-dpreset="minheap">2. 标准小根堆</button>
+              <button class="btn" data-dpreset="bst">3. 标准 BST</button>
+              <button class="btn" data-dpreset="miracle">4. 2结点奇迹树 [2,1]</button>
+              <button class="btn" data-dpreset="skewtrap">5. 3结点左斜单链陷阱</button>
+            </div>
+          </div>
+
+          <div class="inline-editor" id="diagInlineEditor">
+            <span>修改下标 <strong class="mono" id="diagEditIdxLabel">1</strong> 的数值：</span>
+            <input type="number" id="diagEditInput" class="input-box mono" style="width:84px;" />
+            <button class="btn btn-accent" id="diagEditSave">保存</button>
+            <button class="btn" id="diagEditCancel">取消</button>
+          </div>
+
+          <div class="card-pad">
+            <div class="grid-2-eq">
+              <div class="stack-col">
+                <div class="svg-stage" style="border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+                  <svg id="diagTreeSvg" viewBox="0 0 540 270"></svg>
+                </div>
+                <div class="btn-group" style="justify-content:space-between;">
+                  <span style="font-size:12px;color:var(--text-light);">💡 点击任意结点可直接修改数值</span>
+                  <div class="btn-group">
+                    <button class="btn" id="diagAddNode">+ 添加末尾结点</button>
+                    <button class="btn" id="diagDelNode">- 删除末尾结点</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stack-col">
+                <div class="diag-grid" id="diagBadges"></div>
+                <div class="narration-box" id="diagDetailBox"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 408 高频考点速查表 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title"><span class="dot" style="background:var(--blue)"></span>408 考研高频考点速查表（堆 vs BST · 稳定性 · Top-K 口诀）</h2>
+            <span class="pill pill-blue">考前必背</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th style="width:18%;">对比维度</th>
+                  <th style="width:27%;">大根堆 (Max-Heap)</th>
+                  <th style="width:27%;">小根堆 (Min-Heap)</th>
+                  <th style="width:28%;">二叉查找树 (BST / 二叉排序树)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>结构要求</strong></td>
+                  <td>必须是<strong>完全二叉树</strong>（可用 1-based 顺序数组紧密存储）</td>
+                  <td>必须是<strong>完全二叉树</strong></td>
+                  <td>任意二叉树形态（最坏可退化为单链）</td>
+                </tr>
+                <tr>
+                  <td><strong>数值关系</strong></td>
+                  <td><span class="mono">根 ≥ 左 且 根 ≥ 右</span>（左右孩子之间无大小约束）</td>
+                  <td><span class="mono">根 ≤ 左 且 根 ≤ 右</span>（左右孩子之间无大小约束）</td>
+                  <td><span class="mono">整棵左子树 &lt; 根 &lt; 整棵右子树</span>（中序遍历严格递增）</td>
+                </tr>
+                <tr>
+                  <td><strong>堆排序与复杂度</strong></td>
+                  <td colspan="2">
+                    <strong>排升序用大根堆，排降序用小根堆</strong>。最好 / 最坏 / 平均时间复杂度均为 <strong class="mono">O(n log n)</strong>，辅助空间 <strong class="mono">O(1)</strong>。<br />
+                    <strong>不稳定！</strong>经典反例：大根堆 <span class="mono">[2a, 2b, 1]</span>（或小根堆 <span class="mono">[1, 2a, 2b]</span>），第一趟将堆顶与堆尾交换时，<span class="mono">2a</span> 被换到 <span class="mono">2b</span> 之后，相对次序破坏。
+                  </td>
+                  <td>中序遍历可得有序序列，查找/插入平均 <span class="mono">O(log n)</span>，最坏 <span class="mono">O(n)</span>。</td>
+                </tr>
+                <tr>
+                  <td><strong>Top-K 必背口诀</strong></td>
+                  <td colspan="3">
+                    <strong>求海量数据中「前 K 大」用小根堆；求「前 K 小」用大根堆！</strong><br />
+                    原理：维护一个大小为 K 的小根堆，堆顶是当前前 K 大里的“守门员（最小者）”。新元素若大于堆顶，就淘汰堆顶并下滤调整，总时间 <span class="mono">O(n log K)</span>，内存只需 <span class="mono">O(K)</span>。
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 5 道 408 风格互动自测题 -->
+        <div class="toolbar" style="margin-bottom:0;">
+          <div>
+            <strong style="font-size:15px;">408 / 考研数据结构堆专题自测（共 5 题）</strong>
+            <div style="font-size:12px;color:var(--text-light);">点击选项即时批改并展示解析</div>
+          </div>
+          <div class="btn-group">
+            <span class="pill pill-accent mono" id="quizScoreBadge">得分：0 / 5（已答 0 题）</span>
+            <button class="btn" id="quizResetBtn">↺ 全部重做</button>
+          </div>
+        </div>
+        <div class="stack-col" id="quizContainer"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. 全局状态与通用工具
+    // =========================================================================
+    const app = {
+      mode: 'max', // 'max' | 'min'
+      activeTab: 'ops'
+    };
+
+    const isMax = () => app.mode === 'max';
+    const better = (a, b) => isMax() ? a > b : a < b;       // a 是否比 b 更适合当父结点
+    const betterOrEq = (a, b) => isMax() ? a >= b : a <= b; // 堆不等式是否成立
+    const relSign = () => isMax() ? '≥' : '≤';
+    const betterWord = () => isMax() ? '较大' : '较小';
+    const extremeWord = () => isMax() ? '最大值' : '最小值';
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // 计算 1-based 完全二叉树结点坐标（支持 1..15）
+    function getHeapNodePos(idx, width = 640) {
+      const level = Math.floor(Math.log2(idx));
+      const posInLevel = idx - (1 << level);
+      const countInLevel = 1 << level;
+      const x = (width * (posInLevel + 0.5)) / countInLevel;
+      const y = 44 + level * 76;
+      return { x, y, level };
+    }
+
+    // 通用渲染 1-based 完全二叉树 SVG
+    function renderCompleteTreeSvg(svgId, arr, opts = {}) {
+      const svg = document.getElementById(svgId);
+      const n = arr.length - 1; // 1..n
+      const width = opts.width || 640;
+      const sortedFrom = opts.sortedFrom || (n + 1); // >= sortedFrom 属于已排序区
+      const hl = opts.hl || {}; // { self, parent, left, right, compare:[], swap:[], leafFrom }
+      const r = n > 11 ? 19 : 22;
+
+      let edgesHtml = '';
+      let nodesHtml = '';
+
+      for (let i = 1; i <= n; i++) {
+        const p = getHeapNodePos(i, width);
+        const l = 2 * i, rr = 2 * i + 1;
+        [l, rr].forEach(ch => {
+          if (ch <= n) {
+            const cp = getHeapNodePos(ch, width);
+            const isSortedEdge = ch >= sortedFrom || i >= sortedFrom;
+            const isActiveEdge = (hl.compare && hl.compare.includes(i) && hl.compare.includes(ch)) ||
+                                 (hl.swap && hl.swap.includes(i) && hl.swap.includes(ch)) ||
+                                 (hl.self === i && (hl.left === ch || hl.right === ch)) ||
+                                 (hl.self === ch && hl.parent === i);
+            let stroke = '#cbd5e1', sw = 2, dash = '';
+            if (isSortedEdge) { stroke = '#e2e8f0'; sw = 1.6; dash = '4 4'; }
+            else if (isActiveEdge) { stroke = isMax() ? '#ea580c' : '#0d9488'; sw = 3; }
+            edgesHtml += `<line x1="${p.x}" y1="${p.y}" x2="${cp.x}" y2="${cp.y}" stroke="${stroke}" stroke-width="${sw}" ${dash ? `stroke-dasharray="${dash}"` : ''} />`;
+          }
+        });
+      }
+
+      for (let i = 1; i <= n; i++) {
+        const p = getHeapNodePos(i, width);
+        const isSorted = i >= sortedFrom;
+        const isSelf = hl.self === i;
+        const isParent = hl.parent === i;
+        const isChild = hl.left === i || hl.right === i;
+        const isSwap = hl.swap && hl.swap.includes(i);
+        const isCompare = hl.compare && hl.compare.includes(i);
+        const isLeaf = hl.leafFrom && i >= hl.leafFrom && !isSelf && !isCompare && !isSwap;
+
+        let fill = '#ffffff', stroke = '#94a3b8', txt = '#0f172a', sw = 2.2;
+        if (isSorted) {
+          fill = '#ecfdf5'; stroke = '#10b981'; txt = '#065f46'; sw = 2;
+        } else if (isSwap) {
+          fill = '#fef2f2'; stroke = '#dc2626'; txt = '#991b1b'; sw = 3.2;
+        } else if (isSelf) {
+          fill = isMax() ? '#ea580c' : '#0d9488'; stroke = isMax() ? '#c2410c' : '#0f766e'; txt = '#ffffff'; sw = 3;
+        } else if (isCompare) {
+          fill = '#fffbeb'; stroke = '#d97706'; txt = '#92400e'; sw = 3;
+        } else if (isParent) {
+          fill = '#eff6ff'; stroke = '#2563eb'; txt = '#1e40af'; sw = 2.8;
+        } else if (isChild) {
+          fill = '#ecfdf5'; stroke = '#059669'; txt = '#065f46'; sw = 2.8;
+        } else if (isLeaf) {
+          fill = '#f1f5f9'; stroke = '#cbd5e1'; txt = '#475569'; sw = 1.8;
+        }
+
+        const clickable = opts.onNodeHover || opts.onNodeClick ? 'cursor:pointer;' : '';
+        nodesHtml += `
+          <g class="heap-node-g" data-idx="${i}" style="${clickable}">
+            <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" />
+            <text x="${p.x}" y="${p.y + 5}" text-anchor="middle" fill="${txt}" font-size="${n > 11 ? 12.5 : 14}" font-weight="800" class="mono">${arr[i]}</text>
+            <rect x="${p.x + r - 9}" y="${p.y - r - 5}" width="18" height="15" rx="7.5" fill="${isSorted ? '#10b981' : '#334155'}" stroke="#fff" stroke-width="1.5" />
+            <text x="${p.x + r}" y="${p.y - r + 5.5}" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" class="mono">${i}</text>
+          </g>
+        `;
+      }
+
+      svg.innerHTML = edgesHtml + nodesHtml;
+
+      if (opts.onNodeHover || opts.onNodeClick) {
+        svg.querySelectorAll('.heap-node-g').forEach(g => {
+          const idx = Number(g.dataset.idx);
+          if (opts.onNodeHover) {
+            g.addEventListener('mouseenter', () => opts.onNodeHover(idx));
+          }
+          if (opts.onNodeClick) {
+            g.addEventListener('click', () => opts.onNodeClick(idx));
+          }
+        });
+      }
+    }
+
+    // 通用渲染 1-based 数组条（含 A[0] 哨兵）
+    function renderArrayStrip(elId, arr, opts = {}) {
+      const el = document.getElementById(elId);
+      const n = arr.length - 1;
+      const sortedFrom = opts.sortedFrom || (n + 1);
+      const hl = opts.hl || {};
+      const sentinelVal = arr[0] === null || arr[0] === undefined ? '—' : arr[0];
+
+      let html = `
+        <div class="arr-cell sentinel ${arr[0] !== null && arr[0] !== undefined ? 'active-sentinel' : ''}">
+          <div class="arr-idx mono">A[0]</div>
+          <div class="arr-val mono">${sentinelVal}</div>
+        </div>
+      `;
+
+      for (let i = 1; i <= n; i++) {
+        let cls = '';
+        if (i >= sortedFrom) cls = 'hl-sorted';
+        else if (hl.swap && hl.swap.includes(i)) cls = 'hl-swap';
+        else if (hl.self === i) cls = 'hl-self';
+        else if (hl.compare && hl.compare.includes(i)) cls = 'hl-compare';
+        else if (hl.parent === i) cls = 'hl-parent';
+        else if (hl.left === i || hl.right === i) cls = 'hl-child';
+        else if (hl.leafFrom && i >= hl.leafFrom) cls = 'hl-leaf';
+
+        html += `
+          <div class="arr-cell ${cls}" data-idx="${i}">
+            <div class="arr-idx mono">${i}</div>
+            <div class="arr-val mono">${arr[i]}</div>
+          </div>
+        `;
+      }
+      el.innerHTML = html;
+
+      if (opts.onCellHover || opts.onCellClick) {
+        el.querySelectorAll('.arr-cell[data-idx]').forEach(cell => {
+          const idx = Number(cell.dataset.idx);
+          if (opts.onCellHover) cell.addEventListener('mouseenter', () => opts.onCellHover(idx));
+          if (opts.onCellClick) cell.addEventListener('click', () => opts.onCellClick(idx));
+        });
+      }
+    }
+
+    // =========================================================================
+    // 2. 考研标准算法快照生成器（SiftUp / HeadAdjust / Floyd Build / HeapSort）
+    // =========================================================================
+    function getHeadAdjustCode() {
+      const cmpChild = isMax() ? '<' : '>';
+      const cmpStop = isMax() ? '>=' : '<=';
+      return [
+        `void HeadAdjust(ElemType A[], int k, int len) {`,
+        `    A[0] = A[k];                       // A[0] 暂存子树根结点`,
+        `    for (int i = 2 * k; i <= len; i *= 2) {`,
+        `        if (i < len && A[i] ${cmpChild} A[i + 1]) // 选出${betterWord()}子结点`,
+        `            i++;`,
+        `        if (A[0] ${cmpStop} A[i]) break;       // 满足堆性质，筛选结束`,
+        `        else {`,
+        `            A[k] = A[i];               // A[i] 调整到双亲结点上`,
+        `            k = i;                     // 继续向下筛选`,
+        `        }`,
+        `    }`,
+        `    A[k] = A[0];                       // 被筛选结点放入最终位置`,
+        `}`
+      ];
+    }
+
+    function getSiftUpCode() {
+      const cmp = isMax() ? '<' : '>';
+      return [
+        `void SiftUp(ElemType A[], int k) {`,
+        `    A[0] = A[k];                       // A[0] 暂存待上滤元素`,
+        `    int i = k / 2;                     // i 指向双亲结点 ⌊k/2⌋`,
+        `    while (i >= 1 && A[i] ${cmp} A[0]) {  // 双亲不满足堆性质则上浮`,
+        `        A[k] = A[i];                   // 双亲结点下移`,
+        `        k = i;`,
+        `        i = k / 2;                     // 继续向上比较`,
+        `    }`,
+        `    A[k] = A[0];                       // 放入最终位置`,
+        `}`
+      ];
+    }
+
+    function getHeapSortCode() {
+      return [
+        `void HeapSort(ElemType A[], int len) {`,
+        `    BuildHeap(A, len);                 // 阶段1：Floyd 原地建初始堆 O(n)`,
+        `    for (int i = len; i > 1; i--) {    // 阶段2：共 n-1 趟交换与下滤`,
+        `        Swap(A[1], A[i]);              // 堆顶与堆尾交换，固定有序区`,
+        `        HeadAdjust(A, 1, i - 1);       // 剩余 i-1 个元素重新下滤`,
+        `    }`,
+        `}`
+      ];
+    }
+
+    // 纯计算：对数组原地建堆并返回结果
+    function buildHeapPure(rawArr) {
+      const A = [null, ...rawArr];
+      const n = rawArr.length;
+      let comps = 0, moves = 0;
+      for (let k = Math.floor(n / 2); k >= 1; k--) {
+        let cur = k;
+        A[0] = A[cur]; moves++;
+        for (let i = 2 * cur; i <= n; i *= 2) {
+          if (i < n) {
+            comps++;
+            if (better(A[i + 1], A[i])) i++;
+          }
+          comps++;
+          if (betterOrEq(A[0], A[i])) break;
+          A[cur] = A[i]; moves++;
+          cur = i;
+        }
+        A[cur] = A[0]; moves++;
+      }
+      A[0] = null;
+      return { arr: A, comps, moves };
+    }
+
+    // 纯计算：逐个插入建堆（用于模块二对比）
+    function buildHeapByInsertPure(rawArr) {
+      const A = [null];
+      let comps = 0, moves = 0;
+      for (const val of rawArr) {
+        A.push(val);
+        let k = A.length - 1;
+        A[0] = A[k]; moves++;
+        let i = Math.floor(k / 2);
+        while (i >= 1) {
+          comps++;
+          if (better(A[0], A[i])) {
+            A[k] = A[i]; moves++;
+            k = i;
+            i = Math.floor(k / 2);
+          } else {
+            break;
+          }
+        }
+        A[k] = A[0]; moves++;
+      }
+      A[0] = null;
+      return { arr: A, comps, moves };
+    }
+
+    // 生成 HeadAdjust(A, k, len) 的步骤快照
+    function recordHeadAdjustSteps(A, k, len, steps, ctx) {
+      let cur = k;
+      A[0] = A[cur];
+      ctx.moves++;
+      steps.push({
+        arr: [...A],
+        hl: { self: cur, leafFrom: ctx.leafFrom },
+        codeType: 'down',
+        codeLine: 2,
+        comps: ctx.comps,
+        moves: ctx.moves,
+        compLog: [...ctx.compLog],
+        sortedFrom: ctx.sortedFrom,
+        pass: ctx.pass,
+        len,
+        buildI: ctx.buildI,
+        narration: `开始对下标 k=${cur} 执行下滤 HeadAdjust：将 A[${cur}]=${A[0]} 暂存到哨兵 A[0]。`
+      });
+
+      for (let i = 2 * cur; i <= len; i *= 2) {
+        if (i < len) {
+          ctx.comps++;
+          const rightBetter = better(A[i + 1], A[i]);
+          const chosenIdx = rightBetter ? i + 1 : i;
+          ctx.compLog.push(`#${ctx.comps}: 比较左右孩子 A[${i}]=${A[i]} 与 A[${i + 1}]=${A[i + 1]} → 选${betterWord()}者 A[${chosenIdx}]=${A[chosenIdx]}`);
+          steps.push({
+            arr: [...A],
+            hl: { self: cur, compare: [i, i + 1], leafFrom: ctx.leafFrom },
+            codeType: 'down',
+            codeLine: rightBetter ? 5 : 4,
+            comps: ctx.comps,
+            moves: ctx.moves,
+            compLog: [...ctx.compLog],
+            sortedFrom: ctx.sortedFrom,
+            pass: ctx.pass,
+            len,
+            buildI: ctx.buildI,
+            narration: `比较左右孩子 A[${i}]=${A[i]} 与 A[${i + 1}]=${A[i + 1]}（比较+1），${betterWord()}者为 A[${chosenIdx}]=${A[chosenIdx]}。`
+          });
+          if (rightBetter) i++;
+        }
+
+        ctx.comps++;
+        const stop = betterOrEq(A[0], A[i]);
+        ctx.compLog.push(`#${ctx.comps}: 比较哨兵 A[0]=${A[0]} 与子结点 A[${i}]=${A[i]} → ${stop ? '满足堆性质，结束' : '不满足，子结点上移'}`);
+        if (stop) {
+          steps.push({
+            arr: [...A],
+            hl: { self: cur, compare: [i], leafFrom: ctx.leafFrom },
+            codeType: 'down',
+            codeLine: 6,
+            comps: ctx.comps,
+            moves: ctx.moves,
+            compLog: [...ctx.compLog],
+            sortedFrom: ctx.sortedFrom,
+            pass: ctx.pass,
+            len,
+            buildI: ctx.buildI,
+            narration: `比较 A[0]=${A[0]} ${relSign()} A[${i}]=${A[i]}（比较+1），已满足${isMax() ? '大根堆' : '小根堆'}性质，break 结束下滤。`
+          });
+          break;
+        } else {
+          A[cur] = A[i];
+          ctx.moves++;
+          const prevCur = cur;
+          cur = i;
+          steps.push({
+            arr: [...A],
+            hl: { self: cur, swap: [prevCur, cur], leafFrom: ctx.leafFrom },
+            codeType: 'down',
+            codeLine: 8,
+            comps: ctx.comps,
+            moves: ctx.moves,
+            compLog: [...ctx.compLog],
+            sortedFrom: ctx.sortedFrom,
+            pass: ctx.pass,
+            len,
+            buildI: ctx.buildI,
+            narration: `A[0]=${A[0]} 不满足堆性质，将 A[${i}]=${A[i]} 上移到 A[${prevCur}]，k 移至 ${cur} 继续向下筛选。`
+          });
+        }
+      }
+
+      A[cur] = A[0];
+      ctx.moves++;
+      steps.push({
+        arr: [...A],
+        hl: { self: cur, leafFrom: ctx.leafFrom },
+        codeType: 'down',
+        codeLine: 12,
+        comps: ctx.comps,
+        moves: ctx.moves,
+        compLog: [...ctx.compLog],
+        sortedFrom: ctx.sortedFrom,
+        pass: ctx.pass,
+        len,
+        buildI: ctx.buildI,
+        narration: `下滤结束：将暂存的 A[0]=${A[0]} 写入最终位置 A[${cur}]。`
+      });
+      A[0] = null;
+    }
+
+    // 生成 SiftUp(A, k) 的步骤快照
+    function recordSiftUpSteps(A, k, steps, ctx) {
+      let cur = k;
+      A[0] = A[cur];
+      ctx.moves++;
+      steps.push({
+        arr: [...A],
+        hl: { self: cur },
+        codeType: 'up',
+        codeLine: 2,
+        comps: ctx.comps,
+        moves: ctx.moves,
+        narration: `开始对下标 k=${cur} 执行上滤 SiftUp：将 A[${cur}]=${A[0]} 暂存到哨兵 A[0]。`
+      });
+
+      let p = Math.floor(cur / 2);
+      while (p >= 1) {
+        ctx.comps++;
+        const needMove = better(A[0], A[p]);
+        steps.push({
+          arr: [...A],
+          hl: { self: cur, compare: [p] },
+          codeType: 'up',
+          codeLine: 4,
+          comps: ctx.comps,
+          moves: ctx.moves,
+          narration: `比较待上滤元素 A[0]=${A[0]} 与双亲 A[${p}]=${A[p]}（比较+1）：${needMove ? '需要继续上浮' : '已满足堆性质，停止上滤'}。`
+        });
+        if (!needMove) break;
+
+        A[cur] = A[p];
+        ctx.moves++;
+        const oldCur = cur;
+        cur = p;
+        p = Math.floor(cur / 2);
+        steps.push({
+          arr: [...A],
+          hl: { self: cur, swap: [oldCur, cur] },
+          codeType: 'up',
+          codeLine: 5,
+          comps: ctx.comps,
+          moves: ctx.moves,
+          narration: `将双亲 A[${cur}]=${A[oldCur]} 下移到 A[${oldCur}]，k 更新为 ${cur}。`
+        });
+      }
+
+      A[cur] = A[0];
+      ctx.moves++;
+      steps.push({
+        arr: [...A],
+        hl: { self: cur },
+        codeType: 'up',
+        codeLine: 9,
+        comps: ctx.comps,
+        moves: ctx.moves,
+        narration: `上滤完成：将 A[0]=${A[0]} 写入最终位置 A[${cur}]！`
+      });
+      A[0] = null;
+    }
+
+    // =========================================================================
+    // 3. 模块一控制器（双视图联动 + 插入 / 删顶 / 删任意 k）
+    // =========================================================================
+    const opsState = {
+      baseArr: [null],
+      steps: [],
+      idx: 0,
+      inspectIdx: null,
+      timer: null
+    };
+
+    function stopOpsPlay() {
+      if (opsState.timer) { clearInterval(opsState.timer); opsState.timer = null; }
+      const btn = document.getElementById('opsPlay');
+      btn.textContent = '▶ 自动播放';
+      btn.className = 'btn btn-green';
+    }
+
+    function initOpsClassic() {
+      stopOpsPlay();
+      const raw = [53, 17, 78, 9, 45, 65, 87, 32];
+      const built = buildHeapPure(raw);
+      opsState.baseArr = built.arr;
+      opsState.steps = [{
+        arr: [...built.arr],
+        hl: {},
+        codeType: 'down',
+        codeLine: 1,
+        comps: 0,
+        moves: 0,
+        narration: `当前已加载王道经典序列建成的${isMax() ? '大根堆' : '小根堆'}（共 8 个结点）。你可以悬停/点击任意结点检验堆不等式，或执行插入、删除堆顶、删除任意位置 k！`
+      }];
+      opsState.idx = 0;
+      opsState.inspectIdx = 2;
+      renderOps();
+    }
+
+    function opsDoInsert() {
+      stopOpsPlay();
+      const val = Number(document.getElementById('opsInsertVal').value);
+      if (Number.isNaN(val)) { showToast('请输入有效数字'); return; }
+      const curArr = [...opsState.steps[opsState.steps.length - 1].arr];
+      curArr[0] = null;
+      if (curArr.length - 1 >= 15) { showToast('为保证树形清晰，最多支持 15 个结点'); return; }
+
+      curArr.push(val);
+      const n = curArr.length - 1;
+      const steps = [{
+        arr: [...curArr],
+        hl: { self: n },
+        codeType: 'up',
+        codeLine: 1,
+        comps: 0,
+        moves: 0,
+        narration: `将新元素 ${val} 放入完全二叉树表尾 A[${n}]，准备执行上滤 SiftUp。`
+      }];
+      recordSiftUpSteps(curArr, n, steps, { comps: 0, moves: 0 });
+      opsState.baseArr = [...curArr];
+      opsState.steps = steps;
+      opsState.idx = 0;
+      opsState.inspectIdx = null;
+      renderOps();
+      showToast(`已生成插入 ${val} 的上滤演练（共 ${steps.length - 1} 步）`);
+    }
+
+    function opsDoDeleteAt(k) {
+      stopOpsPlay();
+      const curArr = [...opsState.steps[opsState.steps.length - 1].arr];
+      curArr[0] = null;
+      const n = curArr.length - 1;
+      if (n <= 1) { showToast('至少保留 1 个结点'); return; }
+      const deletedVal = curArr[k];
+      const tailVal = curArr[n];
+
+      const steps = [];
+      const ctx = { comps: 0, moves: 0, compLog: [], sortedFrom: n + 1 };
+
+      if (k === n) {
+        curArr.pop();
+        steps.push({
+          arr: [...curArr],
+          hl: {},
+          codeType: 'down',
+          codeLine: 1,
+          comps: 0,
+          moves: 0,
+          narration: `删除的是表尾结点 A[${k}]=${deletedVal}，直接移除即可，无需任何调整！`
+        });
+      } else {
+        curArr[k] = tailVal;
+        curArr.pop();
+        ctx.moves++;
+        const newLen = curArr.length - 1;
+        const parentIdx = Math.floor(k / 2);
+        const shouldUp = parentIdx >= 1 && better(curArr[k], curArr[parentIdx]);
+
+        steps.push({
+          arr: [...curArr],
+          hl: { self: k },
+          codeType: shouldUp ? 'up' : 'down',
+          codeLine: 1,
+          comps: 0,
+          moves: 1,
+          narration: `删除 A[${k}]=${deletedVal}：用堆尾元素 ${tailVal} 覆盖 A[${k}]，堆长减为 ${newLen}。${shouldUp ? `因新值 ${tailVal} 比双亲 A[${parentIdx}]=${curArr[parentIdx]} 更${betterWord()}，触发【向上调整 SiftUp】！` : `新值 ${tailVal} 满足与双亲的关系，触发【向下调整 HeadAdjust】！`}`
+        });
+
+        if (shouldUp) {
+          recordSiftUpSteps(curArr, k, steps, ctx);
+        } else {
+          recordHeadAdjustSteps(curArr, k, newLen, steps, ctx);
+        }
+      }
+
+      opsState.baseArr = [...curArr];
+      opsState.steps = steps;
+      opsState.idx = 0;
+      opsState.inspectIdx = null;
+      renderOps();
+    }
+
+    function updateOpsInspectBanner(arr, i) {
+      const el = document.getElementById('opsInspectBanner');
+      const n = arr.length - 1;
+      if (!i || i < 1 || i > n) {
+        el.innerHTML = `<strong>👆 联动检验：</strong>将鼠标悬停或点击上方任意结点，即可高亮其双亲 <span class="mono">⌊i/2⌋</span>、左孩子 <span class="mono">2i</span>、右孩子 <span class="mono">2i+1</span> 并实时检验堆性质。`;
+        return;
+      }
+      const p = Math.floor(i / 2), l = 2 * i, r = 2 * i + 1;
+      const parts = [];
+      if (p >= 1) parts.push(`双亲 A[${p}]=${arr[p]} ${relSign()} A[${i}]=${arr[i]} (${betterOrEq(arr[p], arr[i]) ? '✓' : '✗'})`);
+      else parts.push(`根结点（无双亲）`);
+      if (l <= n) parts.push(`左孩子 A[${i}]=${arr[i]} ${relSign()} A[${l}]=${arr[l]} (${betterOrEq(arr[i], arr[l]) ? '✓' : '✗'})`);
+      if (r <= n) parts.push(`右孩子 A[${i}]=${arr[i]} ${relSign()} A[${r}]=${arr[r]} (${betterOrEq(arr[i], arr[r]) ? '✓' : '✗'})`);
+      if (l > n) parts.push(`叶子结点（无左右孩子）`);
+      el.innerHTML = `<strong>🔍 当前选中 A[${i}] = ${arr[i]}：</strong>${parts.join(' ； ')}`;
+    }
+
+    function renderOps() {
+      const step = opsState.steps[opsState.idx];
+      const arr = step.arr;
+      const n = arr.length - 1;
+
+      // 更新删除 k 下拉框
+      const sel = document.getElementById('opsDelKSelect');
+      const prevK = Number(sel.value) || 2;
+      sel.innerHTML = Array.from({ length: n }, (_, idx) => `<option value="${idx + 1}">k=${idx + 1} (${arr[idx + 1]})</option>`).join('');
+      sel.value = Math.min(prevK, n);
+
+      // 合并悬停高亮与动画高亮
+      const hl = { ...step.hl };
+      if (opsState.inspectIdx && opsState.inspectIdx <= n && opsState.steps.length === 1) {
+        const i = opsState.inspectIdx;
+        hl.self = i;
+        if (Math.floor(i / 2) >= 1) hl.parent = Math.floor(i / 2);
+        if (2 * i <= n) hl.left = 2 * i;
+        if (2 * i + 1 <= n) hl.right = 2 * i + 1;
+      }
+
+      const onInspect = (i) => {
+        opsState.inspectIdx = i;
+        updateOpsInspectBanner(arr, i);
+        if (opsState.steps.length === 1) renderOps();
+      };
+
+      renderCompleteTreeSvg('opsTreeSvg', arr, { hl, onNodeHover: onInspect, onNodeClick: onInspect });
+      renderArrayStrip('opsArrayStrip', arr, { hl, onCellHover: onInspect, onCellClick: onInspect });
+      updateOpsInspectBanner(arr, opsState.inspectIdx);
+
+      // 代码面板
+      const lines = step.codeType === 'up' ? getSiftUpCode() : getHeadAdjustCode();
+      document.getElementById('opsCodeTitle').textContent = step.codeType === 'up'
+        ? 'SiftUp(ElemType A[], int k) — 上滤调整'
+        : 'HeadAdjust(ElemType A[], int k, int len) — 下滤调整';
+      document.getElementById('opsCodeBody').innerHTML = lines.map((ln, idx) => `
+        <div class="code-line ${idx + 1 === step.codeLine ? 'active' : ''}">
+          <span class="code-ln">${idx + 1}</span><span>${escapeHtml(ln)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('opsCompCount').textContent = step.comps;
+      document.getElementById('opsMoveCount').textContent = step.moves;
+      document.getElementById('opsNarration').innerHTML = `<strong>单步解说：</strong>${step.narration}`;
+
+      const maxIdx = opsState.steps.length - 1;
+      document.getElementById('opsStepBadge').textContent = `步骤 ${opsState.idx} / ${maxIdx}`;
+      document.getElementById('opsPrev').disabled = opsState.idx <= 0;
+      document.getElementById('opsNext').disabled = opsState.idx >= maxIdx;
+      const range = document.getElementById('opsRange');
+      range.max = maxIdx;
+      range.value = opsState.idx;
+    }
+
+    // =========================================================================
+    // 4. 模块二控制器（Floyd 原地建堆 vs 逐个插入建堆）
+    // =========================================================================
+    const buildState = {
+      raw: [53, 17, 78, 9, 45, 65, 87, 32],
+      steps: [],
+      idx: 0,
+      timer: null
+    };
+
+    function stopBuildPlay() {
+      if (buildState.timer) { clearInterval(buildState.timer); buildState.timer = null; }
+      const btn = document.getElementById('buildPlay');
+      btn.textContent = '▶ 自动播放';
+      btn.className = 'btn btn-green';
+    }
+
+    function runBuildSimulation() {
+      stopBuildPlay();
+      const raw = buildState.raw;
+      const n = raw.length;
+      const leafFrom = Math.floor(n / 2) + 1;
+      const A = [null, ...raw];
+      const steps = [];
+      const ctx = { comps: 0, moves: 0, compLog: [], leafFrom, sortedFrom: n + 1, buildI: Math.floor(n / 2) };
+
+      steps.push({
+        arr: [...A],
+        hl: { leafFrom },
+        comps: 0,
+        moves: 0,
+        compLog: [],
+        buildI: Math.floor(n / 2),
+        narration: `初始无序数组共 n=${n} 个元素。下标 ${leafFrom}..${n} 为叶子结点（灰底），天然已是合法的单结点堆；Floyd 算法从最后一个非叶结点 i = ⌊${n}/2⌋ = ${Math.floor(n / 2)} 开始倒序下滤！`
+      });
+
+      for (let i = Math.floor(n / 2); i >= 1; i--) {
+        ctx.buildI = i;
+        recordHeadAdjustSteps(A, i, n, steps, ctx);
+      }
+
+      steps.push({
+        arr: [...A],
+        hl: {},
+        comps: ctx.comps,
+        moves: ctx.moves,
+        compLog: [...ctx.compLog],
+        buildI: 0,
+        narration: `🎉 Floyd 原地建堆完成！最终${isMax() ? '大根堆' : '小根堆'}为 [${A.slice(1).join(', ')}]，总计关键字比较 ${ctx.comps} 次，元素赋值 ${ctx.moves} 次。`
+      });
+
+      buildState.steps = steps;
+      buildState.idx = 0;
+
+      // 同步计算对比面板（Floyd vs 逐个插入）
+      const floydRes = buildHeapPure(raw);
+      const insRes = buildHeapByInsertPure(raw);
+      document.getElementById('cmpFloydArr').textContent = `[ ${floydRes.arr.slice(1).join(', ')} ]`;
+      document.getElementById('cmpFloydStats').textContent = `总比较：${floydRes.comps} 次 · 总赋值：${floydRes.moves} 次`;
+      document.getElementById('cmpInsertArr').textContent = `[ ${insRes.arr.slice(1).join(', ')} ]`;
+      document.getElementById('cmpInsertStats').textContent = `总比较：${insRes.comps} 次 · 总赋值：${insRes.moves} 次`;
+
+      const same = floydRes.arr.slice(1).join(',') === insRes.arr.slice(1).join(',');
+      const pill = document.getElementById('buildSameDiffPill');
+      pill.textContent = same ? '两法结果相同' : '两法结果不同（堆不唯一！）';
+      pill.className = same ? 'pill pill-green' : 'pill pill-accent';
+
+      renderBuild();
+    }
+
+    function renderBuild() {
+      const step = buildState.steps[buildState.idx];
+      renderCompleteTreeSvg('buildTreeSvg', step.arr, { hl: step.hl });
+      renderArrayStrip('buildArrayStrip', step.arr, { hl: step.hl });
+
+      document.getElementById('buildCursorBadge').textContent = step.buildI > 0 ? `当前 i = ${step.buildI}` : '建堆完成 ✓';
+      document.getElementById('buildNarration').innerHTML = `<strong>Floyd 建堆解说：</strong>${step.narration}`;
+      document.getElementById('buildCompCount').textContent = step.comps;
+      document.getElementById('buildMoveCount').textContent = step.moves;
+
+      const logEl = document.getElementById('buildCompLog');
+      if (step.compLog.length === 0) {
+        logEl.innerHTML = `<div class="log-item">尚未发生关键字比较</div>`;
+      } else {
+        logEl.innerHTML = step.compLog.map((t, i) => `<div class="log-item ${i === step.compLog.length - 1 ? 'latest' : ''}">${t}</div>`).join('');
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      const maxIdx = buildState.steps.length - 1;
+      document.getElementById('buildStepBadge').textContent = `步骤 ${buildState.idx} / ${maxIdx}`;
+      document.getElementById('buildPrev').disabled = buildState.idx <= 0;
+      document.getElementById('buildNext').disabled = buildState.idx >= maxIdx;
+      const range = document.getElementById('buildRange');
+      range.max = maxIdx;
+      range.value = buildState.idx;
+    }
+
+    // =========================================================================
+    // 5. 模块三控制器（堆排序全过程）
+    // =========================================================================
+    const sortState = {
+      raw: [53, 17, 78, 9, 45, 65, 87, 32],
+      steps: [],
+      idx: 0,
+      timer: null
+    };
+
+    function stopSortPlay() {
+      if (sortState.timer) { clearInterval(sortState.timer); sortState.timer = null; }
+      const btn = document.getElementById('sortPlay');
+      btn.textContent = '▶ 自动播放';
+      btn.className = 'btn btn-green';
+    }
+
+    function runSortSimulation() {
+      stopSortPlay();
+      const raw = sortState.raw;
+      const n = raw.length;
+      const A = [null, ...raw];
+      const steps = [];
+      const ctx = { comps: 0, moves: 0, swaps: 0, compLog: [], sortedFrom: n + 1, pass: 0 };
+
+      steps.push({
+        arr: [...A],
+        hl: {},
+        sortedFrom: n + 1,
+        pass: 0,
+        len: n,
+        comps: 0,
+        swaps: 0,
+        codeLine: 2,
+        phase: '阶段 1：建初始堆',
+        narration: `准备对 [${raw.join(', ')}] 执行堆排序。先通过 Floyd 原地建堆建立初始${isMax() ? '大根堆' : '小根堆'}。`
+      });
+
+      // 阶段 1：建初始堆（直接记录每一步下滤）
+      for (let i = Math.floor(n / 2); i >= 1; i--) {
+        let cur = i;
+        A[0] = A[cur];
+        for (let j = 2 * cur; j <= n; j *= 2) {
+          if (j < n) { ctx.comps++; if (better(A[j + 1], A[j])) j++; }
+          ctx.comps++;
+          if (betterOrEq(A[0], A[j])) break;
+          A[cur] = A[j];
+          cur = j;
+        }
+        A[cur] = A[0];
+        A[0] = null;
+        steps.push({
+          arr: [...A],
+          hl: { self: cur },
+          sortedFrom: n + 1,
+          pass: 0,
+          len: n,
+          comps: ctx.comps,
+          swaps: 0,
+          codeLine: 2,
+          phase: '阶段 1：建初始堆',
+          narration: `建堆进度：完成以 i=${i} 为根的子树下滤，当前数组：[${A.slice(1).join(', ')}]。`
+        });
+      }
+
+      // 阶段 2：n-1 趟交换堆顶与堆尾并下滤
+      for (let i = n; i > 1; i--) {
+        ctx.pass++;
+        ctx.swaps++;
+        const topVal = A[1], tailVal = A[i];
+        [A[1], A[i]] = [A[i], A[1]];
+        ctx.sortedFrom = i;
+
+        steps.push({
+          arr: [...A],
+          hl: { swap: [1, i] },
+          sortedFrom: i,
+          pass: ctx.pass,
+          len: i - 1,
+          comps: ctx.comps,
+          swaps: ctx.swaps,
+          codeLine: 4,
+          phase: `阶段 2：第 ${ctx.pass} 趟排序`,
+          narration: `第 ${ctx.pass} 趟：交换堆顶 A[1]=${topVal} 与堆尾 A[${i}]=${tailVal}！${extremeWord()} ${topVal} 已固定在右侧有序区 A[${i}]。`
+        });
+
+        // 对剩余 1..i-1 下滤
+        let cur = 1;
+        const remLen = i - 1;
+        A[0] = A[1];
+        for (let j = 2 * cur; j <= remLen; j *= 2) {
+          if (j < remLen) { ctx.comps++; if (better(A[j + 1], A[j])) j++; }
+          ctx.comps++;
+          if (betterOrEq(A[0], A[j])) break;
+          A[cur] = A[j];
+          cur = j;
+        }
+        A[cur] = A[0];
+        A[0] = null;
+
+        steps.push({
+          arr: [...A],
+          hl: { self: cur },
+          sortedFrom: i,
+          pass: ctx.pass,
+          len: remLen,
+          comps: ctx.comps,
+          swaps: ctx.swaps,
+          codeLine: 5,
+          phase: `阶段 2：第 ${ctx.pass} 趟下滤`,
+          narration: `对剩余堆区 A[1..${remLen}] 执行 HeadAdjust(A, 1, ${remLen})，恢复${isMax() ? '大根堆' : '小根堆'}性质，新堆顶为 ${A[1]}。`
+        });
+      }
+
+      steps.push({
+        arr: [...A],
+        hl: {},
+        sortedFrom: 1,
+        pass: n - 1,
+        len: 0,
+        comps: ctx.comps,
+        swaps: ctx.swaps,
+        codeLine: 6,
+        phase: '排序完成 ✓',
+        narration: `🎉 堆排序全部完成！借助${isMax() ? '大根堆' : '小根堆'}得到严格【${isMax() ? '升序' : '降序'}】序列：[${A.slice(1).join(', ')}]。`
+      });
+
+      sortState.steps = steps;
+      sortState.idx = 0;
+      renderSort();
+    }
+
+    function renderSort() {
+      const step = sortState.steps[sortState.idx];
+      document.getElementById('sortRulePill').textContent = isMax()
+        ? '当前大根堆 → 最终排为【升序】'
+        : '当前小根堆 → 最终排为【降序】';
+      document.getElementById('sortRuleReason').textContent = isMax()
+        ? '每趟把堆顶最大值换到堆尾 len，固定在右侧有序区'
+        : '每趟把堆顶最小值换到堆尾 len，固定在右侧有序区';
+
+      renderCompleteTreeSvg('sortTreeSvg', step.arr, { hl: step.hl, sortedFrom: step.sortedFrom });
+      renderArrayStrip('sortArrayStrip', step.arr, { hl: step.hl, sortedFrom: step.sortedFrom });
+
+      document.getElementById('sortPhaseBadge').textContent = step.phase;
+      document.getElementById('sortPassLen').textContent = step.pass === 0 ? `建堆中 / len=${step.len}` : `第 ${step.pass} 趟 / len=${step.len}`;
+      document.getElementById('sortCompSwap').textContent = `${step.comps} / ${step.swaps}`;
+      document.getElementById('sortNarration').innerHTML = `<strong>堆排序解说：</strong>${step.narration}`;
+
+      const lines = getHeapSortCode();
+      document.getElementById('sortCodeBody').innerHTML = lines.map((ln, idx) => `
+        <div class="code-line ${idx + 1 === step.codeLine ? 'active' : ''}">
+          <span class="code-ln">${idx + 1}</span><span>${escapeHtml(ln)}</span>
+        </div>
+      `).join('');
+
+      const maxIdx = sortState.steps.length - 1;
+      document.getElementById('sortStepBadge').textContent = `步骤 ${sortState.idx} / ${maxIdx}`;
+      document.getElementById('sortPrev').disabled = sortState.idx <= 0;
+      document.getElementById('sortNext').disabled = sortState.idx >= maxIdx;
+      const range = document.getElementById('sortRange');
+      range.max = maxIdx;
+      range.value = sortState.idx;
+    }
+
+    // =========================================================================
+    // 6. 模块四控制器（堆 vs BST 诊断实验室 + 408 真题自测）
+    // =========================================================================
+    const DIAG_PRESETS = {
+      maxheap: { map: { 1: 87, 2: 78, 3: 65, 4: 45, 5: 32, 6: 53, 7: 17 } },
+      minheap: { map: { 1: 9, 2: 17, 3: 32, 4: 45, 5: 53, 6: 65, 7: 78 } },
+      bst:     { map: { 1: 50, 2: 30, 3: 70, 4: 20, 5: 40, 6: 60, 7: 80 } },
+      miracle: { map: { 1: 2, 2: 1 } },
+      skewtrap:{ map: { 1: 3, 2: 2, 4: 1 } } // 缺少 3 号位，非完全二叉树！
+    };
+
+    const diagState = {
+      presetKey: 'maxheap',
+      nodeMap: { ...DIAG_PRESETS.maxheap.map },
+      editingIdx: null
+    };
+
+    function diagnoseTree(nodeMap) {
+      const indices = Object.keys(nodeMap).map(Number).sort((a, b) => a - b);
+      const n = indices.length;
+
+      // 1. 是否完全二叉树：下标必须严格为 1..n 无空洞
+      let isComplete = true;
+      let missingSlot = null;
+      for (let i = 1; i <= n; i++) {
+        if (!(i in nodeMap)) { isComplete = false; missingSlot = i; break; }
+      }
+
+      // 2. 大根堆 & 小根堆检查
+      let maxViol = null, minViol = null;
+      for (const i of indices) {
+        for (const ch of [2 * i, 2 * i + 1]) {
+          if (ch in nodeMap) {
+            if (nodeMap[i] < nodeMap[ch] && !maxViol) maxViol = `A[${i}]=${nodeMap[i]} < A[${ch}]=${nodeMap[ch]}`;
+            if (nodeMap[i] > nodeMap[ch] && !minViol) minViol = `A[${i}]=${nodeMap[i]} > A[${ch}]=${nodeMap[ch]}`;
+          }
+        }
+      }
+      const isMaxHeap = isComplete && !maxViol;
+      const isMinHeap = isComplete && !minViol;
+
+      // 3. BST 检查（递归上下界）
+      let bstViol = null;
+      function checkBst(i, low, high) {
+        if (!(i in nodeMap)) return;
+        const v = nodeMap[i];
+        if (v <= low || v >= high) {
+          if (!bstViol) bstViol = `结点 A[${i}]=${v} 违背 BST 全局区间 (${low === -Infinity ? '-∞' : low}, ${high === Infinity ? '+∞' : high})`;
+          return;
+        }
+        checkBst(2 * i, low, v);
+        checkBst(2 * i + 1, v, high);
+      }
+      if (1 in nodeMap) checkBst(1, -Infinity, Infinity);
+      const isBst = !bstViol;
+
+      return { isComplete, missingSlot, isMaxHeap, maxViol, isMinHeap, minViol, isBst, bstViol };
+    }
+
+    function renderDiagLab() {
+      const map = diagState.nodeMap;
+      const res = diagnoseTree(map);
+      const indices = Object.keys(map).map(Number).sort((a, b) => a - b);
+
+      // 绘制 SVG（支持空洞标红虚线圆）
+      const svg = document.getElementById('diagTreeSvg');
+      let edges = '', nodes = '';
+
+      indices.forEach(i => {
+        const p = getHeapNodePos(i, 540);
+        [2 * i, 2 * i + 1].forEach(ch => {
+          if (ch in map) {
+            const cp = getHeapNodePos(ch, 540);
+            edges += `<line x1="${p.x}" y1="${p.y}" x2="${cp.x}" y2="${cp.y}" stroke="#94a3b8" stroke-width="2.2" />`;
+          }
+        });
+      });
+
+      // 若存在完全二叉树空洞，画出红色虚线占位圆提示
+      if (!res.isComplete && res.missingSlot) {
+        const mp = getHeapNodePos(res.missingSlot, 540);
+        const pp = getHeapNodePos(Math.floor(res.missingSlot / 2), 540);
+        edges += `<line x1="${pp.x}" y1="${pp.y}" x2="${mp.x}" y2="${mp.y}" stroke="#fca5a5" stroke-width="2" stroke-dasharray="4 4" />`;
+        nodes += `
+          <g>
+            <circle cx="${mp.x}" cy="${mp.y}" r="20" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="${mp.x}" y="${mp.y + 4}" text-anchor="middle" fill="#dc2626" font-size="10.5" font-weight="700" class="mono">缺#${res.missingSlot}</text>
+          </g>
+        `;
+      }
+
+      indices.forEach(i => {
+        const p = getHeapNodePos(i, 540);
+        const isEditing = diagState.editingIdx === i;
+        nodes += `
+          <g class="diag-node-g" data-idx="${i}" style="cursor:pointer;">
+            <circle cx="${p.x}" cy="${p.y}" r="22" fill="${isEditing ? '#fffbeb' : '#ffffff'}" stroke="${isEditing ? '#d97706' : '#334155'}" stroke-width="${isEditing ? 3 : 2.3}" />
+            <text x="${p.x}" y="${p.y + 5}" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800" class="mono">${map[i]}</text>
+            <rect x="${p.x + 12}" y="${p.y - 27}" width="18" height="15" rx="7.5" fill="#334155" stroke="#fff" stroke-width="1.5" />
+            <text x="${p.x + 21}" y="${p.y - 16.5}" text-anchor="middle" fill="#fff" font-size="9" font-weight="700" class="mono">${i}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = edges + nodes;
+      svg.querySelectorAll('.diag-node-g').forEach(g => {
+        g.addEventListener('click', () => {
+          const idx = Number(g.dataset.idx);
+          diagState.editingIdx = idx;
+          document.getElementById('diagEditIdxLabel').textContent = `#${idx}`;
+          document.getElementById('diagEditInput').value = map[idx];
+          document.getElementById('diagInlineEditor').classList.add('show');
+          renderDiagLab();
+        });
+      });
+
+      // 4 项诊断徽章
+      const items = [
+        { name: '完全二叉树', ok: res.isComplete },
+        { name: '大根堆 (Max-Heap)', ok: res.isMaxHeap },
+        { name: '小根堆 (Min-Heap)', ok: res.isMinHeap },
+        { name: '二叉查找树 (BST)', ok: res.isBst }
+      ];
+      document.getElementById('diagBadges').innerHTML = items.map(it => `
+        <div class="diag-badge ${it.ok ? 'pass' : 'fail'}">
+          <span>${it.name}</span>
+          <span>${it.ok ? '✓ 是' : '✗ 否'}</span>
+        </div>
+      `).join('');
+
+      // 诊断详情说明
+      const reasons = [];
+      if (!res.isComplete) reasons.push(`• <strong>非完全二叉树</strong>：缺少编号 #${res.missingSlot} 位置的结点，因此<strong>一定不是大根堆也不是小根堆</strong>（即使满足父>子）。`);
+      else reasons.push(`• <strong>完全二叉树</strong>：结点编号 1..${indices.length} 连续无空洞。`);
+
+      if (res.isMaxHeap) reasons.push(`• <strong>大根堆成立</strong>：所有父结点均 ≥ 其孩子结点。`);
+      else if (res.isComplete) reasons.push(`• <strong>非大根堆</strong>：违规处 ${res.maxViol}。`);
+
+      if (res.isMinHeap) reasons.push(`• <strong>小根堆成立</strong>：所有父结点均 ≤ 其孩子结点。`);
+      else if (res.isComplete) reasons.push(`• <strong>非小根堆</strong>：违规处 ${res.minViol}。`);
+
+      if (res.isBst) reasons.push(`• <strong>BST 成立</strong>：满足全局“左小右大”。`);
+      else reasons.push(`• <strong>非 BST</strong>：${res.bstViol}。`);
+
+      document.getElementById('diagDetailBox').innerHTML = reasons.join('<br />');
+    }
+
+    // 5 道 408 风格自测题
+    const QUIZ_DATA = [
+      {
+        q: '1. 【408 经典】对关键字序列 (53, 17, 78, 9, 45, 65, 87, 32) 使用 Floyd 原地建堆法建立大根堆，得到的初始大根堆序列是（  ）。',
+        opts: [
+          'A. (87, 45, 78, 32, 17, 65, 53, 9)',
+          'B. (87, 78, 53, 45, 32, 65, 17, 9)',
+          'C. (87, 53, 78, 32, 45, 65, 17, 9)',
+          'D. (87, 45, 78, 9, 17, 65, 53, 32)'
+        ],
+        ans: 0,
+        exp: '【解析】从 i=4(值9) 倒序下滤：i=4 时 9 与 32 交换；i=3(78) 满足不变；i=2(17) 与 45 交换；i=1(53) 先与 87 交换，再与 78 交换，最终得 (87, 45, 78, 32, 17, 65, 53, 9)。可在模块二点击「王道经典」单步验证！'
+      },
+      {
+        q: '2. 【408 建堆比较次数】向一个初始为空的大根堆中逐个插入关键字，与直接对 n 个关键字执行 Floyd 原地建堆相比，两者的时间复杂度分别为（  ）。',
+        opts: [
+          'A. O(n) 和 O(n log n)',
+          'B. O(n log n) 和 O(n)',
+          'C. 均为 O(n log n)',
+          'D. 均为 O(n)'
+        ],
+        ans: 1,
+        exp: '【解析】逐个插入建堆最坏每次上滤 log i，总复杂度 O(n log n)；Floyd 自底向上原地建堆经等比级数求和证明总比较次数不超过 4n，时间复杂度严格为 O(n)。'
+      },
+      {
+        q: '3. 【408 高频 Top-K】要从 100 万个无序整数中找出最大的 10 个数，采用堆结构实现的最优方案是（  ）。',
+        opts: [
+          'A. 建立大小为 10 的大根堆',
+          'B. 建立大小为 10 的小根堆',
+          'C. 建立大小为 100 万的大根堆',
+          'D. 建立大小为 100 万的小根堆'
+        ],
+        ans: 1,
+        exp: '【解析】口诀“前 K 大用小根堆”：用大小为 10 的小根堆维护当前最大的 10 个数，堆顶是这 10 个数里最小的“门槛”，新数大于堆顶就替换并下滤，空间 O(K)、时间 O(n log K)。'
+      },
+      {
+        q: '4. 【删除任意结点】在大根堆 A[1..n] 中删除任意位置 k (1 < k < n) 的结点时，用堆尾 A[n] 覆盖 A[k] 后，接下来应执行（  ）。',
+        opts: [
+          'A. 只需向下调整 (HeadAdjust)',
+          'B. 只需向上调整 (SiftUp)',
+          'C. 根据 A[k] 与双亲 A[⌊k/2⌋] 的大小关系，决定向上调整或向下调整',
+          'D. 必须重新对整棵树执行 Floyd 建堆'
+        ],
+        ans: 2,
+        exp: '【解析】堆尾元素 A[n] 可能比 A[k] 的双亲还大（需要上滤），也可能比 A[k] 的孩子小（需要下滤），因此必须视情况向上或向下调整。可在模块一亲自测试！'
+      },
+      {
+        q: '5. 【堆与 BST 辨析】在关键字互不相等的前提下，一棵既是大根堆又是二叉查找树 (BST) 的二叉树，其结点数最多为（  ）。',
+        opts: [
+          'A. 1 个',
+          'B. 2 个',
+          'C. 3 个',
+          'D. 任意多个（只要是左斜单链）'
+        ],
+        ans: 1,
+        exp: '【解析】大根堆要求完全二叉树且父≥右子，BST 要求父<右子，故树中不能有任何右孩子。若结点数 ≥ 3，完全二叉树必然出现编号 3（根的右孩子），产生矛盾。3 结点左斜单链不是完全二叉树，因此最多 2 个结点（如 [2, 1]）。'
+      }
+    ];
+
+    const quizAnswers = new Array(QUIZ_DATA.length).fill(null);
+
+    function renderQuiz() {
+      const box = document.getElementById('quizContainer');
+      box.innerHTML = QUIZ_DATA.map((item, qIdx) => {
+        const picked = quizAnswers[qIdx];
+        const answered = picked !== null;
+        return `
+          <div class="quiz-card">
+            <p class="quiz-q">${item.q}</p>
+            <div class="quiz-opts">
+              ${item.opts.map((opt, oIdx) => {
+                let cls = '';
+                if (answered) {
+                  if (oIdx === item.ans) cls = 'opt-correct';
+                  else if (oIdx === picked) cls = 'opt-wrong';
+                }
+                return `<button class="quiz-opt-btn ${cls}" data-q="${qIdx}" data-o="${oIdx}" ${answered ? 'disabled' : ''}>${opt}</button>`;
+              }).join('')}
+            </div>
+            <div class="quiz-explain ${answered ? 'show' : ''}">
+              <strong>${picked === item.ans ? '✓ 回答正确！' : '✗ 回答错误。'}</strong> ${item.exp}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const q = Number(btn.dataset.q), o = Number(btn.dataset.o);
+          if (quizAnswers[q] !== null) return;
+          quizAnswers[q] = o;
+          renderQuiz();
+        });
+      });
+
+      const done = quizAnswers.filter(x => x !== null).length;
+      const ok = quizAnswers.filter((x, i) => x === QUIZ_DATA[i].ans).length;
+      document.getElementById('quizScoreBadge').textContent = `得分：${ok} / ${QUIZ_DATA.length}（已答 ${done} 题）`;
+    }
+
+    // =========================================================================
+    // 7. 全局事件绑定与初始化
+    // =========================================================================
+    function switchGlobalMode(mode) {
+      app.mode = mode;
+      document.body.setAttribute('data-mode', mode);
+      document.getElementById('brandBadge').textContent = mode === 'max' ? 'MAX' : 'MIN';
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      initOpsClassic();
+      runBuildSimulation();
+      runSortSimulation();
+      showToast(`已切换为「${mode === 'max' ? '大根堆 (Max-Heap)' : '小根堆 (Min-Heap)'}」模式`);
+    }
+
+    function bindEvents() {
+      // 全局模式切换
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchGlobalMode(btn.dataset.mode));
+      });
+
+      // 4 大模块 Tab 切换
+      document.querySelectorAll('#mainTabs .tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopOpsPlay(); stopBuildPlay(); stopSortPlay();
+          app.activeTab = btn.dataset.tab;
+          document.querySelectorAll('#mainTabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${app.activeTab}`));
+        });
+      });
+
+      // 模块一事件
+      document.getElementById('btnOpsInsert').addEventListener('click', opsDoInsert);
+      document.getElementById('btnOpsDelTop').addEventListener('click', () => opsDoDeleteAt(1));
+      document.getElementById('btnOpsDelK').addEventListener('click', () => {
+        const k = Number(document.getElementById('opsDelKSelect').value);
+        opsDoDeleteAt(k);
+      });
+      document.getElementById('btnOpsClassic').addEventListener('click', initOpsClassic);
+      document.getElementById('btnOpsRandom').addEventListener('click', () => {
+        stopOpsPlay();
+        const raw = Array.from({ length: 8 }, () => Math.floor(Math.random() * 89) + 10);
+        const built = buildHeapPure(raw);
+        opsState.baseArr = built.arr;
+        opsState.steps = [{
+          arr: [...built.arr], hl: {}, codeType: 'down', codeLine: 1, comps: 0, moves: 0,
+          narration: `已随机生成 8 个元素并建成${isMax() ? '大根堆' : '小根堆'}！`
+        }];
+        opsState.idx = 0;
+        opsState.inspectIdx = 1;
+        renderOps();
+      });
+
+      document.getElementById('opsReset').addEventListener('click', () => { stopOpsPlay(); opsState.idx = 0; renderOps(); });
+      document.getElementById('opsPrev').addEventListener('click', () => { stopOpsPlay(); if (opsState.idx > 0) { opsState.idx--; renderOps(); } });
+      document.getElementById('opsNext').addEventListener('click', () => { stopOpsPlay(); if (opsState.idx < opsState.steps.length - 1) { opsState.idx++; renderOps(); } });
+      document.getElementById('opsRange').addEventListener('input', (e) => { stopOpsPlay(); opsState.idx = Number(e.target.value); renderOps(); });
+      document.getElementById('opsPlay').addEventListener('click', () => {
+        if (opsState.timer) { stopOpsPlay(); return; }
+        if (opsState.idx >= opsState.steps.length - 1) opsState.idx = 0;
+        const btn = document.getElementById('opsPlay');
+        btn.textContent = '⏸ 暂停'; btn.className = 'btn btn-accent';
+        opsState.timer = setInterval(() => {
+          if (opsState.idx < opsState.steps.length - 1) { opsState.idx++; renderOps(); }
+          else stopOpsPlay();
+        }, 850);
+      });
+
+      // 模块二事件
+      document.getElementById('btnBuildApply').addEventListener('click', () => {
+        const nums = document.getElementById('buildInput').value.split(/[\s,，]+/).map(Number).filter(x => !Number.isNaN(x));
+        if (nums.length < 3 || nums.length > 15) { showToast('请输入 3 到 15 个有效数字'); return; }
+        buildState.raw = nums;
+        runBuildSimulation();
+      });
+      document.querySelectorAll('[data-bpreset]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.bpreset;
+          if (k === 'wangdao') buildState.raw = [53, 17, 78, 9, 45, 65, 87, 32];
+          else if (k === 'asc') buildState.raw = [10, 20, 30, 40, 50, 60, 70];
+          else if (k === 'desc') buildState.raw = [70, 60, 50, 40, 30, 20, 10];
+          else buildState.raw = Array.from({ length: 9 }, () => Math.floor(Math.random() * 89) + 10);
+          document.getElementById('buildInput').value = buildState.raw.join(', ');
+          runBuildSimulation();
+        });
+      });
+      document.getElementById('buildReset').addEventListener('click', () => { stopBuildPlay(); buildState.idx = 0; renderBuild(); });
+      document.getElementById('buildPrev').addEventListener('click', () => { stopBuildPlay(); if (buildState.idx > 0) { buildState.idx--; renderBuild(); } });
+      document.getElementById('buildNext').addEventListener('click', () => { stopBuildPlay(); if (buildState.idx < buildState.steps.length - 1) { buildState.idx++; renderBuild(); } });
+      document.getElementById('buildRange').addEventListener('input', (e) => { stopBuildPlay(); buildState.idx = Number(e.target.value); renderBuild(); });
+      document.getElementById('buildPlay').addEventListener('click', () => {
+        if (buildState.timer) { stopBuildPlay(); return; }
+        if (buildState.idx >= buildState.steps.length - 1) buildState.idx = 0;
+        const btn = document.getElementById('buildPlay');
+        btn.textContent = '⏸ 暂停'; btn.className = 'btn btn-accent';
+        buildState.timer = setInterval(() => {
+          if (buildState.idx < buildState.steps.length - 1) { buildState.idx++; renderBuild(); }
+          else stopBuildPlay();
+        }, 780);
+      });
+
+      // 模块三事件
+      document.getElementById('btnSortClassic').addEventListener('click', () => {
+        sortState.raw = [53, 17, 78, 9, 45, 65, 87, 32];
+        runSortSimulation();
+      });
+      document.getElementById('btnSortRandom').addEventListener('click', () => {
+        sortState.raw = Array.from({ length: 8 }, () => Math.floor(Math.random() * 89) + 10);
+        runSortSimulation();
+      });
+      document.getElementById('sortReset').addEventListener('click', () => { stopSortPlay(); sortState.idx = 0; renderSort(); });
+      document.getElementById('sortPrev').addEventListener('click', () => { stopSortPlay(); if (sortState.idx > 0) { sortState.idx--; renderSort(); } });
+      document.getElementById('sortNext').addEventListener('click', () => { stopSortPlay(); if (sortState.idx < sortState.steps.length - 1) { sortState.idx++; renderSort(); } });
+      document.getElementById('sortRange').addEventListener('input', (e) => { stopSortPlay(); sortState.idx = Number(e.target.value); renderSort(); });
+      document.getElementById('sortPlay').addEventListener('click', () => {
+        if (sortState.timer) { stopSortPlay(); return; }
+        if (sortState.idx >= sortState.steps.length - 1) sortState.idx = 0;
+        const btn = document.getElementById('sortPlay');
+        btn.textContent = '⏸ 暂停'; btn.className = 'btn btn-accent';
+        sortState.timer = setInterval(() => {
+          if (sortState.idx < sortState.steps.length - 1) { sortState.idx++; renderSort(); }
+          else stopSortPlay();
+        }, 780);
+      });
+
+      // 模块四事件
+      document.querySelectorAll('#diagPresetBtns button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          diagState.presetKey = btn.dataset.dpreset;
+          diagState.nodeMap = { ...DIAG_PRESETS[diagState.presetKey].map };
+          diagState.editingIdx = null;
+          document.getElementById('diagInlineEditor').classList.remove('show');
+          document.querySelectorAll('#diagPresetBtns button').forEach(b => b.className = b === btn ? 'btn btn-accent' : 'btn');
+          renderDiagLab();
+        });
+      });
+      document.getElementById('diagEditSave').addEventListener('click', () => {
+        const v = Number(document.getElementById('diagEditInput').value);
+        if (!Number.isNaN(v) && diagState.editingIdx !== null) {
+          diagState.nodeMap[diagState.editingIdx] = v;
+        }
+        diagState.editingIdx = null;
+        document.getElementById('diagInlineEditor').classList.remove('show');
+        renderDiagLab();
+      });
+      document.getElementById('diagEditCancel').addEventListener('click', () => {
+        diagState.editingIdx = null;
+        document.getElementById('diagInlineEditor').classList.remove('show');
+        renderDiagLab();
+      });
+      document.getElementById('diagAddNode').addEventListener('click', () => {
+        const keys = Object.keys(diagState.nodeMap).map(Number);
+        const nextIdx = keys.length ? Math.max(...keys) + 1 : 1;
+        if (nextIdx > 15) { showToast('最多支持 15 个结点'); return; }
+        diagState.nodeMap[nextIdx] = Math.floor(Math.random() * 50) + 10;
+        renderDiagLab();
+      });
+      document.getElementById('diagDelNode').addEventListener('click', () => {
+        const keys = Object.keys(diagState.nodeMap).map(Number);
+        if (keys.length <= 1) { showToast('至少保留 1 个结点'); return; }
+        delete diagState.nodeMap[Math.max(...keys)];
+        renderDiagLab();
+      });
+
+      document.getElementById('quizResetBtn').addEventListener('click', () => {
+        quizAnswers.fill(null);
+        renderQuiz();
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      initOpsClassic();
+      runBuildSimulation();
+      runSortSimulation();
+      renderDiagLab();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
