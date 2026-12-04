@@ -2362,6 +2362,15 @@
       document.getElementById('opsRange').addEventListener('input', (e) => { stopOpsPlay(); opsState.idx = Number(e.target.value); renderOps(); });
       document.getElementById('opsPlay').addEventListener('click', () => {
         if (opsState.timer) { stopOpsPlay(); return; }
+        // 初始视图只有 1 帧静态快照，直接播会立刻判定结束；此时自动生成一次插入演示
+        if (opsState.steps.length <= 1) {
+          showToast('当前是静态视图，已自动为你播放一次「插入」演示');
+          opsDoInsert();
+        }
+        if (opsState.steps.length <= 1) {
+          showToast('暂无可播放的动画，请先执行插入或删除操作');
+          return;
+        }
         if (opsState.idx >= opsState.steps.length - 1) opsState.idx = 0;
         const btn = document.getElementById('opsPlay');
         btn.textContent = '⏸ 暂停'; btn.className = 'btn btn-accent';
