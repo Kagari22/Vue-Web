@@ -145,6 +145,7 @@ export default {
         { name: 'KMP 算法可视化', url: '/visual/kmp.html', note: '匹配过程 + next/nextval 手算 + 自测', category: '算法可视化' },
         { name: '拓扑排序实验室', url: '/visual/topological-sort.html', note: 'Kahn + DFS 逆拓扑 + 唯一性实验', category: '算法可视化' },
         { name: '大根堆与小根堆实验室', url: '/visual/heap-lab.html', note: '建堆 / 堆排序 / 堆 vs BST 诊断', category: '算法可视化' },
+        { name: 'B树与B+树实验室', url: '/visual/btree-lab.html', note: '阶数可调 / 分裂合并 / 叶子链表对比', category: '算法可视化' },
       ],
     }
   },

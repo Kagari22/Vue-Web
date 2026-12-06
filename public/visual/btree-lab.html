@@ -1,0 +1,1758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B树与B+树可视化教学实验室</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .canvas-grid {
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .svg-grab { cursor: grab; }
+    .svg-grab:active { cursor: grabbing; }
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+    .node-pulse { animation: pulseRing 1.1s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- 顶部导航栏 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- 品牌与标题 -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 flex items-center justify-center text-white font-bold shadow-sm text-sm">
+          B+
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">B树与B+树可视化教学实验室</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">数据结构 &amp; 数据库索引原理交互式对比演示</p>
+        </div>
+      </div>
+
+      <!-- 模式切换 + 阶数选择 + 约束公式 -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <!-- 视图模式 -->
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-medium">
+          <button id="modeCompare" onclick="setViewMode('compare')" class="px-2.5 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition">同屏对比</button>
+          <button id="modeBTree" onclick="setViewMode('btree')" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">仅看 B树</button>
+          <button id="modeBPlus" onclick="setViewMode('bplustree')" class="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">仅看 B+树</button>
+        </div>
+
+        <!-- 阶数 m 选择 -->
+        <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-xl border border-slate-200 text-xs">
+          <span class="text-slate-600 font-medium">阶数 m =</span>
+          <select id="orderSelect" onchange="changeOrder(Number(this.value))" class="bg-white border border-slate-300 rounded-lg px-2 py-1 font-semibold text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="3">3 阶</option>
+            <option value="4" selected>4 阶</option>
+            <option value="5">5 阶</option>
+          </select>
+        </div>
+
+        <!-- 当前阶数约束徽章 -->
+        <div id="constraintBadges" class="hidden xl:flex items-center gap-1.5 text-xs">
+          <!-- 动态填充 -->
+        </div>
+
+        <!-- 考点速查开关 -->
+        <button onclick="toggleCheatSheet()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition flex items-center gap-1.5">
+          <span>📚</span>
+          <span>核心考点速查</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 操作控制栏 -->
+  <section class="bg-white border-b border-slate-200">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-col gap-2.5">
+      <!-- 第一行：核心操作输入框 -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <!-- 插入 -->
+        <div class="flex items-center gap-1.5 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
+          <input id="insertInput" type="text" placeholder="如: 10, 20, 30" class="w-32 sm:w-40 px-2.5 py-1.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" onkeydown="if(event.key==='Enter') handleInsert()" />
+          <button onclick="handleInsert()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-medium rounded-lg shadow-sm transition">插入</button>
+          <button onclick="handleRandomInsert()" class="px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-medium rounded-lg transition" title="随机插入一个未存在的整数">随机 +1</button>
+        </div>
+
+        <!-- 删除 -->
+        <div class="flex items-center gap-1.5 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
+          <input id="deleteInput" type="number" placeholder="待删键值" class="w-24 sm:w-28 px-2.5 py-1.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500" onkeydown="if(event.key==='Enter') handleDelete()" />
+          <button onclick="handleDelete()" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-medium rounded-lg shadow-sm transition">删除</button>
+        </div>
+
+        <!-- 精确查找 -->
+        <div class="flex items-center gap-1.5 bg-slate-50 p-1.5 rounded-xl border border-slate-200">
+          <input id="searchInput" type="number" placeholder="查找目标" class="w-24 sm:w-28 px-2.5 py-1.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500" onkeydown="if(event.key==='Enter') handleSearch()" />
+          <button onclick="handleSearch()" class="px-3 py-1.5 bg-amber-500 hover:bg-amber-600 text-white text-xs sm:text-sm font-medium rounded-lg shadow-sm transition">精确查找</button>
+        </div>
+
+        <!-- 范围查询 -->
+        <div class="flex items-center gap-1.5 bg-teal-50/70 p-1.5 rounded-xl border border-teal-200">
+          <span class="text-xs font-semibold text-teal-800 pl-1">区间 [</span>
+          <input id="rangeL" type="number" value="20" class="w-16 px-2 py-1.5 text-xs sm:text-sm bg-white border border-teal-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 text-center" onkeydown="if(event.key==='Enter') handleRangeQuery()" />
+          <span class="text-xs font-semibold text-teal-800">,</span>
+          <input id="rangeR" type="number" value="60" class="w-16 px-2 py-1.5 text-xs sm:text-sm bg-white border border-teal-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 text-center" onkeydown="if(event.key==='Enter') handleRangeQuery()" />
+          <span class="text-xs font-semibold text-teal-800">]</span>
+          <button onclick="handleRangeQuery()" class="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-medium rounded-lg shadow-sm transition">范围查询</button>
+        </div>
+
+        <!-- 经典教学预设 -->
+        <div class="flex flex-wrap items-center gap-1.5 ml-auto">
+          <button onclick="loadPreset('seq')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg border border-slate-200 transition">顺序递增(10~90)</button>
+          <button onclick="loadPreset('classic')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg border border-slate-200 transition">经典综合序列</button>
+          <button onclick="resetAll()" class="px-2.5 py-1.5 bg-white hover:bg-rose-50 text-rose-600 text-xs font-medium rounded-lg border border-rose-200 transition">一键重置</button>
+        </div>
+      </div>
+
+      <!-- 消息提示条（替代 alert） -->
+      <div id="toastBanner" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between border">
+        <span id="toastText"></span>
+        <button onclick="hideToast()" class="ml-3 opacity-70 hover:opacity-100 font-bold">✕</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 分步播放与原理讲解条 -->
+  <section class="bg-slate-900 text-slate-100 border-b border-slate-800">
+    <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-col lg:flex-row lg:items-center gap-3">
+      <!-- 播放控制按钮组 -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button onclick="stepPrev()" id="btnPrev" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 rounded-lg text-xs font-medium border border-slate-700 transition">⏮ 上一步</button>
+        <button onclick="togglePlay()" id="btnPlay" class="px-3.5 py-1.5 bg-indigo-500 hover:bg-indigo-400 rounded-lg text-xs font-semibold text-white shadow-sm transition min-w-[80px]">▶ 播放</button>
+        <button onclick="stepNext()" id="btnNext" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 rounded-lg text-xs font-medium border border-slate-700 transition">下一步 ⏭</button>
+        <button onclick="jumpToEnd()" id="btnEnd" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-40 rounded-lg text-xs font-medium border border-slate-700 transition">末步 ⏩</button>
+
+        <span id="stepCounter" class="text-xs font-mono bg-slate-800 px-2.5 py-1.5 rounded-lg border border-slate-700 text-indigo-300">步骤 0 / 0</span>
+
+        <div class="flex items-center gap-1.5 ml-1 text-xs text-slate-300">
+          <span>速度</span>
+          <input id="speedSlider" type="range" min="150" max="1500" step="50" value="700" class="w-20 accent-indigo-400 cursor-pointer" oninput="updateSpeedLabel()" />
+          <span id="speedLabel" class="font-mono text-slate-400 w-10">0.7s</span>
+        </div>
+      </div>
+
+      <!-- 实时中文步骤解说栏 -->
+      <div class="flex-1 grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
+        <div id="descBTreeBox" class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 flex items-start gap-2">
+          <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-bold shrink-0">B树</span>
+          <p id="descBTree" class="text-slate-200 leading-relaxed">等待操作：请点击上方「插入」「范围查询」或选择预设序列开始演示。</p>
+        </div>
+        <div id="descBPlusBox" class="bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2 flex items-start gap-2">
+          <span class="px-1.5 py-0.5 rounded bg-teal-500/20 text-teal-300 font-bold shrink-0">B+树</span>
+          <p id="descBPlus" class="text-slate-200 leading-relaxed">等待操作：B+树所有真实数据均存放在叶子结点，并通过顺序链表相连。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 主可视化画布区域 -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 flex flex-col gap-3">
+    <!-- 状态图例条 -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-white rounded-xl border border-slate-200 text-xs text-slate-600 shadow-sm">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <span class="font-semibold text-slate-800">状态图例：</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 border border-amber-600"></span>查找/比较中</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-400 border border-emerald-600"></span>命中/范围结果</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-400 border border-rose-600"></span>溢出/分裂/下溢</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-400 border border-indigo-600"></span>新插入/上移键</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 bg-teal-500 inline-block"></span>B+树叶子顺序链表</span>
+      </div>
+      <div class="text-slate-400 hidden sm:block">提示：画布支持鼠标拖拽平移、滚轮缩放</div>
+    </div>
+
+    <!-- 双树 / 单树网格 -->
+    <div id="canvasGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-[460px]">
+      <!-- B树 面板 -->
+      <div id="panelBTree" class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-h-[440px]">
+        <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">B树 (B-Tree)</h2>
+            <span id="metaBTree" class="text-xs text-slate-500 font-mono">树高: 0 | 结点: 0</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="ioBTree" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold font-mono">模拟 I/O: 0 次</span>
+            <div class="inline-flex rounded-lg border border-slate-200 bg-white overflow-hidden text-xs">
+              <button onclick="zoomCanvas('btree', 0.85)" class="px-2 py-1 hover:bg-slate-100" title="缩小">－</button>
+              <button onclick="fitCanvas('btree')" class="px-2 py-1 hover:bg-slate-100 border-x border-slate-200" title="居中适配">适配</button>
+              <button onclick="zoomCanvas('btree', 1.15)" class="px-2 py-1 hover:bg-slate-100" title="放大">＋</button>
+            </div>
+          </div>
+        </div>
+        <div class="relative flex-1 canvas-grid overflow-hidden" id="containerBTree">
+          <svg id="svgBTree" class="w-full h-full min-h-[380px] svg-grab select-none"></svg>
+          <div id="emptyBTree" class="absolute inset-0 flex items-center justify-center pointer-events-none text-slate-400 text-sm">
+            空树 —— 请插入关键字或选择预设序列
+          </div>
+        </div>
+      </div>
+
+      <!-- B+树 面板 -->
+      <div id="panelBPlus" class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden min-h-[440px]">
+        <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+            <h2 class="font-bold text-slate-800 text-sm sm:text-base">B+树 (B+ Tree)</h2>
+            <span id="metaBPlus" class="text-xs text-slate-500 font-mono">树高: 0 | 结点: 0</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="ioBPlus" class="px-2.5 py-1 rounded-lg bg-teal-50 border border-teal-200 text-teal-800 text-xs font-semibold font-mono">模拟 I/O: 0 次</span>
+            <div class="inline-flex rounded-lg border border-slate-200 bg-white overflow-hidden text-xs">
+              <button onclick="zoomCanvas('bplustree', 0.85)" class="px-2 py-1 hover:bg-slate-100" title="缩小">－</button>
+              <button onclick="fitCanvas('bplustree')" class="px-2 py-1 hover:bg-slate-100 border-x border-slate-200" title="居中适配">适配</button>
+              <button onclick="zoomCanvas('bplustree', 1.15)" class="px-2 py-1 hover:bg-slate-100" title="放大">＋</button>
+            </div>
+          </div>
+        </div>
+        <div class="relative flex-1 canvas-grid overflow-hidden" id="containerBPlus">
+          <svg id="svgBPlus" class="w-full h-full min-h-[380px] svg-grab select-none"></svg>
+          <div id="emptyBPlus" class="absolute inset-0 flex items-center justify-center pointer-events-none text-slate-400 text-sm">
+            空树 —— 请插入关键字或选择预设序列
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 可折叠：B树 vs B+树 核心考点速查卡片 -->
+    <section id="cheatSheet" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all">
+      <div class="px-4 py-3 bg-gradient-to-r from-indigo-50 via-white to-teal-50 border-b border-slate-200 flex items-center justify-between cursor-pointer" onclick="toggleCheatSheet()">
+        <div class="flex items-center gap-2">
+          <span class="text-base">📚</span>
+          <h3 class="font-bold text-slate-800 text-sm sm:text-base">B树 vs B+树 核心考点速查卡片（数据结构 / 考研 / MySQL InnoDB）</h3>
+        </div>
+        <span id="cheatSheetArrow" class="text-xs font-semibold text-indigo-600">收起 ▲</span>
+      </div>
+      <div id="cheatSheetBody" class="p-4 overflow-x-auto">
+        <table class="w-full text-xs sm:text-sm text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th class="py-2.5 px-3 font-semibold w-36">对比维度</th>
+              <th class="py-2.5 px-3 font-semibold text-indigo-700 w-1/3">B树 (B-Tree)</th>
+              <th class="py-2.5 px-3 font-semibold text-teal-700 w-1/3">B+树 (B+ Tree)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-semibold text-slate-900">数据存放位置</td>
+              <td class="py-2.5 px-3">关键字与数据记录<strong>分散存放在所有结点</strong>（内部结点和叶结点都有），每个关键字只出现一次。</td>
+              <td class="py-2.5 px-3"><strong>所有真实数据均存放在叶子结点</strong>；内部结点仅存索引键（路标），叶子结点通过指针连成有序链表。</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-semibold text-slate-900">溢出分裂机制</td>
+              <td class="py-2.5 px-3">结点满 <span class="font-mono font-semibold">m</span> 个键时，中间键<strong>直接上移</strong>到父结点（原结点不再保留该键）。</td>
+              <td class="py-2.5 px-3">叶子分裂时，右叶首键<strong>复制一份上移</strong>到父结点（原键仍留在叶子中）；内部结点分裂则同 B树直接上移。</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-semibold text-slate-900">单点查找稳定性</td>
+              <td class="py-2.5 px-3">可在内部结点<strong>提前命中</strong>（最好 <span class="font-mono font-semibold">O(1)</span>），但不同关键字查找耗时波动较大。</td>
+              <td class="py-2.5 px-3">每次查找<strong>必须到达叶子结点</strong>，路径长度恒等于树高 <span class="font-mono font-semibold">h</span>，查询性能非常稳定。</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-semibold text-slate-900">范围查询效率</td>
+              <td class="py-2.5 px-3">需做中序遍历，在父子层级间<strong>反复上下跳转</strong>，磁盘随机 I/O 较多。</td>
+              <td class="py-2.5 px-3">先从根定位到左端点 <span class="font-mono font-semibold">L</span>，再沿<strong>叶子顺序链表一路向右扫描</strong>至 <span class="font-mono font-semibold">&gt; R</span>，极度高效。</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3 font-semibold text-slate-900">单页扇出与树高<br><span class="text-[11px] font-normal text-slate-500">(InnoDB 为何选 B+树)</span></td>
+              <td class="py-2.5 px-3">内部结点要存完整数据行，单页（16KB）能存的指针少，扇出小、树更高。</td>
+              <td class="py-2.5 px-3">内部结点只存键+指针，单页可存上千个索引项，<strong>扇出极大、树高极低</strong>（千万级数据通常仅 3~4 层，3~4 次磁盘 I/O）。</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+          <strong>📌 口径差异提示（考研党必看）：</strong>
+          本实验室采用<strong>主流数据库与国外经典教材（CLRS / MySQL InnoDB）口径</strong>：B+树内部结点中 <span class="font-mono font-semibold">k</span> 个索引键对应 <span class="font-mono font-semibold">k+1</span> 棵子树（分隔键为右子树最小键，与 B树分支数一致，便于直接同屏对比）。国内部分考研教材（如严蔚敏版）定义 B+树内部结点为“<span class="font-mono font-semibold">k</span> 个键对应 <span class="font-mono font-semibold">k</span> 棵子树（每个键为对应子树的最大值）”，做选择题时请注意题目所属口径。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. 全局状态与配置
+    // =========================================================================
+    let ORDER = 4; // 默认 4 阶
+    let viewMode = 'compare'; // 'compare' | 'btree' | 'bplustree'
+    let currentKeys = []; // 当前树中已插入的有序唯一键集合（用于切换阶数时重建）
+
+    let btree = null;
+    let bplustree = null;
+
+    // 动画时间轴状态
+    let timeline = []; // [{ btreeSnap, bplusSnap }]
+    let currentStepIdx = -1;
+    let isPlaying = false;
+    let playTimer = null;
+    let playDelay = 700;
+
+    // 画布平移与缩放状态
+    const viewState = {
+      btree: { x: 0, y: 0, scale: 1, dragging: false, startX: 0, startY: 0 },
+      bplustree: { x: 0, y: 0, scale: 1, dragging: false, startX: 0, startY: 0 }
+    };
+
+    // 节点唯一 ID 生成器
+    let globalNodeId = 1;
+    function nextNodeId() { return 'n_' + (globalNodeId++); }
+
+    // =========================================================================
+    // 2. B树 (B-Tree) 完整严谨实现（带微步骤快照录制）
+    // =========================================================================
+    class BTreeNode {
+      constructor(isLeaf = true) {
+        this.id = nextNodeId();
+        this.isLeaf = isLeaf;
+        this.keys = [];
+        this.children = [];
+      }
+    }
+
+    class BTree {
+      constructor(m) {
+        this.m = m;
+        this.maxKeys = m - 1;
+        this.minKeys = Math.ceil(m / 2) - 1;
+        this.root = null;
+      }
+
+      // 深拷贝整棵树用于快照
+      cloneTree(node = this.root) {
+        if (!node) return null;
+        return {
+          id: node.id,
+          isLeaf: node.isLeaf,
+          keys: [...node.keys],
+          children: node.children.map(c => this.cloneTree(c))
+        };
+      }
+
+      makeSnap(desc, highlights = {}, ioCount = 0) {
+        return {
+          tree: this.cloneTree(),
+          desc,
+          highlights, // { nodeId: 'search'|'hit'|'overflow'|'new', keyHighlights: { 'nodeId:keyVal': status } }
+          ioCount
+        };
+      }
+
+      exists(key) {
+        let curr = this.root;
+        while (curr) {
+          let i = 0;
+          while (i < curr.keys.length && key > curr.keys[i]) i++;
+          if (i < curr.keys.length && key === curr.keys[i]) return true;
+          if (curr.isLeaf) return false;
+          curr = curr.children[i];
+        }
+        return false;
+      }
+
+      // 插入并录制微步骤
+      insertWithSteps(key) {
+        const steps = [];
+        let io = 0;
+
+        if (!this.root) {
+          this.root = new BTreeNode(true);
+          this.root.keys.push(key);
+          io = 1;
+          steps.push(this.makeSnap(
+            `树为空，创建根结点并插入关键字 ${key}。`,
+            { [this.root.id]: 'new', keyHighlights: { [`${this.root.id}:${key}`]: 'new' } },
+            io
+          ));
+          return steps;
+        }
+
+        // 查找插入叶结点并记录路径
+        const path = [];
+        let curr = this.root;
+        while (!curr.isLeaf) {
+          io++;
+          path.push(curr);
+          let i = 0;
+          while (i < curr.keys.length && key > curr.keys[i]) i++;
+          steps.push(this.makeSnap(
+            `[插入 ${key}] 访问内部结点 [${curr.keys.join(', ')}]，比较后沿第 ${i + 1} 个指针向下。`,
+            { [curr.id]: 'search' },
+            io
+          ));
+          curr = curr.children[i];
+        }
+
+        io++;
+        // 在叶结点插入
+        let pos = 0;
+        while (pos < curr.keys.length && curr.keys[pos] < key) pos++;
+        curr.keys.splice(pos, 0, key);
+
+        if (curr.keys.length <= this.maxKeys) {
+          steps.push(this.makeSnap(
+            `[插入 ${key}] 放入叶结点 [${curr.keys.join(', ')}]，关键字数 ${curr.keys.length} ≤ ${this.maxKeys}，未溢出，插入完成。`,
+            { [curr.id]: 'new', keyHighlights: { [`${curr.id}:${key}`]: 'new' } },
+            io
+          ));
+          return steps;
+        }
+
+        // 溢出处理：自底向上递归分裂
+        while (curr.keys.length > this.maxKeys) {
+          const mid = Math.floor(this.m / 2);
+          const upKey = curr.keys[mid];
+          steps.push(this.makeSnap(
+            `[溢出] 结点 [${curr.keys.join(', ')}] 关键字数达到 m=${this.m}！取中间键 ${upKey} 准备上移并分裂。`,
+            { [curr.id]: 'overflow', keyHighlights: { [`${curr.id}:${upKey}`]: 'new' } },
+            io
+          ));
+
+          const right = new BTreeNode(curr.isLeaf);
+          right.keys = curr.keys.splice(mid + 1);
+          curr.keys.pop(); // 移除 upKey
+          if (!curr.isLeaf) {
+            right.children = curr.children.splice(mid + 1);
+          }
+
+          if (path.length === 0) {
+            // 根结点分裂，树高 +1
+            const newRoot = new BTreeNode(false);
+            newRoot.keys = [upKey];
+            newRoot.children = [curr, right];
+            this.root = newRoot;
+            io++;
+            steps.push(this.makeSnap(
+              `[根分裂] 中间键 ${upKey} 上移成为新根，左右分裂为 [${curr.keys.join(', ')}] 与 [${right.keys.join(', ')}]，树高 +1。`,
+              { [newRoot.id]: 'new', [curr.id]: 'hit', [right.id]: 'hit', keyHighlights: { [`${newRoot.id}:${upKey}`]: 'new' } },
+              io
+            ));
+            break;
+          } else {
+            const parent = path.pop();
+            const childIdx = parent.children.indexOf(curr);
+            parent.keys.splice(childIdx, 0, upKey);
+            parent.children.splice(childIdx + 1, 0, right);
+            io++;
+            steps.push(this.makeSnap(
+              `[分裂上移] 中间键 ${upKey} 上移至父结点 [${parent.keys.join(', ')}]，原结点分裂为 [${curr.keys.join(', ')}] 与 [${right.keys.join(', ')}]。`,
+              { [parent.id]: parent.keys.length > this.maxKeys ? 'overflow' : 'new', [curr.id]: 'hit', [right.id]: 'hit', keyHighlights: { [`${parent.id}:${upKey}`]: 'new' } },
+              io
+            ));
+            curr = parent;
+          }
+        }
+        return steps;
+      }
+
+      // 精确查找
+      searchWithSteps(key) {
+        const steps = [];
+        let io = 0;
+        let curr = this.root;
+
+        while (curr) {
+          io++;
+          let i = 0;
+          while (i < curr.keys.length && key > curr.keys[i]) i++;
+          if (i < curr.keys.length && key === curr.keys[i]) {
+            const loc = curr.isLeaf ? '叶结点' : '内部结点（提前命中！）';
+            steps.push(this.makeSnap(
+              `[查找 ${key}] 在${loc} [${curr.keys.join(', ')}] 中命中目标 ${key}！共访问 ${io} 个结点。`,
+              { [curr.id]: 'hit', keyHighlights: { [`${curr.id}:${key}`]: 'hit' } },
+              io
+            ));
+            return steps;
+          }
+          steps.push(this.makeSnap(
+            `[查找 ${key}] 访问结点 [${curr.keys.join(', ')}]，未命中，${curr.isLeaf ? '已达叶结点，查找失败。' : `沿第 ${i + 1} 个子树向下。`}`,
+            { [curr.id]: curr.isLeaf ? 'overflow' : 'search' },
+            io
+          ));
+          if (curr.isLeaf) break;
+          curr = curr.children[i];
+        }
+        return steps;
+      }
+
+      // 范围查询 [L, R]（中序遍历，在层级间上下跳转）
+      rangeQueryWithSteps(L, R) {
+        const steps = [];
+        let io = 0;
+        const found = [];
+        const hitKeys = {};
+
+        const traverse = (node) => {
+          if (!node) return;
+          io++;
+          steps.push(this.makeSnap(
+            `[范围查询 ${L}~${R}] 访问结点 [${node.keys.join(', ')}]（当前已找到: ${found.length ? found.join(', ') : '无'}）。`,
+            { [node.id]: 'search', keyHighlights: { ...hitKeys } },
+            io
+          ));
+
+          for (let i = 0; i < node.keys.length; i++) {
+            const k = node.keys[i];
+            if (!node.isLeaf && k > L) {
+              traverse(node.children[i]);
+              // 回溯到当前内部结点（模拟上下跳转）
+              io++;
+              steps.push(this.makeSnap(
+                `[回溯跳转] 从子树返回内部结点 [${node.keys.join(', ')}]，继续检查关键字 ${k}。`,
+                { [node.id]: 'search', keyHighlights: { ...hitKeys } },
+                io
+              ));
+            }
+            if (k >= L && k <= R) {
+              found.push(k);
+              hitKeys[`${node.id}:${k}`] = 'hit';
+              steps.push(this.makeSnap(
+                `[命中] 关键字 ${k} ∈ [${L}, ${R}]，加入结果集：[${found.join(', ')}]。`,
+                { [node.id]: 'hit', keyHighlights: { ...hitKeys } },
+                io
+              ));
+            }
+            if (k > R) return;
+          }
+          if (!node.isLeaf && node.keys[node.keys.length - 1] < R) {
+            traverse(node.children[node.keys.length]);
+          }
+        };
+
+        if (this.root) traverse(this.root);
+        steps.push(this.makeSnap(
+          `[范围查询完成] 结果：[${found.length ? found.join(', ') : '空'}]。B树需在多层间上下跳转，共模拟 I/O ${io} 次。`,
+          { keyHighlights: { ...hitKeys } },
+          io
+        ));
+        return steps;
+      }
+
+      // 删除并录制微步骤
+      deleteWithSteps(key) {
+        const steps = [];
+        let io = 0;
+        if (!this.root) return steps;
+
+        // 查找目标结点及路径
+        const path = []; // [{ node, idx }]
+        let curr = this.root;
+        let foundIdx = -1;
+
+        while (curr) {
+          io++;
+          let i = 0;
+          while (i < curr.keys.length && key > curr.keys[i]) i++;
+          if (i < curr.keys.length && key === curr.keys[i]) {
+            foundIdx = i;
+            steps.push(this.makeSnap(
+              `[删除 ${key}] 在结点 [${curr.keys.join(', ')}] 找到目标关键字 ${key}。`,
+              { [curr.id]: 'hit', keyHighlights: { [`${curr.id}:${key}`]: 'overflow' } },
+              io
+            ));
+            break;
+          }
+          if (curr.isLeaf) {
+            steps.push(this.makeSnap(
+              `[删除 ${key}] 到达叶结点 [${curr.keys.join(', ')}]，未找到关键字 ${key}。`,
+              { [curr.id]: 'overflow' },
+              io
+            ));
+            return steps;
+          }
+          steps.push(this.makeSnap(
+            `[删除 ${key}] 访问内部结点 [${curr.keys.join(', ')}]，沿第 ${i + 1} 个指针向下查找。`,
+            { [curr.id]: 'search' },
+            io
+          ));
+          path.push({ node: curr, childIdx: i });
+          curr = curr.children[i];
+        }
+
+        // 若目标在内部结点，用前驱（左子树最大键）替换并转为删除叶结点
+        if (!curr.isLeaf) {
+          const targetNode = curr;
+          path.push({ node: curr, childIdx: foundIdx });
+          curr = curr.children[foundIdx];
+          while (!curr.isLeaf) {
+            io++;
+            const lastChildIdx = curr.children.length - 1;
+            path.push({ node: curr, childIdx: lastChildIdx });
+            curr = curr.children[lastChildIdx];
+          }
+          io++;
+          const pred = curr.keys[curr.keys.length - 1];
+          targetNode.keys[foundIdx] = pred;
+          curr.keys.pop();
+          steps.push(this.makeSnap(
+            `[前驱替换] ${key} 位于内部结点，用其左子树最大键（前驱）${pred} 替换，并从叶结点删除 ${pred}。`,
+            { [targetNode.id]: 'new', [curr.id]: curr.keys.length < this.minKeys ? 'overflow' : 'hit', keyHighlights: { [`${targetNode.id}:${pred}`]: 'new' } },
+            io
+          ));
+        } else {
+          curr.keys.splice(foundIdx, 1);
+          steps.push(this.makeSnap(
+            `[删除叶键] 从叶结点直接移除 ${key}，剩余 [${curr.keys.join(', ') || '空'}]。`,
+            { [curr.id]: (curr !== this.root && curr.keys.length < this.minKeys) ? 'overflow' : 'hit' },
+            io
+          ));
+        }
+
+        // 自底向上修复下溢
+        while (curr !== this.root && curr.keys.length < this.minKeys) {
+          const { node: parent, childIdx } = path.pop();
+          const leftSib = childIdx > 0 ? parent.children[childIdx - 1] : null;
+          const rightSib = childIdx < parent.children.length - 1 ? parent.children[childIdx + 1] : null;
+
+          if (leftSib && leftSib.keys.length > this.minKeys) {
+            // 向左兄弟借位
+            const sep = parent.keys[childIdx - 1];
+            const borrowed = leftSib.keys.pop();
+            parent.keys[childIdx - 1] = borrowed;
+            curr.keys.unshift(sep);
+            if (!curr.isLeaf) curr.children.unshift(leftSib.children.pop());
+            io++;
+            steps.push(this.makeSnap(
+              `[向左借位] 结点下溢！父结点分隔键 ${sep} 下移，左兄弟最大键 ${borrowed} 上移补位。`,
+              { [curr.id]: 'hit', [leftSib.id]: 'hit', [parent.id]: 'new', keyHighlights: { [`${parent.id}:${borrowed}`]: 'new', [`${curr.id}:${sep}`]: 'new' } },
+              io
+            ));
+            break;
+          } else if (rightSib && rightSib.keys.length > this.minKeys) {
+            // 向右兄弟借位
+            const sep = parent.keys[childIdx];
+            const borrowed = rightSib.keys.shift();
+            parent.keys[childIdx] = borrowed;
+            curr.keys.push(sep);
+            if (!curr.isLeaf) curr.children.push(rightSib.children.shift());
+            io++;
+            steps.push(this.makeSnap(
+              `[向右借位] 结点下溢！父结点分隔键 ${sep} 下移，右兄弟最小键 ${borrowed} 上移补位。`,
+              { [curr.id]: 'hit', [rightSib.id]: 'hit', [parent.id]: 'new', keyHighlights: { [`${parent.id}:${borrowed}`]: 'new', [`${curr.id}:${sep}`]: 'new' } },
+              io
+            ));
+            break;
+          } else {
+            // 兄弟均不够借，执行合并
+            io++;
+            if (leftSib) {
+              const sep = parent.keys.splice(childIdx - 1, 1)[0];
+              leftSib.keys.push(sep, ...curr.keys);
+              if (!curr.isLeaf) leftSib.children.push(...curr.children);
+              parent.children.splice(childIdx, 1);
+              steps.push(this.makeSnap(
+                `[结点合并] 兄弟均无多余键，将父分隔键 ${sep} 与当前结点合并入左兄弟 [${leftSib.keys.join(', ')}]。`,
+                { [leftSib.id]: 'new', [parent.id]: (parent !== this.root && parent.keys.length < this.minKeys) ? 'overflow' : 'search' },
+                io
+              ));
+            } else {
+              const sep = parent.keys.splice(childIdx, 1)[0];
+              curr.keys.push(sep, ...rightSib.keys);
+              if (!curr.isLeaf) curr.children.push(...rightSib.children);
+              parent.children.splice(childIdx + 1, 1);
+              steps.push(this.makeSnap(
+                `[结点合并] 兄弟均无多余键，将父分隔键 ${sep} 与右兄弟合并为 [${curr.keys.join(', ')}]。`,
+                { [curr.id]: 'new', [parent.id]: (parent !== this.root && parent.keys.length < this.minKeys) ? 'overflow' : 'search' },
+                io
+              ));
+            }
+            curr = parent;
+          }
+        }
+
+        // 检查根结点是否变空
+        if (this.root && this.root.keys.length === 0) {
+          if (!this.root.isLeaf) {
+            this.root = this.root.children[0];
+            steps.push(this.makeSnap(
+              `[树高 -1] 原根结点已空，其唯一子结点 [${this.root.keys.join(', ')}] 成为新根。`,
+              { [this.root.id]: 'new' },
+              io
+            ));
+          } else {
+            this.root = null;
+            steps.push(this.makeSnap(`树中所有关键字已清空。`, {}, io));
+          }
+        }
+        return steps;
+      }
+    }
+
+    // =========================================================================
+    // 3. B+树 (B+ Tree) 完整严谨实现（叶子顺序链表 + 复制上移）
+    // =========================================================================
+    class BPlusNode {
+      constructor(isLeaf = true) {
+        this.id = nextNodeId();
+        this.isLeaf = isLeaf;
+        this.keys = [];
+        this.children = [];
+        this.next = null; // 叶子顺序链表指针
+      }
+    }
+
+    class BPlusTree {
+      constructor(m) {
+        this.m = m;
+        this.maxKeys = m - 1;
+        this.minKeys = Math.ceil(m / 2) - 1;
+        this.root = null;
+      }
+
+      cloneTree(node = this.root) {
+        if (!node) return null;
+        return {
+          id: node.id,
+          isLeaf: node.isLeaf,
+          keys: [...node.keys],
+          nextId: node.next ? node.next.id : null,
+          children: node.children.map(c => this.cloneTree(c))
+        };
+      }
+
+      makeSnap(desc, highlights = {}, ioCount = 0, activeLeafLinks = []) {
+        return {
+          tree: this.cloneTree(),
+          desc,
+          highlights,
+          ioCount,
+          activeLeafLinks // ['leafIdA->leafIdB']
+        };
+      }
+
+      exists(key) {
+        let curr = this.root;
+        while (curr && !curr.isLeaf) {
+          let i = 0;
+          while (i < curr.keys.length && key >= curr.keys[i]) i++;
+          curr = curr.children[i];
+        }
+        return curr ? curr.keys.includes(key) : false;
+      }
+
+      // 插入并录制微步骤
+      insertWithSteps(key) {
+        const steps = [];
+        let io = 0;
+
+        if (!this.root) {
+          this.root = new BPlusNode(true);
+          this.root.keys.push(key);
+          io = 1;
+          steps.push(this.makeSnap(
+            `树为空，创建根（叶子）结点并插入数据键 ${key}。`,
+            { [this.root.id]: 'new', keyHighlights: { [`${this.root.id}:${key}`]: 'new' } },
+            io
+          ));
+          return steps;
+        }
+
+        // 定位叶子结点
+        const path = [];
+        let curr = this.root;
+        while (!curr.isLeaf) {
+          io++;
+          path.push(curr);
+          let i = 0;
+          while (i < curr.keys.length && key >= curr.keys[i]) i++;
+          steps.push(this.makeSnap(
+            `[插入 ${key}] 访问索引结点 [${curr.keys.join(', ')}]，按路标沿第 ${i + 1} 个指针向下。`,
+            { [curr.id]: 'search' },
+            io
+          ));
+          curr = curr.children[i];
+        }
+
+        io++;
+        let pos = 0;
+        while (pos < curr.keys.length && curr.keys[pos] < key) pos++;
+        curr.keys.splice(pos, 0, key);
+
+        if (curr.keys.length <= this.maxKeys) {
+          steps.push(this.makeSnap(
+            `[插入 ${key}] 放入叶子结点 [${curr.keys.join(', ')}]，关键字数 ${curr.keys.length} ≤ ${this.maxKeys}，插入完成。`,
+            { [curr.id]: 'new', keyHighlights: { [`${curr.id}:${key}`]: 'new' } },
+            io
+          ));
+          return steps;
+        }
+
+        // 叶子结点溢出：分裂并“复制”右叶首键上移
+        const mid = Math.floor(this.m / 2);
+        const copyKey = curr.keys[mid];
+        steps.push(this.makeSnap(
+          `[叶子溢出] 叶子结点 [${curr.keys.join(', ')}] 达到 m=${this.m}！将中间键 ${copyKey} 复制一份上移至索引层，同时保留在右叶子中。`,
+          { [curr.id]: 'overflow', keyHighlights: { [`${curr.id}:${copyKey}`]: 'new' } },
+          io
+        ));
+
+        const rightLeaf = new BPlusNode(true);
+        rightLeaf.keys = curr.keys.splice(mid); // mid 及之后全部归右叶
+        rightLeaf.next = curr.next;
+        curr.next = rightLeaf;
+
+        let upKey = rightLeaf.keys[0];
+        let leftChild = curr;
+        let rightChild = rightLeaf;
+
+        // 向上插入索引键并处理可能的内部结点溢出
+        while (true) {
+          if (path.length === 0) {
+            const newRoot = new BPlusNode(false);
+            newRoot.keys = [upKey];
+            newRoot.children = [leftChild, rightChild];
+            this.root = newRoot;
+            io++;
+            steps.push(this.makeSnap(
+              `[根分裂] 索引键 ${upKey} 成为新根，树高 +1；${leftChild.isLeaf ? '叶子链表指针已更新。' : '内部索引层已分裂。'}`,
+              { [newRoot.id]: 'new', [leftChild.id]: 'hit', [rightChild.id]: 'hit', keyHighlights: { [`${newRoot.id}:${upKey}`]: 'new' } },
+              io,
+              leftChild.isLeaf ? [`${leftChild.id}->${rightChild.id}`] : []
+            ));
+            break;
+          }
+
+          const parent = path.pop();
+          const idx = parent.children.indexOf(leftChild);
+          parent.keys.splice(idx, 0, upKey);
+          parent.children.splice(idx + 1, 0, rightChild);
+          io++;
+
+          if (parent.keys.length <= this.maxKeys) {
+            steps.push(this.makeSnap(
+              `[更新索引] 索引键 ${upKey} 插入父结点 [${parent.keys.join(', ')}]，${leftChild.isLeaf ? '叶子链表已维护，' : ''}插入完成。`,
+              { [parent.id]: 'new', [leftChild.id]: 'hit', [rightChild.id]: 'hit', keyHighlights: { [`${parent.id}:${upKey}`]: 'new' } },
+              io,
+              leftChild.isLeaf ? [`${leftChild.id}->${rightChild.id}`] : []
+            ));
+            break;
+          }
+
+          // 内部索引结点溢出：中间键直接上移（不保留在原内部结点）
+          const inMid = Math.floor(this.m / 2);
+          const promoteKey = parent.keys[inMid];
+          steps.push(this.makeSnap(
+            `[内部结点溢出] 索引结点 [${parent.keys.join(', ')}] 达到 m=${this.m}！中间键 ${promoteKey} 直接上移并分裂（与 B树相同）。`,
+            { [parent.id]: 'overflow', keyHighlights: { [`${parent.id}:${promoteKey}`]: 'new' } },
+            io
+          ));
+
+          const rightInternal = new BPlusNode(false);
+          rightInternal.keys = parent.keys.splice(inMid + 1);
+          parent.keys.pop(); // 移除 promoteKey
+          rightInternal.children = parent.children.splice(inMid + 1);
+
+          upKey = promoteKey;
+          leftChild = parent;
+          rightChild = rightInternal;
+        }
+        return steps;
+      }
+
+      // 精确查找（必须到达叶子结点）
+      searchWithSteps(key) {
+        const steps = [];
+        let io = 0;
+        let curr = this.root;
+
+        while (curr && !curr.isLeaf) {
+          io++;
+          let i = 0;
+          while (i < curr.keys.length && key >= curr.keys[i]) i++;
+          const note = curr.keys.includes(key) ? `（虽见到索引键 ${key}，但真实数据在叶子，仍需继续向下！）` : '';
+          steps.push(this.makeSnap(
+            `[查找 ${key}] 访问索引结点 [${curr.keys.join(', ')}]${note}，沿第 ${i + 1} 个指针向下。`,
+            { [curr.id]: 'search' },
+            io
+          ));
+          curr = curr.children[i];
+        }
+
+        if (curr) {
+          io++;
+          if (curr.keys.includes(key)) {
+            steps.push(this.makeSnap(
+              `[查找 ${key}] 到达叶子结点 [${curr.keys.join(', ')}]，成功命中数据 ${key}！路径长度固定为树高（I/O ${io} 次）。`,
+              { [curr.id]: 'hit', keyHighlights: { [`${curr.id}:${key}`]: 'hit' } },
+              io
+            ));
+          } else {
+            steps.push(this.makeSnap(
+              `[查找 ${key}] 到达叶子结点 [${curr.keys.join(', ')}]，未找到目标 ${key}，查找失败。`,
+              { [curr.id]: 'overflow' },
+              io
+            ));
+          }
+        }
+        return steps;
+      }
+
+      // 范围查询 [L, R]（定位 L 后沿叶子链表一路向右）
+      rangeQueryWithSteps(L, R) {
+        const steps = [];
+        let io = 0;
+        if (!this.root) return steps;
+
+        let curr = this.root;
+        while (!curr.isLeaf) {
+          io++;
+          let i = 0;
+          while (i < curr.keys.length && L >= curr.keys[i]) i++;
+          steps.push(this.makeSnap(
+            `[范围查询 ${L}~${R}] 从索引结点 [${curr.keys.join(', ')}] 向下定位左端点 ${L}。`,
+            { [curr.id]: 'search' },
+            io
+          ));
+          curr = curr.children[i];
+        }
+
+        const found = [];
+        const hitKeys = {};
+        const activeLinks = [];
+
+        while (curr) {
+          io++;
+          let stop = false;
+          for (const k of curr.keys) {
+            if (k >= L && k <= R) {
+              found.push(k);
+              hitKeys[`${curr.id}:${k}`] = 'hit';
+            } else if (k > R) {
+              stop = true;
+              break;
+            }
+          }
+
+          steps.push(this.makeSnap(
+            `[叶子扫描] 访问叶子 [${curr.keys.join(', ')}]，当前结果：[${found.length ? found.join(', ') : '无'}]${stop || !curr.next ? '，扫描结束。' : '，准备沿叶子链表向右跳转！'}`,
+            { [curr.id]: 'hit', keyHighlights: { ...hitKeys } },
+            io,
+            [...activeLinks]
+          ));
+
+          if (stop || !curr.next) break;
+          activeLinks.push(`${curr.id}->${curr.next.id}`);
+          curr = curr.next;
+        }
+
+        steps.push(this.makeSnap(
+          `[范围查询完成] 结果：[${found.length ? found.join(', ') : '空'}]。B+树直接沿叶子顺序链表扫描，无需回溯上层，共模拟 I/O ${io} 次！`,
+          { keyHighlights: { ...hitKeys } },
+          io,
+          activeLinks
+        ));
+        return steps;
+      }
+
+      // 删除并录制微步骤
+      deleteWithSteps(key) {
+        const steps = [];
+        let io = 0;
+        if (!this.root) return steps;
+
+        const path = []; // [{ node, childIdx }]
+        let curr = this.root;
+
+        while (!curr.isLeaf) {
+          io++;
+          let i = 0;
+          while (i < curr.keys.length && key >= curr.keys[i]) i++;
+          steps.push(this.makeSnap(
+            `[删除 ${key}] 访问索引结点 [${curr.keys.join(', ')}]，沿第 ${i + 1} 个指针向下定位叶子。`,
+            { [curr.id]: 'search' },
+            io
+          ));
+          path.push({ node: curr, childIdx: i });
+          curr = curr.children[i];
+        }
+
+        io++;
+        const pos = curr.keys.indexOf(key);
+        if (pos === -1) {
+          steps.push(this.makeSnap(
+            `[删除 ${key}] 到达叶子结点 [${curr.keys.join(', ')}]，未找到关键字 ${key}。`,
+            { [curr.id]: 'overflow' },
+            io
+          ));
+          return steps;
+        }
+
+        curr.keys.splice(pos, 1);
+        steps.push(this.makeSnap(
+          `[删除叶键] 从叶子结点删除数据键 ${key}，剩余 [${curr.keys.join(', ') || '空'}]。`,
+          { [curr.id]: (curr !== this.root && curr.keys.length < this.minKeys) ? 'overflow' : 'hit' },
+          io
+        ));
+
+        // 若删除的是叶子首键且叶子未空，同步刷新祖先中对应的旧索引路标（保持右子树最小键语义）
+        if (pos === 0 && curr.keys.length > 0) {
+          const newFirst = curr.keys[0];
+          for (let p = path.length - 1; p >= 0; p--) {
+            const anc = path[p].node;
+            const kIdx = anc.keys.indexOf(key);
+            if (kIdx !== -1) {
+              anc.keys[kIdx] = newFirst;
+              break;
+            }
+          }
+        }
+
+        // 自底向上修复下溢
+        while (curr !== this.root && curr.keys.length < this.minKeys) {
+          const { node: parent, childIdx } = path.pop();
+          const leftSib = childIdx > 0 ? parent.children[childIdx - 1] : null;
+          const rightSib = childIdx < parent.children.length - 1 ? parent.children[childIdx + 1] : null;
+
+          if (curr.isLeaf) {
+            if (leftSib && leftSib.keys.length > this.minKeys) {
+              const borrowed = leftSib.keys.pop();
+              curr.keys.unshift(borrowed);
+              parent.keys[childIdx - 1] = curr.keys[0];
+              io++;
+              steps.push(this.makeSnap(
+                `[叶子向左借位] 从左叶子借入 ${borrowed}，并更新父索引键为 ${curr.keys[0]}。`,
+                { [curr.id]: 'hit', [leftSib.id]: 'hit', [parent.id]: 'new', keyHighlights: { [`${curr.id}:${borrowed}`]: 'new', [`${parent.id}:${curr.keys[0]}`]: 'new' } },
+                io
+              ));
+              break;
+            } else if (rightSib && rightSib.keys.length > this.minKeys) {
+              const borrowed = rightSib.keys.shift();
+              curr.keys.push(borrowed);
+              parent.keys[childIdx] = rightSib.keys[0];
+              io++;
+              steps.push(this.makeSnap(
+                `[叶子向右借位] 从右叶子借入 ${borrowed}，并更新父索引键为 ${rightSib.keys[0]}。`,
+                { [curr.id]: 'hit', [rightSib.id]: 'hit', [parent.id]: 'new', keyHighlights: { [`${curr.id}:${borrowed}`]: 'new', [`${parent.id}:${rightSib.keys[0]}`]: 'new' } },
+                io
+              ));
+              break;
+            } else {
+              // 叶子合并
+              io++;
+              if (leftSib) {
+                leftSib.keys.push(...curr.keys);
+                leftSib.next = curr.next;
+                const removedSep = parent.keys.splice(childIdx - 1, 1)[0];
+                parent.children.splice(childIdx, 1);
+                steps.push(this.makeSnap(
+                  `[叶子合并] 合并入左叶子 [${leftSib.keys.join(', ')}]，更新叶子链表指针，并删除父索引键 ${removedSep}。`,
+                  { [leftSib.id]: 'new', [parent.id]: (parent !== this.root && parent.keys.length < this.minKeys) ? 'overflow' : 'search' },
+                  io
+                ));
+              } else {
+                curr.keys.push(...rightSib.keys);
+                curr.next = rightSib.next;
+                const removedSep = parent.keys.splice(childIdx, 1)[0];
+                parent.children.splice(childIdx + 1, 1);
+                steps.push(this.makeSnap(
+                  `[叶子合并] 与右叶子合并为 [${curr.keys.join(', ')}]，更新叶子链表指针，并删除父索引键 ${removedSep}。`,
+                  { [curr.id]: 'new', [parent.id]: (parent !== this.root && parent.keys.length < this.minKeys) ? 'overflow' : 'search' },
+                  io
+                ));
+              }
+              curr = parent;
+            }
+          } else {
+            // 内部索引结点下溢（同 B树）
+            if (leftSib && leftSib.keys.length > this.minKeys) {
+              const sep = parent.keys[childIdx - 1];
+              const borrowed = leftSib.keys.pop();
+              parent.keys[childIdx - 1] = borrowed;
+              curr.keys.unshift(sep);
+              curr.children.unshift(leftSib.children.pop());
+              io++;
+              steps.push(this.makeSnap(
+                `[索引层向左借位] 父分隔键 ${sep} 下移，左兄弟索引键 ${borrowed} 上移补位。`,
+                { [curr.id]: 'hit', [leftSib.id]: 'hit', [parent.id]: 'new' },
+                io
+              ));
+              break;
+            } else if (rightSib && rightSib.keys.length > this.minKeys) {
+              const sep = parent.keys[childIdx];
+              const borrowed = rightSib.keys.shift();
+              parent.keys[childIdx] = borrowed;
+              curr.keys.push(sep);
+              curr.children.push(rightSib.children.shift());
+              io++;
+              steps.push(this.makeSnap(
+                `[索引层向右借位] 父分隔键 ${sep} 下移，右兄弟索引键 ${borrowed} 上移补位。`,
+                { [curr.id]: 'hit', [rightSib.id]: 'hit', [parent.id]: 'new' },
+                io
+              ));
+              break;
+            } else {
+              io++;
+              if (leftSib) {
+                const sep = parent.keys.splice(childIdx - 1, 1)[0];
+                leftSib.keys.push(sep, ...curr.keys);
+                leftSib.children.push(...curr.children);
+                parent.children.splice(childIdx, 1);
+                steps.push(this.makeSnap(
+                  `[索引层合并] 父分隔键 ${sep} 下移并与左兄弟合并为 [${leftSib.keys.join(', ')}]。`,
+                  { [leftSib.id]: 'new', [parent.id]: (parent !== this.root && parent.keys.length < this.minKeys) ? 'overflow' : 'search' },
+                  io
+                ));
+              } else {
+                const sep = parent.keys.splice(childIdx, 1)[0];
+                curr.keys.push(sep, ...rightSib.keys);
+                curr.children.push(...rightSib.children);
+                parent.children.splice(childIdx + 1, 1);
+                steps.push(this.makeSnap(
+                  `[索引层合并] 父分隔键 ${sep} 下移并与右兄弟合并为 [${curr.keys.join(', ')}]。`,
+                  { [curr.id]: 'new', [parent.id]: (parent !== this.root && parent.keys.length < this.minKeys) ? 'overflow' : 'search' },
+                  io
+                ));
+              }
+              curr = parent;
+            }
+          }
+        }
+
+        // 检查根结点降高
+        if (this.root && this.root.keys.length === 0) {
+          if (!this.root.isLeaf) {
+            this.root = this.root.children[0];
+            steps.push(this.makeSnap(
+              `[树高 -1] 原根索引结点已空，其唯一子结点成为新根。`,
+              { [this.root.id]: 'new' },
+              io
+            ));
+          } else {
+            this.root = null;
+            steps.push(this.makeSnap(`树中所有关键字已清空。`, {}, io));
+          }
+        }
+        return steps;
+      }
+    }
+
+    // =========================================================================
+    // 4. SVG 布局与渲染引擎
+    // =========================================================================
+    const KEY_W = 36;
+    const NODE_H = 38;
+    const PAD_X = 6;
+    const LEVEL_H = 92;
+    const GAP_X = 22;
+
+    function getTreeStats(node) {
+      if (!node) return { height: 0, nodes: 0 };
+      if (node.isLeaf || !node.children.length) return { height: 1, nodes: 1 };
+      let maxH = 0, totalN = 1;
+      for (const c of node.children) {
+        const s = getTreeStats(c);
+        maxH = Math.max(maxH, s.height);
+        totalN += s.nodes;
+      }
+      return { height: maxH + 1, nodes: totalN };
+    }
+
+    function computeLayout(root) {
+      if (!root) return { nodes: [], edges: [], leaves: [], width: 0, height: 0 };
+      const nodes = [];
+      const edges = [];
+      const leaves = [];
+
+      function calcWidth(node) {
+        const w = Math.max(44, node.keys.length * KEY_W + PAD_X * 2);
+        node._w = w;
+        if (node.isLeaf || !node.children.length) {
+          node._subW = w;
+        } else {
+          let sum = 0;
+          for (const c of node.children) sum += calcWidth(c);
+          sum += (node.children.length - 1) * GAP_X;
+          node._subW = Math.max(w, sum);
+        }
+        return node._subW;
+      }
+
+      function assignPos(node, leftX, depth) {
+        const x = leftX + node._subW / 2 - node._w / 2;
+        const y = 36 + depth * LEVEL_H;
+        node._x = x;
+        node._y = y;
+        nodes.push(node);
+        if (node.isLeaf) leaves.push(node);
+
+        if (!node.isLeaf && node.children.length) {
+          const totalChildrenW = node.children.reduce((acc, c) => acc + c._subW, 0) + (node.children.length - 1) * GAP_X;
+          let curX = leftX + (node._subW - totalChildrenW) / 2;
+          node.children.forEach((child, idx) => {
+            assignPos(child, curX, depth + 1);
+            // 计算父结点底部的指针端口坐标
+            const portX = x + PAD_X + idx * KEY_W;
+            const portY = y + NODE_H;
+            edges.push({
+              x1: portX, y1: portY,
+              x2: child._x + child._w / 2, y2: child._y
+            });
+            curX += child._subW + GAP_X;
+          });
+        }
+      }
+
+      const totalW = calcWidth(root);
+      assignPos(root, 60, 0);
+      const maxDepth = Math.max(...nodes.map(n => n._y)) + NODE_H + 50;
+      return { nodes, edges, leaves, width: totalW + 120, height: maxDepth };
+    }
+
+    function getStatusColors(status) {
+      switch (status) {
+        case 'search':   return { fill: '#fef3c7', stroke: '#d97706', text: '#92400e' };
+        case 'hit':      return { fill: '#d1fae5', stroke: '#059669', text: '#065f46' };
+        case 'overflow': return { fill: '#ffe4e6', stroke: '#e11d48', text: '#9f1239' };
+        case 'new':      return { fill: '#e0e7ff', stroke: '#4f46e5', text: '#3730a3' };
+        default:         return { fill: '#ffffff', stroke: '#94a3b8', text: '#1e293b' };
+      }
+    }
+
+    function renderTreeSVG(type, snap) {
+      const svgId = type === 'btree' ? 'svgBTree' : 'svgBPlus';
+      const emptyId = type === 'btree' ? 'emptyBTree' : 'emptyBPlus';
+      const metaId = type === 'btree' ? 'metaBTree' : 'metaBPlus';
+      const ioId = type === 'btree' ? 'ioBTree' : 'ioBPlus';
+
+      const svg = document.getElementById(svgId);
+      const emptyEl = document.getElementById(emptyId);
+      const metaEl = document.getElementById(metaId);
+      const ioEl = document.getElementById(ioId);
+
+      const root = snap ? snap.tree : null;
+      const stats = getTreeStats(root);
+      metaEl.textContent = `树高: ${stats.height} | 结点: ${stats.nodes}`;
+      ioEl.textContent = `模拟 I/O: ${snap ? snap.ioCount : 0} 次`;
+
+      if (!root) {
+        svg.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      const layout = computeLayout(root);
+      const hl = (snap && snap.highlights) || {};
+      const keyHl = hl.keyHighlights || {};
+      const activeLinks = (snap && snap.activeLeafLinks) || [];
+      const vs = viewState[type];
+
+      let html = `
+        <defs>
+          <marker id="arrowTeal_${type}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+          </marker>
+          <marker id="arrowActive_${type}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+          </marker>
+          <filter id="cardShadow_${type}" x="-10%" y="-10%" width="120%" height="130%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.08"/>
+          </filter>
+        </defs>
+        <g id="viewport_${type}" transform="translate(${vs.x}, ${vs.y}) scale(${vs.scale})">
+      `;
+
+      // 1. 绘制父子连线（平滑三次贝塞尔曲线）
+      for (const e of layout.edges) {
+        const midY = (e.y1 + e.y2) / 2;
+        html += `<path d="M ${e.x1} ${e.y1} C ${e.x1} ${midY}, ${e.x2} ${midY}, ${e.x2} ${e.y2}" fill="none" stroke="#94a3b8" stroke-width="1.8" />`;
+      }
+
+      // 2. 如果是 B+树，绘制 Head 标记与叶子顺序链表箭头
+      if (type === 'bplustree' && layout.leaves.length > 0) {
+        const firstLeaf = layout.leaves[0];
+        const hy = firstLeaf._y + NODE_H / 2;
+        html += `
+          <rect x="${firstLeaf._x - 54}" y="${hy - 11}" width="38" height="22" rx="6" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.2" />
+          <text x="${firstLeaf._x - 35}" y="${hy + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">Head</text>
+          <line x1="${firstLeaf._x - 16}" y1="${hy}" x2="${firstLeaf._x - 3}" y2="${hy}" stroke="#0d9488" stroke-width="1.8" marker-end="url(#arrowTeal_${type})" />
+        `;
+        for (let i = 0; i < layout.leaves.length - 1; i++) {
+          const a = layout.leaves[i];
+          const b = layout.leaves[i + 1];
+          const linkKey = `${a.id}->${b.id}`;
+          const isActive = activeLinks.includes(linkKey);
+          const y = a._y + NODE_H / 2;
+          html += `<line x1="${a._x + a._w}" y1="${y}" x2="${b._x - 3}" y2="${y}"
+            stroke="${isActive ? '#059669' : '#14b8a6'}"
+            stroke-width="${isActive ? 3.2 : 1.8}"
+            ${isActive ? '' : 'stroke-dasharray="4,3"'}
+            marker-end="url(#${isActive ? 'arrowActive' : 'arrowTeal'}_${type})" />`;
+        }
+      }
+
+      // 3. 绘制所有结点卡片
+      for (const n of layout.nodes) {
+        const nodeStatus = hl[n.id] || null;
+        const c = getStatusColors(nodeStatus);
+        const pulseClass = nodeStatus === 'overflow' ? 'node-pulse' : '';
+
+        html += `<g class="${pulseClass}" filter="url(#cardShadow_${type})">`;
+        // 卡片外框
+        html += `<rect x="${n._x}" y="${n._y}" width="${n._w}" height="${NODE_H}" rx="9" fill="${c.fill}" stroke="${c.stroke}" stroke-width="${nodeStatus ? 2.4 : 1.6}" />`;
+
+        // 内部关键字单元格与分隔线
+        n.keys.forEach((k, idx) => {
+          const cellX = n._x + PAD_X + idx * KEY_W;
+          const kStatus = keyHl[`${n.id}:${k}`];
+          if (kStatus) {
+            const kc = getStatusColors(kStatus);
+            html += `<rect x="${cellX + 2}" y="${n._y + 4}" width="${KEY_W - 4}" height="${NODE_H - 8}" rx="5" fill="${kc.fill}" stroke="${kc.stroke}" stroke-width="1.4" />`;
+          }
+          if (idx > 0) {
+            html += `<line x1="${cellX}" y1="${n._y + 5}" x2="${cellX}" y2="${n._y + NODE_H - 5}" stroke="#cbd5e1" stroke-width="1" />`;
+          }
+          html += `<text x="${cellX + KEY_W / 2}" y="${n._y + NODE_H / 2 + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${kStatus ? getStatusColors(kStatus).text : c.text}">${k}</text>`;
+        });
+
+        // 非叶结点底部的子树指针端口小圆点
+        if (!n.isLeaf && n.children.length) {
+          for (let idx = 0; idx < n.children.length; idx++) {
+            const px = n._x + PAD_X + idx * KEY_W;
+            html += `<circle cx="${px}" cy="${n._y + NODE_H}" r="3.2" fill="#475569" stroke="#ffffff" stroke-width="1.2" />`;
+          }
+        }
+
+        // B+树叶子结点下方的 DATA 标记
+        if (type === 'bplustree' && n.isLeaf) {
+          html += `
+            <rect x="${n._x + n._w / 2 - 20}" y="${n._y + NODE_H + 5}" width="40" height="15" rx="4" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1" />
+            <text x="${n._x + n._w / 2}" y="${n._y + NODE_H + 15.5}" text-anchor="middle" font-size="9" font-weight="700" fill="#0f766e">DATA</text>
+          `;
+        }
+        html += `</g>`;
+      }
+
+      html += `</g>`;
+      svg.innerHTML = html;
+      svg._layoutBounds = { width: layout.width, height: layout.height };
+    }
+
+    // =========================================================================
+    // 5. 画布交互（拖拽平移、滚轮缩放、居中适配）
+    // =========================================================================
+    function initCanvasInteraction(type, svgId) {
+      const svg = document.getElementById(svgId);
+      const vs = viewState[type];
+
+      const applyTransform = () => {
+        const g = document.getElementById(`viewport_${type}`);
+        if (g) g.setAttribute('transform', `translate(${vs.x}, ${vs.y}) scale(${vs.scale})`);
+      };
+
+      svg.addEventListener('mousedown', (e) => {
+        vs.dragging = true;
+        vs.startX = e.clientX - vs.x;
+        vs.startY = e.clientY - vs.y;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!vs.dragging) return;
+        vs.x = e.clientX - vs.startX;
+        vs.y = e.clientY - vs.startY;
+        applyTransform();
+      });
+      window.addEventListener('mouseup', () => { vs.dragging = false; });
+
+      // 触摸拖拽支持
+      svg.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          vs.dragging = true;
+          vs.startX = e.touches[0].clientX - vs.x;
+          vs.startY = e.touches[0].clientY - vs.y;
+        }
+      }, { passive: true });
+      svg.addEventListener('touchmove', (e) => {
+        if (!vs.dragging || e.touches.length !== 1) return;
+        vs.x = e.touches[0].clientX - vs.startX;
+        vs.y = e.touches[0].clientY - vs.startY;
+        applyTransform();
+      }, { passive: true });
+      svg.addEventListener('touchend', () => { vs.dragging = false; });
+
+      // 滚轮缩放
+      svg.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        vs.scale = Math.min(2.2, Math.max(0.35, vs.scale * factor));
+        applyTransform();
+      }, { passive: false });
+    }
+
+    function zoomCanvas(type, factor) {
+      const vs = viewState[type];
+      vs.scale = Math.min(2.2, Math.max(0.35, vs.scale * factor));
+      const g = document.getElementById(`viewport_${type}`);
+      if (g) g.setAttribute('transform', `translate(${vs.x}, ${vs.y}) scale(${vs.scale})`);
+    }
+
+    function fitCanvas(type) {
+      const svg = document.getElementById(type === 'btree' ? 'svgBTree' : 'svgBPlus');
+      const rect = svg.getBoundingClientRect();
+      const bounds = svg._layoutBounds;
+      if (!bounds || !bounds.width || !rect.width) return;
+
+      const scaleX = (rect.width - 24) / bounds.width;
+      const scaleY = (rect.height - 24) / bounds.height;
+      const scale = Math.min(1.15, Math.max(0.45, Math.min(scaleX, scaleY)));
+      const x = (rect.width - bounds.width * scale) / 2;
+      const y = Math.max(8, (rect.height - bounds.height * scale) / 2 - 8);
+
+      viewState[type].scale = scale;
+      viewState[type].x = x;
+      viewState[type].y = y;
+
+      const g = document.getElementById(`viewport_${type}`);
+      if (g) g.setAttribute('transform', `translate(${x}, ${y}) scale(${scale})`);
+    }
+
+    // =========================================================================
+    // 6. 播放控制与用户操作调度
+    // =========================================================================
+    function setTimelineAndPlay(bSteps, bpSteps, autoPlay = true) {
+      stopPlay();
+      const maxLen = Math.max(bSteps.length, bpSteps.length);
+      if (maxLen === 0) return;
+
+      timeline = [];
+      for (let i = 0; i < maxLen; i++) {
+        timeline.push({
+          btreeSnap: bSteps[Math.min(i, bSteps.length - 1)] || btree.makeSnap('当前无变化', {}, 0),
+          bplusSnap: bpSteps[Math.min(i, bpSteps.length - 1)] || bplustree.makeSnap('当前无变化', {}, 0)
+        });
+      }
+      currentStepIdx = 0;
+      renderCurrentStep(true);
+      if (autoPlay && timeline.length > 1) {
+        startPlay();
+      }
+    }
+
+    function renderCurrentStep(autoFit = false) {
+      if (currentStepIdx < 0 || currentStepIdx >= timeline.length) return;
+      const { btreeSnap, bplusSnap } = timeline[currentStepIdx];
+
+      renderTreeSVG('btree', btreeSnap);
+      renderTreeSVG('bplustree', bplusSnap);
+      if (autoFit) {
+        fitCanvas('btree');
+        fitCanvas('bplustree');
+      }
+
+      document.getElementById('descBTree').textContent = btreeSnap.desc;
+      document.getElementById('descBPlus').textContent = bplusSnap.desc;
+      document.getElementById('stepCounter').textContent = `步骤 ${currentStepIdx + 1} / ${timeline.length}`;
+      document.getElementById('btnPrev').disabled = currentStepIdx <= 0;
+      document.getElementById('btnNext').disabled = currentStepIdx >= timeline.length - 1;
+      document.getElementById('btnEnd').disabled = currentStepIdx >= timeline.length - 1;
+    }
+
+    function startPlay() {
+      if (currentStepIdx >= timeline.length - 1) currentStepIdx = 0;
+      isPlaying = true;
+      document.getElementById('btnPlay').textContent = '⏸ 暂停';
+      playTimer = setInterval(() => {
+        if (currentStepIdx < timeline.length - 1) {
+          currentStepIdx++;
+          renderCurrentStep(false);
+        } else {
+          stopPlay();
+        }
+      }, playDelay);
+    }
+
+    function stopPlay() {
+      isPlaying = false;
+      clearInterval(playTimer);
+      playTimer = null;
+      document.getElementById('btnPlay').textContent = '▶ 播放';
+    }
+
+    function togglePlay() {
+      if (!timeline.length) return;
+      if (isPlaying) stopPlay(); else startPlay();
+    }
+
+    function stepPrev() {
+      stopPlay();
+      if (currentStepIdx > 0) {
+        currentStepIdx--;
+        renderCurrentStep(false);
+      }
+    }
+
+    function stepNext() {
+      stopPlay();
+      if (currentStepIdx < timeline.length - 1) {
+        currentStepIdx++;
+        renderCurrentStep(false);
+      }
+    }
+
+    function jumpToEnd() {
+      stopPlay();
+      if (timeline.length) {
+        currentStepIdx = timeline.length - 1;
+        renderCurrentStep(true);
+      }
+    }
+
+    function updateSpeedLabel() {
+      playDelay = Number(document.getElementById('speedSlider').value);
+      document.getElementById('speedLabel').textContent = (playDelay / 1000).toFixed(2) + 's';
+      if (isPlaying) { stopPlay(); startPlay(); }
+    }
+
+    // 友好提示条
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toastBanner');
+      const txt = document.getElementById('toastText');
+      txt.textContent = msg;
+      el.className = 'px-3 py-2 rounded-xl text-xs sm:text-sm font-medium flex items-center justify-between border ';
+      if (type === 'error') el.className += 'bg-rose-50 border-rose-200 text-rose-800';
+      else if (type === 'success') el.className += 'bg-emerald-50 border-emerald-200 text-emerald-800';
+      else el.className += 'bg-indigo-50 border-indigo-200 text-indigo-800';
+      el.classList.remove('hidden');
+    }
+    function hideToast() { document.getElementById('toastBanner').classList.add('hidden'); }
+
+    // --- 按钮事件处理 ---
+    function handleInsert() {
+      hideToast();
+      const raw = document.getElementById('insertInput').value.trim();
+      if (!raw) { showToast('请输入至少一个整数（可用逗号或空格分隔）。', 'error'); return; }
+
+      const nums = raw.split(/[\s,，]+/).filter(Boolean).map(Number);
+      if (nums.some(n => !Number.isInteger(n))) {
+        showToast('输入包含非整数，请输入合法整数（如 10, 20, 30）。', 'error');
+        return;
+      }
+
+      const bSteps = [], bpSteps = [];
+      const skipped = [];
+      for (const k of nums) {
+        if (btree.exists(k)) {
+          skipped.push(k);
+          continue;
+        }
+        currentKeys.push(k);
+        bSteps.push(...btree.insertWithSteps(k));
+        bpSteps.push(...bplustree.insertWithSteps(k));
+      }
+
+      document.getElementById('insertInput').value = '';
+      if (skipped.length) {
+        showToast(`已忽略重复关键字：${skipped.join(', ')}（B树与B+树不允许重复键）。`, 'error');
+      }
+      if (bSteps.length) {
+        setTimelineAndPlay(bSteps, bpSteps, true);
+      }
+    }
+
+    function handleRandomInsert() {
+      hideToast();
+      let candidate;
+      let tries = 0;
+      do {
+        candidate = Math.floor(Math.random() * 99) + 1;
+        tries++;
+      } while (btree.exists(candidate) && tries < 200);
+
+      if (btree.exists(candidate)) {
+        showToast('1~99 范围内关键字已满，请先重置或手动输入更大整数。', 'error');
+        return;
+      }
+      currentKeys.push(candidate);
+      const bSteps = btree.insertWithSteps(candidate);
+      const bpSteps = bplustree.insertWithSteps(candidate);
+      setTimelineAndPlay(bSteps, bpSteps, true);
+    }
+
+    function handleDelete() {
+      hideToast();
+      const val = Number(document.getElementById('deleteInput').value);
+      if (!Number.isInteger(val) || document.getElementById('deleteInput').value === '') {
+        showToast('请输入要删除的整数关键字。', 'error');
+        return;
+      }
+      if (!btree.root) {
+        showToast('当前树为空，无法执行删除。', 'error');
+        return;
+      }
+      if (btree.exists(val)) {
+        currentKeys = currentKeys.filter(k => k !== val);
+      }
+      const bSteps = btree.deleteWithSteps(val);
+      const bpSteps = bplustree.deleteWithSteps(val);
+      document.getElementById('deleteInput').value = '';
+      setTimelineAndPlay(bSteps, bpSteps, true);
+    }
+
+    function handleSearch() {
+      hideToast();
+      const val = Number(document.getElementById('searchInput').value);
+      if (!Number.isInteger(val) || document.getElementById('searchInput').value === '') {
+        showToast('请输入要查找的整数关键字。', 'error');
+        return;
+      }
+      if (!btree.root) {
+        showToast('当前树为空，请先插入数据。', 'error');
+        return;
+      }
+      const bSteps = btree.searchWithSteps(val);
+      const bpSteps = bplustree.searchWithSteps(val);
+      setTimelineAndPlay(bSteps, bpSteps, true);
+    }
+
+    function handleRangeQuery() {
+      hideToast();
+      const L = Number(document.getElementById('rangeL').value);
+      const R = Number(document.getElementById('rangeR').value);
+      if (!Number.isInteger(L) || !Number.isInteger(R) || L > R) {
+        showToast('请输入合法的查询区间 [L, R]，且满足 L ≤ R。', 'error');
+        return;
+      }
+      if (!btree.root) {
+        showToast('当前树为空，请先插入数据或加载预设序列。', 'error');
+        return;
+      }
+      const bSteps = btree.rangeQueryWithSteps(L, R);
+      const bpSteps = bplustree.rangeQueryWithSteps(L, R);
+      setTimelineAndPlay(bSteps, bpSteps, true);
+    }
+
+    function loadPreset(type) {
+      hideToast();
+      resetAll(false);
+      const seq = type === 'seq'
+        ? [10, 20, 30, 40, 50, 60, 70, 80, 90]
+        : [50, 20, 70, 10, 30, 60, 80, 25, 35, 65, 75, 85, 15, 40];
+
+      const bSteps = [], bpSteps = [];
+      for (const k of seq) {
+        currentKeys.push(k);
+        bSteps.push(...btree.insertWithSteps(k));
+        bpSteps.push(...bplustree.insertWithSteps(k));
+      }
+      showToast(`已加载预设序列（共 ${seq.length} 个关键字），可点击「播放」观看分裂过程或点「末步」直达最终形态。`, 'success');
+      setTimelineAndPlay(bSteps, bpSteps, false);
+      jumpToEnd(); // 默认先展示完整树形，方便立刻体验精确查找/范围查询/删除
+    }
+
+    function resetAll(showMsg = true) {
+      stopPlay();
+      currentKeys = [];
+      btree = new BTree(ORDER);
+      bplustree = new BPlusTree(ORDER);
+      timeline = [{
+        btreeSnap: btree.makeSnap('树已重置为空。', {}, 0),
+        bplusSnap: bplustree.makeSnap('树已重置为空。', {}, 0)
+      }];
+      currentStepIdx = 0;
+      renderCurrentStep(false);
+      if (showMsg) showToast('已清空 B树 与 B+树。', 'info');
+    }
+
+    function changeOrder(newM) {
+      ORDER = newM;
+      updateConstraintBadges();
+      const savedKeys = [...currentKeys];
+      resetAll(false);
+      if (savedKeys.length > 0) {
+        for (const k of savedKeys) {
+          currentKeys.push(k);
+          btree.insertWithSteps(k);
+          bplustree.insertWithSteps(k);
+        }
+        timeline = [{
+          btreeSnap: btree.makeSnap(`已切换为 ${ORDER} 阶并用现有 ${savedKeys.length} 个关键字重建 B树。`, {}, 0),
+          bplusSnap: bplustree.makeSnap(`已切换为 ${ORDER} 阶并用现有 ${savedKeys.length} 个关键字重建 B+树。`, {}, 0)
+        }];
+        currentStepIdx = 0;
+        renderCurrentStep(true);
+      }
+      showToast(`已切换为 ${ORDER} 阶（最多 ${ORDER - 1} 键，非根最少 ${Math.ceil(ORDER / 2) - 1} 键）。`, 'info');
+    }
+
+    function updateConstraintBadges() {
+      const maxK = ORDER - 1;
+      const minK = Math.ceil(ORDER / 2) - 1;
+      document.getElementById('constraintBadges').innerHTML = `
+        <span class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-medium">最多关键字: <strong class="text-indigo-700">${maxK}</strong> (m-1)</span>
+        <span class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700 font-medium">非根最少: <strong class="text-indigo-700">${minK}</strong> (⌈m/2⌉-1)</span>
+        <span class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-medium">溢出分裂阈值: <strong>${ORDER}</strong></span>
+      `;
+    }
+
+    function setViewMode(mode) {
+      viewMode = mode;
+      const grid = document.getElementById('canvasGrid');
+      const pB = document.getElementById('panelBTree');
+      const pBP = document.getElementById('panelBPlus');
+      const dB = document.getElementById('descBTreeBox');
+      const dBP = document.getElementById('descBPlusBox');
+
+      ['modeCompare', 'modeBTree', 'modeBPlus'].forEach(id => {
+        const btn = document.getElementById(id);
+        btn.className = 'px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition';
+      });
+
+      if (mode === 'compare') {
+        document.getElementById('modeCompare').className = 'px-2.5 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition';
+        grid.className = 'grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-[460px]';
+        pB.classList.remove('hidden'); pBP.classList.remove('hidden');
+        dB.classList.remove('hidden'); dBP.classList.remove('hidden');
+      } else if (mode === 'btree') {
+        document.getElementById('modeBTree').className = 'px-2.5 py-1.5 rounded-lg bg-white text-indigo-700 shadow-sm transition';
+        grid.className = 'grid grid-cols-1 gap-4 flex-1 min-h-[460px]';
+        pB.classList.remove('hidden'); pBP.classList.add('hidden');
+        dB.classList.remove('hidden'); dBP.classList.add('hidden');
+      } else {
+        document.getElementById('modeBPlus').className = 'px-2.5 py-1.5 rounded-lg bg-white text-teal-700 shadow-sm transition';
+        grid.className = 'grid grid-cols-1 gap-4 flex-1 min-h-[460px]';
+        pB.classList.add('hidden'); pBP.classList.remove('hidden');
+        dB.classList.add('hidden'); dBP.classList.remove('hidden');
+      }
+      setTimeout(() => { fitCanvas('btree'); fitCanvas('bplustree'); }, 50);
+    }
+
+    function toggleCheatSheet() {
+      const body = document.getElementById('cheatSheetBody');
+      const arrow = document.getElementById('cheatSheetArrow');
+      const isHidden = body.classList.toggle('hidden');
+      arrow.textContent = isHidden ? '展开 ▼' : '收起 ▲';
+    }
+
+    // =========================================================================
+    // 7. 初始化
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      updateConstraintBadges();
+      initCanvasInteraction('btree', 'svgBTree');
+      initCanvasInteraction('bplustree', 'svgBPlus');
+      // 初始加载顺序递增预设，打开即可直观对比两棵树
+      loadPreset('seq');
+    });
+  </script>
+</body>
+</html>
+
+
+
+
+
