@@ -144,6 +144,9 @@
             <button id="btnBatch" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-slate-800 text-white hover:bg-slate-900 active:scale-[0.98] transition shadow-sm whitespace-nowrap">
               批量建树
             </button>
+            <button id="btnRandomTree" title="随机生成 7~10 个互不相同的键值并建树" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-teal-600 text-white hover:bg-teal-700 active:scale-[0.98] transition shadow-sm whitespace-nowrap">
+              🎲 随机建树
+            </button>
           </div>
 
           <!-- 清空树 -->
@@ -2277,6 +2280,28 @@
     batchInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') handleBatchBuild(batchInput.value);
     });
+
+    // 🎲 随机建树：生成 7~10 个互不相同的键值，洗牌后走批量建树的同一条动画流程
+    function handleRandomTree() {
+      const count = 7 + Math.floor(Math.random() * 4); // 7 ~ 10 个节点
+      const picked = new Set();
+      let guard = 0;
+      while (picked.size < count && guard++ < 2000) {
+        picked.add(Math.floor(Math.random() * 99) + 1); // 1 ~ 99
+      }
+      const seq = [...picked];
+      // Fisher-Yates 洗牌，避免恰好生成有序序列导致旋转演示过于单调
+      for (let i = seq.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [seq[i], seq[j]] = [seq[j], seq[i]];
+      }
+      const str = seq.join(', ');
+      batchInput.value = str;
+      handleBatchBuild(str);
+      showToast(`已随机生成 ${seq.length} 个键值：${str}`, 'success');
+    }
+
+    document.getElementById('btnRandomTree').addEventListener('click', handleRandomTree);
 
     document.getElementById('btnClear').addEventListener('click', () => {
       stopPlayback();
