@@ -34,6 +34,15 @@
             常用链接
           </a>
         </li>
+        <li>
+          <a
+            :href="baseUrl + 'others'"
+            :class="{ active: $route.path === '/others' }"
+            @click.prevent="handleNavClick('/others')"
+          >
+            其他资料
+          </a>
+        </li>
       </ul>
     </nav>
 

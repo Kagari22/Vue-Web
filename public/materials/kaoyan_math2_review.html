@@ -1,0 +1,3253 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>考研数学二 · 全题型解法、公式与思路精讲手册</title>
+
+  <!-- Fonts: Editorial Serif + Clean Sans + Monospace -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS (with fallback handled in JS) -->
+  <link id="katex-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+
+  <style>
+    :root {
+      --bg-paper: #F7F4EC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F0ECE1;
+      --bg-formula: #F2F6FA;
+      --bg-formula-border: #C5D7E6;
+      --bg-def: #F5F2FA;
+      --bg-def-border: #D2C7E5;
+      --accent-plum: #5A3E85;
+      --bg-trap: #FDF3F1;
+      --bg-trap-border: #E5B4AC;
+      --bg-tip: #EFF7F2;
+      --bg-tip-border: #B5D9C4;
+      --bg-example: #FBF8EF;
+      --bg-example-border: #E2D2A8;
+
+      --ink-primary: #1B1F24;
+      --ink-secondary: #434B56;
+      --ink-muted: #6E7681;
+
+      --accent-blue: #1B4965;
+      --accent-blue-soft: rgba(27, 73, 101, 0.09);
+      --accent-red: #B63A2B;
+      --accent-red-soft: rgba(182, 58, 43, 0.10);
+      --accent-gold: #B37714;
+      --accent-gold-soft: rgba(179, 119, 20, 0.12);
+      --accent-green: #266449;
+      --accent-green-soft: rgba(38, 100, 73, 0.10);
+
+      --border-hairline: #E2DDD0;
+      --border-strong: #C9C1B0;
+
+      --shadow-card: 0 2px 10px rgba(27, 31, 36, 0.04), 0 1px 2px rgba(27, 31, 36, 0.05);
+      --shadow-float: 0 10px 30px rgba(27, 31, 36, 0.10);
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --sidebar-w: 288px;
+
+      --font-serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+      --font-sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-paper: #12151A;
+      --bg-surface: #1A1E26;
+      --bg-subtle: #222732;
+      --bg-formula: #162230;
+      --bg-formula-border: #2B4562;
+      --bg-def: #211C2E;
+      --bg-def-border: #4B3D6B;
+      --accent-plum: #B89CE8;
+      --bg-trap: #2A1919;
+      --bg-trap-border: #6E322C;
+      --bg-tip: #162821;
+      --bg-tip-border: #2B5C45;
+      --bg-example: #252117;
+      --bg-example-border: #594A27;
+
+      --ink-primary: #ECE8DF;
+      --ink-secondary: #C1C7D0;
+      --ink-muted: #8A93A2;
+
+      --accent-blue: #70B1DA;
+      --accent-blue-soft: rgba(112, 177, 218, 0.14);
+      --accent-red: #EA7768;
+      --accent-red-soft: rgba(234, 119, 104, 0.15);
+      --accent-gold: #E6B353;
+      --accent-gold-soft: rgba(230, 179, 83, 0.15);
+      --accent-green: #64C295;
+      --accent-green-soft: rgba(100, 194, 149, 0.14);
+
+      --border-hairline: #2B313E;
+      --border-strong: #3E4759;
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.28);
+      --shadow-float: 0 12px 34px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 15px;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background-color: var(--bg-paper);
+      background-image: radial-gradient(var(--border-hairline) 1px, transparent 1px);
+      background-size: 22px 22px;
+      line-height: 1.72;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-w);
+      height: 100vh;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transition: transform 0.25s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px 20px 14px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .brand-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      margin-bottom: 4px;
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.28rem;
+      font-weight: 900;
+      color: var(--ink-primary);
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .progress-widget {
+      margin-top: 12px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--border-hairline);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent-blue), var(--accent-green));
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 24px;
+    }
+
+    .nav-group-label {
+      font-family: var(--font-serif);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      padding: 10px 10px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed var(--border-hairline);
+      margin-bottom: 6px;
+    }
+
+    .nav-group-label span.weight-pill {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      padding: 1px 7px;
+      border-radius: 99px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      transition: all 0.15s ease;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .nav-item.active {
+      background: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .nav-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      min-width: 24px;
+    }
+
+    .nav-item.active .nav-num {
+      color: var(--accent-blue);
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      flex: 1;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: var(--font-sans);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    /* Main Content */
+    .main-wrap {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-width: 0;
+      padding: 28px 36px 80px;
+      max-width: calc(100vw - var(--sidebar-w));
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    /* Mobile Header */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 10px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .menu-toggle {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Editorial Hero Masthead */
+    .masthead {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-top: 4px solid var(--accent-blue);
+      border-radius: var(--radius-lg);
+      padding: 30px 34px 26px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .masthead::after {
+      content: "∫ dσ · det(A)";
+      position: absolute;
+      right: 26px;
+      top: 18px;
+      font-family: var(--font-serif);
+      font-size: 3.1rem;
+      font-weight: 900;
+      color: var(--accent-blue);
+      opacity: 0.06;
+      pointer-events: none;
+      letter-spacing: -0.02em;
+    }
+
+    .masthead-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 99px;
+      border: 1px solid transparent;
+    }
+
+    .pill-blue { background: var(--accent-blue-soft); color: var(--accent-blue); }
+    .pill-red { background: var(--accent-red-soft); color: var(--accent-red); }
+    .pill-gold { background: var(--accent-gold-soft); color: var(--accent-gold); }
+    .pill-green { background: var(--accent-green-soft); color: var(--accent-green); }
+
+    .masthead h1 {
+      font-family: var(--font-serif);
+      font-size: 2.05rem;
+      font-weight: 900;
+      margin: 0 0 10px;
+      letter-spacing: 0.01em;
+      line-height: 1.28;
+    }
+
+    .masthead-desc {
+      color: var(--ink-secondary);
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      max-width: 780px;
+    }
+
+    .syllabus-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .stat-box {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .stat-val {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    /* Sticky Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 12px;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    [data-theme="dark"] .toolbar {
+      background: rgba(26, 30, 38, 0.92);
+    }
+
+    .search-box {
+      flex: 1 1 240px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 13.5px;
+      font-family: var(--font-sans);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 99px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--font-sans);
+    }
+
+    .chip:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .chip.active {
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      border-color: var(--accent-blue);
+    }
+
+    .chip.recite-btn.active {
+      background: var(--accent-red);
+      border-color: var(--accent-red);
+      color: #FFFFFF;
+    }
+
+    /* Section & Chapter Headings */
+    .part-banner {
+      margin: 38px 0 22px;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      border-bottom: 2px solid var(--accent-blue);
+      padding-bottom: 10px;
+    }
+
+    .part-banner.la {
+      border-bottom-color: var(--accent-red);
+    }
+
+    .part-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      letter-spacing: 0.06em;
+    }
+
+    .part-banner.la .part-tag {
+      background: var(--accent-red);
+    }
+
+    .part-banner h2 {
+      font-family: var(--font-serif);
+      font-size: 1.6rem;
+      font-weight: 900;
+      margin: 0;
+    }
+
+    .part-sub {
+      color: var(--ink-muted);
+      font-size: 13px;
+      margin-left: auto;
+    }
+
+    .chapter {
+      margin-bottom: 36px;
+      scroll-margin-top: 84px;
+    }
+
+    .chapter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    }
+
+    .chapter.la-ch .chapter-head {
+      border-left-color: var(--accent-red);
+    }
+
+    .chapter-head h3 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .chapter-meta {
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Topic Card */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .card.hidden-by-filter {
+      display: none !important;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mastery-check {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent-green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink-primary);
+    }
+
+    .card.mastered {
+      border-left: 3px solid var(--accent-green);
+    }
+
+    .card.mastered .card-title {
+      color: var(--accent-green);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .tag-hot { background: var(--accent-red-soft); color: var(--accent-red); }
+    .tag-hard { background: var(--accent-gold-soft); color: var(--accent-gold); }
+    .tag-core { background: var(--accent-blue-soft); color: var(--accent-blue); }
+    .tag-la { background: var(--accent-green-soft); color: var(--accent-green); }
+
+    /* Content Blocks Inside Cards */
+    .block-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin: 14px 0 7px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent-blue);
+    }
+
+    .block-label.trap { color: var(--accent-red); }
+    .block-label.idea { color: var(--accent-green); }
+    .block-label.example { color: var(--accent-gold); }
+    .block-label.def { color: var(--accent-plum); }
+
+    .def-box {
+      background: var(--bg-def);
+      border: 1px solid var(--bg-def-border);
+      border-left: 3.5px solid var(--accent-plum);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 10px 15px;
+      margin: 8px 0 12px;
+      font-size: 13.8px;
+      transition: filter 0.25s ease;
+    }
+
+    .def-box p {
+      margin: 4px 0;
+    }
+
+    .formula-box {
+      background: var(--bg-formula);
+      border: 1px solid var(--bg-formula-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin: 8px 0 12px;
+      overflow-x: auto;
+      position: relative;
+      transition: filter 0.25s ease;
+    }
+
+    .formula-box p {
+      margin: 5px 0;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 10px;
+      margin: 8px 0 12px;
+    }
+
+    .formula-grid .formula-box {
+      margin: 0;
+    }
+
+    .idea-box {
+      background: var(--bg-tip);
+      border-left: 3.5px solid var(--accent-green);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 11px 15px;
+      margin: 10px 0;
+    }
+
+    .trap-box {
+      background: var(--bg-trap);
+      border-left: 3.5px solid var(--accent-red);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 11px 15px;
+      margin: 10px 0;
+      font-size: 13.8px;
+    }
+
+    .example-box {
+      background: var(--bg-example);
+      border: 1px dashed var(--bg-example-border);
+      border-radius: var(--radius-sm);
+      padding: 11px 15px;
+      margin: 10px 0;
+      font-size: 13.8px;
+    }
+
+    /* Worked Example Card Block */
+    .worked-box {
+      background: var(--bg-example);
+      border: 1px solid var(--bg-example-border);
+      border-left: 3.5px solid var(--accent-gold);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 16px;
+      margin: 12px 0 4px;
+      font-size: 13.9px;
+    }
+
+    .worked-q {
+      margin: 0 0 8px;
+      color: var(--ink-primary);
+    }
+
+    .worked-q strong.q-badge {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold);
+      margin-right: 6px;
+      vertical-align: 1px;
+    }
+
+    .sol-toggle {
+      margin-top: 6px;
+      border-top: 1px dashed var(--bg-example-border);
+      padding-top: 8px;
+    }
+
+    .sol-toggle > summary {
+      cursor: pointer;
+      font-size: 12.8px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: var(--accent-blue-soft);
+      transition: opacity 0.15s;
+    }
+
+    .sol-toggle > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .sol-toggle > summary::before {
+      content: "▸";
+      font-size: 11px;
+      transition: transform 0.2s ease;
+    }
+
+    .sol-toggle[open] > summary::before {
+      transform: rotate(90deg);
+    }
+
+    .sol-body {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      color: var(--ink-secondary);
+      line-height: 1.75;
+      overflow-x: auto;
+    }
+
+    .sol-body p {
+      margin: 4px 0;
+    }
+
+    .sol-ans {
+      margin-top: 8px;
+      padding: 6px 10px;
+      background: var(--bg-tip);
+      border-left: 3px solid var(--accent-green);
+      border-radius: 0 4px 4px 0;
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .steps {
+      margin: 6px 0 10px;
+      padding-left: 20px;
+    }
+
+    .steps li {
+      margin-bottom: 6px;
+    }
+
+    .steps li strong {
+      color: var(--ink-primary);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 10px 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      background: var(--bg-surface);
+    }
+
+    th, td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+      border-right: 1px solid var(--border-hairline);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th:last-child, td:last-child {
+      border-right: none;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    thead th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    /* Recite / Mask Mode */
+    body.recite-mode .formula-box,
+    body.recite-mode .def-box,
+    body.recite-mode td.maskable {
+      filter: blur(6px);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    body.recite-mode .formula-box:hover,
+    body.recite-mode .formula-box.revealed,
+    body.recite-mode .def-box:hover,
+    body.recite-mode .def-box.revealed,
+    body.recite-mode td.maskable.revealed {
+      filter: none;
+      user-select: auto;
+    }
+
+    .recite-hint {
+      display: none;
+      background: var(--accent-red-soft);
+      color: var(--accent-red);
+      border: 1px solid var(--bg-trap-border);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    body.recite-mode .recite-hint {
+      display: block;
+    }
+
+    /* KaTeX Overflow Guard */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 0;
+      margin: 8px 0 !important;
+    }
+
+    /* Back to Top */
+    .back-top {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      color: #FFFFFF;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 80;
+    }
+
+    .back-top.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .back-top:hover {
+      transform: translateY(-2px);
+    }
+
+    .empty-state {
+      display: none;
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--ink-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .sidebar {
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-float);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .mobile-topbar {
+        display: flex;
+      }
+      .main-wrap {
+        margin-left: 0;
+        max-width: 100vw;
+        padding: 18px 16px 70px;
+      }
+      .syllabus-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .masthead {
+        padding: 22px 20px;
+      }
+      .masthead h1 {
+        font-size: 1.55rem;
+      }
+    }
+
+    /* Print Stylesheet */
+    @media print {
+      .sidebar, .toolbar, .mobile-topbar, .back-top, .mastery-check, .recite-hint {
+        display: none !important;
+      }
+      .main-wrap {
+        margin-left: 0 !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .card {
+        break-inside: avoid;
+        box-shadow: none !important;
+        border: 1px solid #CCCCCC !important;
+      }
+      body.recite-mode .formula-box,
+      body.recite-mode .def-box {
+        filter: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Mobile Top Bar -->
+  <div class="mobile-topbar">
+    <button class="menu-toggle" id="menuToggle">☰ 目录导航</button>
+    <strong style="font-family: var(--font-serif); font-size: 15px;">考研数学二 · 复习全书</strong>
+    <button class="menu-toggle" id="mobileThemeBtn">◐ 主题</button>
+  </div>
+
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-eyebrow">KAOYAN MATH II · 考纲全覆盖</div>
+        <h1 class="brand-title">考研数学二<br/>题型解法与公式手册</h1>
+        <div class="progress-widget">
+          <div class="progress-meta">
+            <span>已掌握题型</span>
+            <span id="progressText">0 / 0 (0%)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav">
+        <div class="nav-group-label">
+          <span>第一篇 · 高等数学</span>
+          <span class="weight-pill">约 80% · 120分</span>
+        </div>
+        <a class="nav-item" href="#ch-h1"><span class="nav-num">H1</span>函数、极限与连续</a>
+        <a class="nav-item" href="#ch-h2"><span class="nav-num">H2</span>一元函数微分学与中值定理</a>
+        <a class="nav-item" href="#ch-h3"><span class="nav-num">H3</span>一元函数积分学与几何物理应用</a>
+        <a class="nav-item" href="#ch-h4"><span class="nav-num">H4</span>多元函数微分学与极值最值</a>
+        <a class="nav-item" href="#ch-h5"><span class="nav-num">H5</span>二重积分与对称/坐标技巧</a>
+        <a class="nav-item" href="#ch-h6"><span class="nav-num">H6</span>常微分方程与综合应用</a>
+
+        <div class="nav-group-label" style="margin-top: 10px; color: var(--accent-red);">
+          <span>第二篇 · 线性代数</span>
+          <span class="weight-pill" style="background: var(--accent-red-soft); color: var(--accent-red);">约 20% · 30分</span>
+        </div>
+        <a class="nav-item" href="#ch-l1"><span class="nav-num">L1</span>行列式计算与抽象公式</a>
+        <a class="nav-item" href="#ch-l2"><span class="nav-num">L2</span>矩阵、伴随、逆与秩不等式</a>
+        <a class="nav-item" href="#ch-l3"><span class="nav-num">L3</span>向量组相关性与线性方程组</a>
+        <a class="nav-item" href="#ch-l4"><span class="nav-num">L4</span>特征值、特征向量与相似对角化</a>
+        <a class="nav-item" href="#ch-l5"><span class="nav-num">L5</span>二次型、合同与正定判定</a>
+
+        <div class="nav-group-label" style="margin-top: 10px; color: var(--accent-gold);">
+          <span>附录 · 考前冲刺</span>
+        </div>
+        <a class="nav-item" href="#ch-summary"><span class="nav-num">EX</span>考场 15 大高频避坑清单</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-ghost" id="themeToggle">◐ 切换黑板模式</button>
+        <button class="btn-ghost" id="printBtn">⎙ 打印/存PDF</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-wrap">
+      <div class="container">
+        <!-- Masthead -->
+        <header class="masthead">
+          <div class="masthead-badge-row">
+            <span class="pill pill-blue">严格对标考研数二大纲</span>
+            <span class="pill pill-red">不含级数 / 三重积分 / 概率论</span>
+            <span class="pill pill-green">全量 KaTeX 精排公式</span>
+            <span class="pill pill-gold">支持背诵遮罩 &amp; 进度记忆</span>
+          </div>
+          <h1>考研数学二 · 全题型解法、核心公式与破题思路</h1>
+          <p class="masthead-desc">
+            专为考研数学二冲刺与系统复盘整理：覆盖 <strong>高等数学 6 大模块</strong> 与 <strong>线性代数 5 大模块</strong> 的全部常考题型。每一类题型按「<strong>核心公式 → 标准化破题流程 → 易错避坑红笔批注</strong>」编写，支持关键词秒查、背诵遮罩自测与掌握度勾选。
+          </p>
+          <div class="syllabus-strip">
+            <div class="stat-box">
+              <div class="stat-label">试卷结构</div>
+              <div class="stat-val">10选(50) + 6填(30) + 6解(70)</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">高数特色重点</div>
+              <div class="stat-val">中值定理 · 积分应用 · 曲率 · 物理应用</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">线代核心主线</div>
+              <div class="stat-val">秩与方程组 · 实对称对角化 · 二次型</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">使用建议</div>
+              <div class="stat-val">先用“背诵遮罩”自测，再专项补漏</div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Sticky Search & Filter Toolbar -->
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="searchInput" placeholder="搜索题型、公式或关键词（如：泰勒、中值、华里士、曲率、伴随、正定、柱壳法）..." />
+          </div>
+          <div class="filter-chips">
+            <button class="chip active" data-filter="all">全部题型</button>
+            <button class="chip" data-filter="hot">高频必考</button>
+            <button class="chip" data-filter="hard">压轴难点</button>
+            <button class="chip" data-filter="unmastered">仅看未掌握</button>
+            <button class="chip recite-btn" id="reciteToggle">👁 背诵遮罩：关</button>
+            <button class="chip" id="toggleAllSol">📖 展开全部例题解析</button>
+          </div>
+        </div>
+
+        <div class="recite-hint">
+          已开启「背诵遮罩模式」：所有核心定义区与蓝色公式区已自动模糊，鼠标悬停或点击任意区块即可揭晓答案；再次点击“背诵遮罩”按钮可关闭。
+        </div>
+
+        <div class="empty-state" id="emptyState">
+          未找到匹配的知识点或题型，请尝试清空搜索词或切换筛选标签。
+        </div>
+
+        <!-- ==================== PART 1: HIGHER MATHEMATICS ==================== -->
+        <div class="part-banner" id="part-highmath">
+          <span class="part-tag">PART 01</span>
+          <h2>高等数学</h2>
+          <span class="part-sub">占比约 80%（120 分）· 计算基本功 + 证明与几何物理应用</span>
+        </div>
+
+        <!-- ========== H1: 函数、极限与连续 ========== -->
+        <section class="chapter" id="ch-h1">
+          <div class="chapter-head">
+            <h3>第一章 · 函数、极限与连续</h3>
+            <span class="chapter-meta">高频题型：选填必考 + 计算大题常客</span>
+          </div>
+
+          <!-- H1-1 -->
+          <article class="card" data-id="h1-1" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">1.1 函数极限：七种未定式决策树、泰勒展开与等价无穷小</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频必考</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 极限与无穷小</div>
+            <div class="def-box">
+              <p><strong>① 函数极限（$\varepsilon$-$\delta$ 定义）：</strong>$\displaystyle\lim_{x\to x_0} f(x) = A \iff \forall \varepsilon \gt 0,\ \exists \delta \gt 0$，当 $0 \lt |x - x_0| \lt \delta$（<strong>去心邻域，不要求在 $x_0$ 有定义</strong>）时，恒有 $|f(x) - A| \lt \varepsilon$。</p>
+              <p><strong>② 无穷小比较：</strong>设 $\alpha(x), \beta(x)$ 为同一极限过程中的无穷小（$\beta \neq 0$）：若 $\lim\frac{\alpha}{\beta}=0$ 称<strong>高阶无穷小</strong>（$\alpha = o(\beta)$）；若 $\lim\frac{\alpha}{\beta}=c\neq 0$ 称<strong>同阶</strong>；若 $\lim\frac{\alpha}{\beta}=1$ 称<strong>等价无穷小</strong>（$\alpha \sim \beta$）。</p>
+            </div>
+
+            <div class="block-label">核心公式 · 常用麦克劳林展开（$x \to 0$）</div>
+            <div class="formula-grid">
+              <div class="formula-box">
+                $$e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + o(x^3)$$
+                $$\ln(1+x) = x - \frac{x^2}{2} + \frac{x^3}{3} - \frac{x^4}{4} + o(x^4)$$
+                $$(1+x)^\alpha = 1 + \alpha x + \frac{\alpha(\alpha-1)}{2!}x^2 + o(x^2)$$
+                $$\frac{1}{1-x} = 1 + x + x^2 + x^3 + o(x^3)$$
+              </div>
+              <div class="formula-box">
+                $$\sin x = x - \frac{x^3}{6} + \frac{x^5}{120} + o(x^5)$$
+                $$\cos x = 1 - \frac{x^2}{2} + \frac{x^4}{24} + o(x^4)$$
+                $$\tan x = x + \frac{x^3}{3} + o(x^3)$$
+                $$\arcsin x = x + \frac{x^3}{6} + o(x^3),\quad \arctan x = x - \frac{x^3}{3} + o(x^3)$$
+              </div>
+            </div>
+
+            <div class="block-label">核心公式 · 高频一阶与高阶等价无穷小（$x \to 0$）</div>
+            <div class="formula-box">
+              <p><strong>一阶：</strong>$\sin x \sim \tan x \sim \arcsin x \sim \arctan x \sim e^x - 1 \sim \ln(1+x) \sim x$；$a^x - 1 \sim x\ln a$；$(1+x)^\alpha - 1 \sim \alpha x$</p>
+              <p><strong>二阶：</strong>$1 - \cos x \sim \frac{1}{2}x^2$；$1 - \cos^\alpha x \sim \frac{\alpha}{2}x^2$；$x - \ln(1+x) \sim \frac{1}{2}x^2$；$e^x - 1 - x \sim \frac{1}{2}x^2$</p>
+              <p><strong>三阶（极高频！）：</strong>$x - \sin x \sim \frac{1}{6}x^3$；$\arcsin x - x \sim \frac{1}{6}x^3$；$\tan x - x \sim \frac{1}{3}x^3$；$x - \arctan x \sim \frac{1}{3}x^3$；$\tan x - \sin x \sim \frac{1}{2}x^3$</p>
+              <p><strong>$1^\infty$ 型三步秒杀公式：</strong>若 $\lim u(x) = 1,\ \lim v(x) = \infty$ 且 $\lim v(x)[u(x)-1] = A$，则 $$\lim [u(x)]^{v(x)} = e^{\lim v(x)[u(x)-1]} = e^A$$</p>
+            </div>
+
+            <div class="block-label idea">标准化破题思路 · 七种未定式处理顺序</div>
+            <div class="idea-box">
+              <ol class="steps">
+                <li><strong>先化简（三大降维动作）：</strong>提出非零乘除因子 $\to$ 乘除项立刻做等价无穷小代换 $\to$ 存在拆项（$\lim(A+B)$ 中若已知 $\lim A$ 存在，立刻拆出）。</li>
+                <li><strong>看类型转化：</strong>
+                  $0\cdot\infty$ 化分式（把好求导的放下面，常将 $\ln x, \arctan x$ 留分子）；
+                  $\infty - \infty$ 先通分或提公因式，有根式必有理化，含 $e^x$ 提最大项，含倒数用倒代换 $t=1/x$；
+                  $1^\infty$ 直接用 $e^{\lim v(u-1)}$；$0^0, \infty^0$ 统一化为 $e^{v\ln u}$。
+                </li>
+                <li><strong>核心计算选武器：</strong>
+                  含<strong>变限积分</strong>或<strong>抽象导数</strong> $\to$ 洛必达法则；
+                  含<strong>多个超越函数加减抵消</strong>（如 $\sin x - x\cos x$）$\to$ <strong>泰勒展开（按分母阶数“上下同阶”）</strong>，比洛必达快且不易错；
+                  含<strong>同底幂指/抽象差</strong>（如 $f(x)-f(a)$）$\to$ 拉格朗日中值定理。
+                </li>
+              </ol>
+            </div>
+
+            <div class="block-label trap">易错避坑批注</div>
+            <div class="trap-box">
+              <strong>① 加减法等价替换条件：</strong>若 $\alpha \sim \alpha_1, \beta \sim \beta_1$，在 $\alpha \pm \beta$ 中替换需满足 $\lim \frac{\alpha_1}{\beta_1} \neq \mp 1$（即不能刚好抵消掉主部！）；稳妥起见，加减一律用泰勒展开。<br/>
+              <strong>② 必须分左右极限的 5 大标志：</strong>分段函数分界点、$|x|$、$[x]$（取整）、$e^{1/x}$（$x\to 0^+$ 为 $+\infty$，$x\to 0^-$ 为 $0$）、$\arctan(1/x)$（$x\to 0^\pm$ 为 $\pm\frac{\pi}{2}$）。<br/>
+              <strong>③ 洛必达失灵：</strong>若 $\lim \frac{f'(x)}{g'(x)}$ 振荡不存在（如 $\lim_{x\to\infty}\frac{x+\sin x}{x}$），不能反推原极限不存在，应退回抓大头或夹逼。
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 1.1</strong>求极限 $\displaystyle \lim_{x\to 0}\frac{\ln(1+x) - x + \frac{1}{2}x^2}{\sin x - x\cos x}$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>属于 $\frac{0}{0}$ 型且分子、分母均为超越函数加减抵消，直接按<strong>泰勒展开“上下同阶”</strong>展开到 $x^3$ 项最快。</p>
+                  <p><strong>步骤 1（展开分子）：</strong>$\ln(1+x) = x - \dfrac{1}{2}x^2 + \dfrac{1}{3}x^3 + o(x^3)$，故分子 $= \dfrac{1}{3}x^3 + o(x^3)$。</p>
+                  <p><strong>步骤 2（展开分母）：</strong>$\sin x = x - \dfrac{1}{6}x^3 + o(x^3)$，$x\cos x = x\!\left(1 - \dfrac{1}{2}x^2 + o(x^2)\right) = x - \dfrac{1}{2}x^3 + o(x^3)$，故分母 $= \left(-\dfrac{1}{6}+\dfrac{1}{2}\right)x^3 + o(x^3) = \dfrac{1}{3}x^3 + o(x^3)$。</p>
+                  <div class="sol-ans">答案：$\displaystyle \lim_{x\to 0}\frac{\frac{1}{3}x^3 + o(x^3)}{\frac{1}{3}x^3 + o(x^3)} = 1$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- H1-2 -->
+          <article class="card" data-id="h1-2" data-tags="hot hard">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">1.2 数列极限：五大必杀技（单调有界 · 夹逼 · 定积分定义）</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频必考</span>
+                <span class="tag tag-hard">压轴难点</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 数列极限与归结原则</div>
+            <div class="def-box">
+              <p><strong>① 数列极限（$\varepsilon$-$N$ 定义）：</strong>$\displaystyle\lim_{n\to\infty} x_n = a \iff \forall \varepsilon \gt 0,\ \exists N \in \mathbb{N}^+$，当 $n \gt N$ 时恒有 $|x_n - a| \lt \varepsilon$（几何意义：开区间 $(a-\varepsilon, a+\varepsilon)$ 之外至多只有<strong>有限项</strong>）。</p>
+              <p><strong>② 归结原则（海涅定理）：</strong>$\lim_{x\to x_0} f(x) = A \iff$ 对一切满足 $x_n \to x_0\ (x_n \neq x_0)$ 的数列，均有 $\lim_{n\to\infty} f(x_n) = A$。</p>
+            </div>
+
+            <div class="block-label">核心公式与识别特征</div>
+            <div class="formula-box">
+              <p><strong>① 夹逼准则（$n$ 项和，变化部分齐次但不可提 $1/n$）：</strong>分母变化量与主项同阶时，直接放缩到最大项与最小项；常见 $n$ 项和放缩：$\frac{n}{\max} \le \sum_{k=1}^n \frac{1}{a_k} \le \frac{n}{\min}$。</p>
+              <p><strong>② 定积分定义（$n$ 项和，可提出 $\frac{1}{n}$ 且余项是 $\frac{k}{n}$ 的函数）：</strong>
+                $$\lim_{n\to\infty} \frac{1}{n}\sum_{k=1}^n f\!\left(\frac{k}{n}\right) = \int_0^1 f(x)\,dx$$
+              </p>
+              <p><strong>③ 单调有界准则（递推数列 $x_{n+1}=f(x_n)$ 或含积分递推）：</strong>单增有上界 / 单减有下界 $\Rightarrow$ 极限存在。</p>
+              <p><strong>④ 压缩映射（不单调的递推数列，如震荡趋近）：</strong>若 $|f'(x)| \le q \lt 1$，则 $|x_{n+1}-a| = |f(x_n)-f(a)| = |f'(\xi)||x_n-a| \le q|x_n-a| \le q^n|x_1-a| \to 0$。</p>
+            </div>
+
+            <div class="block-label idea">标准化破题思路 · 递推数列 $x_{n+1}=f(x_n)$ 四步走</div>
+            <div class="idea-box">
+              <ol class="steps">
+                <li><strong>草稿纸先算极限候选值 $a$：</strong>令 $a = f(a)$ 解出可能极限，帮自己判断“有界界限”到底是多少。</li>
+                <li><strong>先证有界（通常用数学归纳法 + 均值不等式）：</strong>例如 $x_{n+1}=\frac{1}{2}(x_n + \frac{a}{x_n}) \ge \sqrt{a}$。</li>
+                <li><strong>再证单调（三大方法）：</strong>
+                  ① 作差法 $x_{n+1}-x_n$ 或作商法 $\frac{x_{n+1}}{x_n}$（与 $1$ 比）；
+                  ② 函数单调法：若 $f'(x) \gt 0$，则由 $x_2 \ge x_1 \Rightarrow x_{n+1} \ge x_n$（保号递推）；若 $f'(x) \lt 0$，则数列交替震荡，转用<strong>压缩映射</strong>或分奇偶子列！
+                </li>
+                <li><strong>两边取极限求值：</strong>结合有界区间舍去不合题意的根。</li>
+              </ol>
+            </div>
+
+            <div class="block-label example">微技巧 · 夹逼与定积分定义秒分</div>
+            <div class="example-box">
+              看通项中 $k$ 的最高次与 $n$ 的关系：
+              $\sum_{k=1}^n \frac{1}{n^2+k}$（$k$ 相对 $n^2$ 是次量级，放缩后上下限相等 $\Rightarrow$ <strong>夹逼</strong>）；
+              $\sum_{k=1}^n \frac{n}{n^2+k^2} = \frac{1}{n}\sum_{k=1}^n \frac{1}{1+(k/n)^2}$（$k$ 与 $n$ 同量级 $\Rightarrow$ <strong>定积分定义</strong> $\int_0^1 \frac{dx}{1+x^2}=\frac{\pi}{4}$）。
+              若两类混杂（如 $\sum \frac{1}{\sqrt{n^2+k^2+k}}$），<strong>先夹逼去掉次量级 $+k$，再化定积分定义</strong>！
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 1.2</strong>设数列满足 $x_1 = 1,\ x_{n+1} = \sqrt{2 + x_n}\ (n=1,2,\dots)$，证明 $\{x_n\}$ 收敛并求 $\displaystyle \lim_{n\to\infty} x_n$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>标准递推数列，先在草稿纸令 $a = \sqrt{2+a}$ 猜出上界 $a = 2$，再用<strong>单调有界准则</strong>（先归纳证有界，再作差证单增）。</p>
+                  <p><strong>步骤 1（有界性）：</strong>$x_1 = 1 \lt 2$；假设 $x_k \lt 2$，则 $x_{k+1} = \sqrt{2+x_k} \lt \sqrt{2+2} = 2$，由归纳法知 $0 \lt x_n \lt 2$。</p>
+                  <p><strong>步骤 2（单调性）：</strong>$x_{n+1} - x_n = \sqrt{2+x_n} - x_n = \dfrac{2 + x_n - x_n^2}{\sqrt{2+x_n}+x_n} = \dfrac{(2-x_n)(1+x_n)}{\sqrt{2+x_n}+x_n} \gt 0$，故 $\{x_n\}$ 单调递增。</p>
+                  <p><strong>步骤 3（取极限）：</strong>由单调有界准则，极限 $a = \lim_{n\to\infty} x_n \ge 1$ 存在；对递推式两边取极限得 $a = \sqrt{2+a} \implies a^2 - a - 2 = 0$，舍去负根 $-1$ 得 $a = 2$。</p>
+                  <div class="sol-ans">答案：$\{x_n\}$ 收敛，且 $\displaystyle \lim_{n\to\infty} x_n = 2$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- H1-3 -->
+          <article class="card" data-id="h1-3" data-tags="core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">1.3 含参反求参数、无穷小比较与间断点分类</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-core">选填必考</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 连续与间断点</div>
+            <div class="def-box">
+              <p><strong>① 点连续定义：</strong>$f(x)$ 在 $x_0$ 处连续 $\iff \displaystyle\lim_{x\to x_0} f(x) = f(x_0) \iff f(x_0^-) = f(x_0^+) = f(x_0)$（三要素：有定义、极限存在、极限等于函数值）。</p>
+              <p><strong>② 间断点：</strong>$f(x)$ 在 $x_0$ 的某去心邻域内有定义，但在 $x_0$ 处不连续的点（满足无定义、极限不存在、或极限不等于函数值之一）。</p>
+            </div>
+
+            <div class="block-label">间断点速判表</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>大类</th>
+                    <th>子类</th>
+                    <th>判定条件（在 $x_0$ 处）</th>
+                    <th>典型例子</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td rowspan="2"><strong>第一类</strong><br/>（左右极限均存在）</td>
+                    <td><strong>可去间断点</strong></td>
+                    <td class="maskable">$f(x_0^-) = f(x_0^+) \neq f(x_0)$（或无定义）</td>
+                    <td>$\frac{\sin x}{x}$ 在 $x=0$</td>
+                  </tr>
+                  <tr>
+                    <td><strong>跳跃间断点</strong></td>
+                    <td class="maskable">$f(x_0^-) \neq f(x_0^+)$</td>
+                    <td>$\frac{|x|}{x},\ \arctan\frac{1}{x}$ 在 $x=0$</td>
+                  </tr>
+                  <tr>
+                    <td rowspan="2"><strong>第二类</strong><br/>（至少一侧不存在）</td>
+                    <td><strong>无穷间断点</strong></td>
+                    <td class="maskable">至少一侧极限为 $\infty$</td>
+                    <td>$\frac{1}{x},\ e^{1/x}$ 在 $x=0$（右侧 $+\infty$）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>振荡间断点</strong></td>
+                    <td class="maskable">极限在多值间无限振荡</td>
+                    <td>$\sin\frac{1}{x}$ 在 $x=0$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="block-label idea">高频选填思路</div>
+            <div class="idea-box">
+              <ul class="steps">
+                <li><strong>找间断点范围：</strong>① 无定义点（分母为 $0$、$\ln u$ 中 $u=0$）；② 分段函数分段点。逐点算左右极限即可。</li>
+                <li><strong>含参极限反求 $a, b$：</strong>利用“分母趋于 $0$ 且极限存在 $\Rightarrow$ 分子必趋于 $0$”；泰勒展开分子后，令低于分母阶数的所有系数全部为 $0$，一步解出全部参数！</li>
+                <li><strong>已知极限含变限积分比较阶数：</strong>若 $f(x) \sim ax^k$，则 $\int_0^{g(x)} f(t)\,dt \sim \frac{a}{k+1}[g(x)]^{k+1}$（考场秒杀公式！）。</li>
+              </ul>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 1.3</strong>已知 $\displaystyle \lim_{x\to 0}\frac{\cos x + ax^2 + b}{x^4} = c$（$c$ 为有限常数），求常数 $a, b, c$ 的值。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>分母为 $x^4$ 且极限有限，用泰勒展开分子到 $x^4$ 项，令所有低于 $4$ 次的系数全为 $0$，一步解出所有参数！</p>
+                  <p><strong>计算：</strong>$\cos x = 1 - \dfrac{1}{2}x^2 + \dfrac{1}{24}x^4 + o(x^4)$，代入分子得：
+                    $$\text{分子} = (1 + b) + \left(a - \frac{1}{2}\right)x^2 + \frac{1}{24}x^4 + o(x^4)$$
+                  </p>
+                  <p>要使除以 $x^4$ 的极限存在，必须满足 $1+b=0$ 且 $a-\frac{1}{2}=0$，剩余 $x^4$ 系数即为 $c$。</p>
+                  <div class="sol-ans">答案：$a = \dfrac{1}{2},\quad b = -1,\quad c = \dfrac{1}{24}$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+        </section>
+
+        <!-- ========== H2: 一元函数微分学 ========== -->
+        <section class="chapter" id="ch-h2">
+          <div class="chapter-head">
+            <h3>第二章 · 一元函数微分学与中值定理</h3>
+            <span class="chapter-meta">高频题型：求导计算 + 中值定理压轴证明 + 曲率（数二特色）</span>
+          </div>
+
+          <!-- H2-1 -->
+          <article class="card" data-id="h2-1" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">2.1 导数定义、可导性判定与各类求导（隐函数 / 参数 / 反函数 / 高阶导）</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频必考</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 导数与微分</div>
+            <div class="def-box">
+              <p><strong>① 导数定义：</strong>$f'(x_0) = \displaystyle\lim_{\Delta x\to 0}\frac{f(x_0+\Delta x) - f(x_0)}{\Delta x} = \lim_{x\to x_0}\frac{f(x) - f(x_0)}{x - x_0}$；在 $x_0$ 处可导 $\iff$ 左导数 $f'_-(x_0)$ 与右导数 $f'_+(x_0)$ 均存在且相等。</p>
+              <p><strong>② 一元可微定义：</strong>若增量 $\Delta y = f(x_0+\Delta x)-f(x_0) = A\Delta x + o(\Delta x)\ (\Delta x\to 0)$，称 $f$ 在 $x_0$ 处<strong>可微</strong>，称 $dy = A\,dx$ 为微分（一元函数：<strong>可微 $\iff$ 可导</strong>，且 $A = f'(x_0)$）。</p>
+            </div>
+
+            <div class="block-label">核心公式汇总</div>
+            <div class="formula-box">
+              <p><strong>① 绝对值可导秒杀结论：</strong>设 $f(x) = \varphi(x)|x-a|$（$\varphi(x)$ 在 $a$ 处连续），则 $f(x)$ 在 $x=a$ 可导 $\iff \varphi(a) = 0$。</p>
+              <p><strong>② 参数方程一、二阶导（$x=\varphi(t), y=\psi(t)$）：</strong>
+                $$\frac{dy}{dx} = \frac{\psi'(t)}{\varphi'(t)}, \qquad \frac{d^2y}{dx^2} = \frac{d}{dt}\!\left(\frac{dy}{dx}\right)\cdot\frac{1}{\varphi'(t)} = \frac{\psi''(t)\varphi'(t) - \varphi''(t)\psi'(t)}{[\varphi'(t)]^3}$$
+              </p>
+              <p><strong>③ 反函数一、二阶导（$x=x(y)$ 为 $y=y(x)$ 的反函数）：</strong>
+                $$\frac{dx}{dy} = \frac{1}{y'}, \qquad \frac{d^2x}{dy^2} = -\frac{y''}{(y')^3}$$
+              </p>
+              <p><strong>④ 高阶导 · 莱布尼茨公式与常见 $n$ 阶导：</strong>
+                $$(uv)^{(n)} = \sum_{k=0}^n C_n^k u^{(n-k)} v^{(k)}$$
+                $$(e^{ax})^{(n)} = a^n e^{ax};\quad (\sin ax)^{(n)} = a^n \sin\!\left(ax + \frac{n\pi}{2}\right);\quad \left(\frac{1}{ax+b}\right)^{(n)} = \frac{(-1)^n n! a^n}{(ax+b)^{n+1}};\quad [\ln(ax+b)]^{(n)} = \frac{(-1)^{n-1}(n-1)! a^n}{(ax+b)^n}$$
+              </p>
+              <p><strong>⑤ 泰勒反推高阶导（求 $f^{(n)}(0)$ 神技）：</strong>将 $f(x)$ 展为 $\sum a_k x^k$，则 $$f^{(n)}(0) = n! \cdot a_n$$</p>
+            </div>
+
+            <div class="block-label trap">易错避坑批注</div>
+            <div class="trap-box">
+              <strong>① 凑导数定义大坑：</strong>$\lim_{h\to 0}\frac{f(x_0+h)-f(x_0-h)}{2h}$ 存在，<strong>不能</strong>推出 $f'(x_0)$ 存在（必须“一动一静”，或者已知 $f$ 在 $x_0$ 可导才等于 $f'(x_0)$）！<br/>
+              <strong>② 对数求导法：</strong>遇幂指函数 $u(x)^{v(x)}$ 或多因式乘除开方，先取 $\ln|y|$ 再求导，最后别忘乘回 $y$。<br/>
+              <strong>③ 参数方程二阶导漏乘 $\frac{1}{x'(t)}$：</strong>对 $\frac{dy}{dx}$ 关于 $t$ 求导后，务必再除以 $x'(t)$！
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 2.1</strong>设曲线由参数方程 $\begin{cases} x = t - \sin t \\ y = 1 - \cos t \end{cases}$ 确定，求 $\left.\dfrac{d^2y}{dx^2}\right|_{t=\frac{\pi}{2}}$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>步骤 1（一阶导）：</strong>$x'(t) = 1 - \cos t,\ y'(t) = \sin t$，故 $\dfrac{dy}{dx} = \dfrac{\sin t}{1 - \cos t} = \dfrac{2\sin\frac{t}{2}\cos\frac{t}{2}}{2\sin^2\frac{t}{2}} = \cot\dfrac{t}{2}$。</p>
+                  <p><strong>步骤 2（二阶导，勿漏除 $x'(t)$）：</strong>
+                    $$\frac{d^2y}{dx^2} = \frac{d}{dt}\!\left(\cot\frac{t}{2}\right)\cdot\frac{1}{x'(t)} = \left(-\frac{1}{2}\csc^2\frac{t}{2}\right)\cdot\frac{1}{2\sin^2\frac{t}{2}} = -\frac{1}{4\sin^4\frac{t}{2}}$$
+                  </p>
+                  <p><strong>步骤 3（代值）：</strong>当 $t = \frac{\pi}{2}$ 时，$\sin\frac{\pi}{4} = \frac{\sqrt{2}}{2} \implies \sin^4\frac{\pi}{4} = \frac{1}{4}$。</p>
+                  <div class="sol-ans">答案：$\left.\dfrac{d^2y}{dx^2}\right|_{t=\frac{\pi}{2}} = -\dfrac{1}{4 \times \frac{1}{4}} = -1$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- H2-2 -->
+          <article class="card" data-id="h2-2" data-tags="hot hard">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">2.2 微分中值定理证明题（罗尔 · 拉格朗日 · 柯西 · 泰勒 · 积分中值）</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频大题</span>
+                <span class="tag tag-hard">压轴核心</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 驻点、费马引理与中值定理前提</div>
+            <div class="def-box">
+              <p><strong>① 驻点与费马引理：</strong>满足 $f'(x_0) = 0$ 的点称为<strong>驻点</strong>；费马引理指出：若 $f(x)$ 在 $x_0$ 处可导且取得极值，则必有 $f'(x_0) = 0$。</p>
+              <p><strong>② 中值定理标准条件：</strong>罗尔、拉格朗日、柯西定理均要求在闭区间 $[a,b]$ 连续、开区间 $(a,b)$ 可导（罗尔另需 $f(a)=f(b)$；柯西另需 $g'(x)\neq 0$）；泰勒公式（拉格朗日余项）要求在含 $x_0$ 区间内具有 $n+1$ 阶导数。</p>
+            </div>
+
+            <div class="block-label">核心技巧 · 看到结论选定理 &amp; 辅助函数构造全表</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>结论特征</th>
+                    <th>首选定理 / 辅助函数构造</th>
+                    <th>构造依据（逆向微分方程法）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>含 $f'(\xi) + \lambda f(\xi) = 0$</td>
+                    <td class="maskable">令 $F(x) = e^{\lambda x} f(x)$，用罗尔定理</td>
+                    <td>$[e^{\lambda x}f(x)]' = e^{\lambda x}(f'+\lambda f)$</td>
+                  </tr>
+                  <tr>
+                    <td>含 $f'(\xi) + g'(\xi) f(\xi) = 0$</td>
+                    <td class="maskable">令 $F(x) = e^{g(x)} f(x)$（积分因子法）</td>
+                    <td>通式：$f'+p(x)f=0 \Rightarrow F(x)=e^{\int p(x)dx}f(x)$</td>
+                  </tr>
+                  <tr>
+                    <td>含 $f'(\xi)g(\xi) + f(\xi)g'(\xi) = 0$</td>
+                    <td class="maskable">令 $F(x) = f(x)g(x)$</td>
+                    <td>乘积求导公式逆用</td>
+                  </tr>
+                  <tr>
+                    <td>含 $f'(\xi)g(\xi) - f(\xi)g'(\xi) = 0$</td>
+                    <td class="maskable">令 $F(x) = \dfrac{f(x)}{g(x)}$（注意 $g(x)\neq 0$）</td>
+                    <td>商的求导公式逆用</td>
+                  </tr>
+                  <tr>
+                    <td>含 $n f(\xi) + \xi f'(\xi) = 0$</td>
+                    <td class="maskable">令 $F(x) = x^n f(x)$</td>
+                    <td>$(x^n f)' = x^{n-1}(nf + xf')$</td>
+                  </tr>
+                  <tr>
+                    <td>含 $\dfrac{f'(\xi)}{g'(\xi)} = \dfrac{f(b)-f(a)}{g(b)-g(a)}$</td>
+                    <td class="maskable">直接对 $f, g$ 用<strong>柯西中值定理</strong></td>
+                    <td>出现两个函数导数之比时必想柯西</td>
+                  </tr>
+                  <tr>
+                    <td>出现<strong>双中值 $\xi, \eta$</strong>（不要求 $\xi \neq \eta$）</td>
+                    <td class="maskable">同一区间分别用拉氏/柯西中值定理</td>
+                    <td>例：$\frac{f(b)-f(a)}{g(b)-g(a)}$ 同时用拉氏与柯西</td>
+                  </tr>
+                  <tr>
+                    <td>出现<strong>双中值且 $\xi \neq \eta$</strong></td>
+                    <td class="maskable"><strong>区间拆分法</strong>：找分点 $c \in (a,b)$（如中点、零点、极值点），在 $[a,c]$ 与 $[c,b]$ 分别用中值定理</td>
+                    <td>把 $[a,b]$ 切成两个不重叠子区间</td>
+                  </tr>
+                  <tr>
+                    <td>出现<strong>二阶及以上导数</strong> $f''(\xi), f'''(\xi)$</td>
+                    <td class="maskable"><strong>泰勒中值定理</strong>（或在两个一阶导零点间再用罗尔）</td>
+                    <td>选择能消掉 $f'(x_0)$ 的点（如极值点或中点 $\frac{a+b}{2}$）展开到端点 $a, b$ 后相加减！</td>
+                  </tr>
+                  <tr>
+                    <td>条件给的是<strong>定积分等式</strong>（如 $\int_a^b f(x)dx = 0$）</td>
+                    <td class="maskable">① 用<strong>积分中值定理</strong>降阶；② 构造变限积分 $F(x)=\int_a^x f(t)dt$ 用罗尔定理</td>
+                    <td>积分等式 $\Rightarrow F(a)=F(b)=0$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="block-label example">万能还原法（忘了表也能现场推辅助函数）</div>
+            <div class="example-box">
+              把要证结论中的 $\xi$ 全部换成 $x$，把“$=0$”或等式整理成一阶微分方程（如 $f'(x)+p(x)f(x)=q(x)$），<strong>解出这个微分方程并把常数 $C$ 单独留在等号一边</strong>，另一边的表达式就是罗尔定理的辅助函数 $F(x)$！
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 2.2</strong>设 $f(x)$ 在 $[0, 1]$ 上连续，在 $(0, 1)$ 内可导，且 $f(0) = 0,\ f(1) = 1$，证明：存在 $\xi \in (0, 1)$，使得 $f'(\xi) + f(\xi) = e^{1-\xi}$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路（还原法构辅助函数）：</strong>把 $\xi$ 换成 $x$，两边同乘 $e^x$ 化为 $e^x[f'(x)+f(x)] = e$，即 $[e^x f(x) - ex]' = 0$，立刻锁死辅助函数 $F(x) = e^x f(x) - ex$！</p>
+                  <p><strong>规范证明：</strong>构造辅助函数 $F(x) = e^x f(x) - ex$。</p>
+                  <p>① $F(x)$ 在 $[0, 1]$ 上连续，在 $(0, 1)$ 内可导；</p>
+                  <p>② 验证端点值：$F(0) = e^0 f(0) - 0 = 0$，$F(1) = e^1 f(1) - e\cdot 1 = e - e = 0$，满足 $F(0) = F(1)$；</p>
+                  <p>③ 由<strong>罗尔定理</strong>，存在 $\xi \in (0, 1)$ 使 $F'(\xi) = e^\xi[f'(\xi) + f(\xi)] - e = 0$，两边同除 $e^\xi$ 即得 $f'(\xi) + f(\xi) = e^{1-\xi}$。</p>
+                  <div class="sol-ans">证毕（关键技巧：遇 $f' + \lambda f$ 立刻乘积分因子 $e^{\lambda x}$ 凑全导数！）</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- H2-3 -->
+          <article class="card" data-id="h2-3" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">2.3 极值、拐点、渐近线、不等式证明与方程根的个数</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频必考</span>
+                <span class="tag tag-core">通法总结</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 极值、凹凸性与拐点</div>
+            <div class="def-box">
+              <p><strong>① 极值（局部概念）：</strong>若存在 $x_0$ 的某去心邻域，使 $f(x) \le f(x_0)$（或 $\ge$），称 $x_0$ 为极大（小）值点（<strong>与该点是否可导无关</strong>，如 $|x|$ 在 $0$ 处不可导但取极小值）。</p>
+              <p><strong>② 凹凸性与拐点：</strong>区间 $I$ 上任意 $x_1, x_2$ 满足 $f\!\left(\frac{x_1+x_2}{2}\right) \le \frac{f(x_1)+f(x_2)}{2}$ 称<strong>凹函数</strong>（$f''\ge 0$），反之称<strong>凸函数</strong>（$f''\le 0$）；连续曲线凹弧与凸弧的分界点 $(x_0, f(x_0))$ 称为<strong>拐点</strong>。</p>
+            </div>
+
+            <div class="block-label">核心判别法则与公式</div>
+            <div class="formula-box">
+              <p><strong>① 极值第三充分条件（高阶导判极值/拐点，选填神技）：</strong>若 $f'(x_0)=\cdots=f^{(n-1)}(x_0)=0$，且 $f^{(n)}(x_0) \neq 0$：
+                <br/>• $n$ 为<strong>偶数</strong> $\Rightarrow x_0$ 为<strong>极值点</strong>（$f^{(n)}(x_0) \lt 0$ 极大，$>0$ 极小）；
+                <br/>• $n$ 为<strong>奇数</strong>（$n \ge 3$）$\Rightarrow (x_0, f(x_0))$ 为<strong>拐点</strong>！
+              </p>
+              <p><strong>② 三类渐近线求法（务必区分 $x\to+\infty$ 与 $x\to-\infty$）：</strong>
+                <br/>• <strong>铅直渐近线：</strong>若 $\lim_{x\to x_0^+} f(x) = \infty$ 或 $\lim_{x\to x_0^-} f(x) = \infty$，则 $x = x_0$ 为铅直渐近线；
+                <br/>• <strong>水平渐近线：</strong>若 $\lim_{x\to +\infty} f(x) = C$（或 $x\to -\infty$），则 $y = C$ 为水平渐近线；
+                <br/>• <strong>斜渐近线：</strong>$k = \lim_{x\to\infty}\frac{f(x)}{x}$（$k\neq 0$），$b = \lim_{x\to\infty}[f(x)-kx]$，则 $y = kx + b$ 为斜渐近线。
+              </p>
+            </div>
+
+            <div class="block-label idea">三大综合题标准思路</div>
+            <div class="idea-box">
+              <ul class="steps">
+                <li><strong>方程根的个数（如 $f(x)=k$ 有几个实根）：</strong>分离参数（或直接研究 $f(x)$）$\to$ 求 $f'(x)$ 划出单调区间 $\to$ 算各极值点与区间端点极限 $\to$ 用<strong>零点定理 + 单调性唯一性</strong>数清每个单调区间上的根。</li>
+                <li><strong>不等式证明四板斧：</strong>① <strong>单调性法</strong>（最常用，把变量移到一边构造 $F(x)$，求导一次不够再求二阶导）；② <strong>拉格朗日中值定理</strong>（对称双变量 $a, b$ 型）；③ <strong>凹凸性法</strong>（琴生不等式/切线在曲线上方或下方）；④ <strong>泰勒展开法</strong>（含高阶导或精细估值）。</li>
+                <li><strong>极值点 vs 拐点排查对象：</strong>极值点看<strong>驻点（$f'=0$）和一阶不可导点</strong>；拐点看<strong>$f''=0$ 点和二阶不可导点</strong>，且两者都必须验证左右变号！</li>
+              </ul>
+            </div>
+
+            <div class="block-label trap">易错避坑批注</div>
+            <div class="trap-box">
+              ① 同一方向（如 $x\to+\infty$）上，水平渐近线与斜渐近线<strong>不能同时存在</strong>；但 $x\to+\infty$ 和 $x\to-\infty$ 方向可以各有一条不同渐近线（特别是含 $e^x, \arctan x, \sqrt{x^2+1}$ 时，必须分正负无穷！）。<br/>
+              ② 极值点是<strong>横坐标 $x_0$</strong>，拐点是<strong>坐标点 $(x_0, f(x_0))$</strong>，填空题千万别写错格式！
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 2.3</strong>求曲线 $y = x e^{\frac{1}{x}} + \arctan x$ 的所有渐近线。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>含 $e^{1/x}$ 和 $\arctan x$，务必按“铅直 $\to$ 水平/斜（<strong>分 $+\infty$ 与 $-\infty$</strong>）”排查，切忌漏条数！</p>
+                  <p><strong>① 铅直渐近线：</strong>间断点 $x=0$。当 $x\to 0^+$ 时，令 $t=\frac{1}{x}\to+\infty$，则 $\lim_{x\to 0^+} x e^{1/x} = \lim_{t\to+\infty}\frac{e^t}{t} = +\infty$，故 $\lim_{x\to 0^+} y = +\infty$，得铅直渐近线 $x = 0$。</p>
+                  <p><strong>② 斜渐近线（$x\to+\infty$）：</strong>$k_+ = \lim_{x\to+\infty}\left(e^{1/x} + \frac{\arctan x}{x}\right) = 1$；$b_+ = \lim_{x\to+\infty}\left[x(e^{1/x}-1) + \arctan x\right] = 1 + \dfrac{\pi}{2}$，得 $y = x + 1 + \dfrac{\pi}{2}$。</p>
+                  <p><strong>③ 斜渐近线（$x\to-\infty$）：</strong>$k_- = 1$；$b_- = \lim_{x\to-\infty}\left[x(e^{1/x}-1) + \arctan x\right] = 1 - \dfrac{\pi}{2}$，得 $y = x + 1 - \dfrac{\pi}{2}$。</p>
+                  <div class="sol-ans">答案：共 3 条渐近线：$x = 0$、$y = x + 1 + \dfrac{\pi}{2}$、$y = x + 1 - \dfrac{\pi}{2}$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- H2-4 -->
+          <article class="card" data-id="h2-4" data-tags="core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">2.4 数二特色考点：曲率、曲率半径与相关变化率</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">数二专属高频</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 曲率与曲率圆</div>
+            <div class="def-box">
+              <p><strong>① 曲率定义：</strong>刻画光滑曲线弯曲程度的量，即切线倾角 $\alpha$ 对弧长 $s$ 的变化率绝对值：$K = \displaystyle\lim_{\Delta s\to 0}\left|\frac{\Delta\alpha}{\Delta s}\right| = \left|\frac{d\alpha}{ds}\right|$。</p>
+              <p><strong>② 曲率半径与曲率圆：</strong>$R = \dfrac{1}{K}$（$K\neq 0$）；过曲线上点 $M$、与曲线有相同切线与凹向、半径为 $R$ 的圆称为<strong>曲率圆</strong>（与曲线在 $M$ 处具有相同的 $y, y', y''$）。</p>
+            </div>
+
+            <div class="block-label">核心公式（必背！）</div>
+            <div class="formula-box">
+              $$\text{直角坐标曲率：}\quad K = \frac{|y''|}{(1+y'^2)^{3/2}} \qquad \text{参数方程曲率：}\quad K = \frac{|x'(t)y''(t) - y'(t)x''(t)|}{\big([x'(t)]^2 + [y'(t)]^2\big)^{3/2}}$$
+              $$\text{曲率半径：}\quad R = \frac{1}{K} \qquad \text{弧微分：}\quad ds = \sqrt{1+y'^2}\,dx = \sqrt{[x'(t)]^2+[y'(t)]^2}\,dt$$
+            </div>
+
+            <div class="block-label idea">破题思路</div>
+            <div class="idea-box">
+              <ul class="steps">
+                <li><strong>求曲率圆圆心 $(\alpha, \beta)$：</strong>圆心在切线的法线（向凹侧偏移距离 $R$）上，利用法线斜率 $-\frac{1}{y'}$ 及距离 $R$，或直接记：$\alpha = x - \frac{y'(1+y'^2)}{y''},\ \beta = y + \frac{1+y'^2}{y''}$。</li>
+                <li><strong>相关变化率：</strong>找出几何关系式 $F(x, y) = 0$（如勾股定理、相似三角形、圆锥体积公式）$\to$ 等式两边同时对时间 $t$ 求导 $\to$ 代入瞬时数值解出未知变化率 $\frac{dy}{dt}$。</li>
+              </ul>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 2.4</strong>求曲线 $y = \ln\cos x$ 在点 $(0, 0)$ 处的曲率 $K$、曲率半径 $R$ 及曲率圆方程。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>步骤 1（求一、二阶导）：</strong>$y' = \dfrac{-\sin x}{\cos x} = -\tan x \implies y'(0) = 0$；$y'' = -\sec^2 x \implies y''(0) = -1$。</p>
+                  <p><strong>步骤 2（套曲率公式）：</strong>$K = \dfrac{|y''(0)|}{\big(1 + [y'(0)]^2\big)^{3/2}} = \dfrac{|-1|}{(1+0)^{3/2}} = 1$，故 $R = \dfrac{1}{K} = 1$。</p>
+                  <p><strong>步骤 3（曲率圆圆心）：</strong>点 $(0,0)$ 处切线水平（$y'=0$），且 $y''(0) = -1 \lt 0$（曲线向下凹），故曲率圆圆心在 $(0,0)$ 正下方距离 $R=1$ 处，即 $(0, -1)$。</p>
+                  <div class="sol-ans">答案：$K = 1,\quad R = 1$，曲率圆方程为 $x^2 + (y+1)^2 = 1$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+        </section>
+
+        <!-- ========== H3: 一元函数积分学 ========== -->
+        <section class="chapter" id="ch-h3">
+          <div class="chapter-head">
+            <h3>第三章 · 一元函数积分学与几何物理应用</h3>
+            <span class="chapter-meta">高频题型：积分计算 + 反常积分判敛 + 旋转体体积/弧长/物理应用</span>
+          </div>
+
+          <!-- H3-1 -->
+          <article class="card" data-id="h3-1" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">3.1 不定积分：核心积分表与四大积分方法</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频必考</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 原函数与不定积分</div>
+            <div class="def-box">
+              <p><strong>① 原函数：</strong>若在区间 $I$ 上恒有 $F'(x) = f(x)$（或 $dF(x)=f(x)\,dx$），称 $F(x)$ 为 $f(x)$ 在 $I$ 上的一个<strong>原函数</strong>（<strong>存在定理：</strong>连续函数必有原函数；含第一类间断点的函数在该区间无原函数）。</p>
+              <p><strong>② 不定积分：</strong>$f(x)$ 在区间 $I$ 上的全体原函数集合，记为 $\displaystyle\int f(x)\,dx = F(x) + C$（$C$ 为任意常数）。</p>
+            </div>
+
+            <div class="block-label">核心积分表（除基础表外，以下 8 个极常考、务必倒背如流！）</div>
+            <div class="formula-grid">
+              <div class="formula-box">
+                $$\int \frac{dx}{x^2+a^2} = \frac{1}{a}\arctan\frac{x}{a}+C$$
+                $$\int \frac{dx}{x^2-a^2} = \frac{1}{2a}\ln\left|\frac{x-a}{x+a}\right|+C$$
+                $$\int \frac{dx}{\sqrt{a^2-x^2}} = \arcsin\frac{x}{a}+C$$
+                $$\int \frac{dx}{\sqrt{x^2\pm a^2}} = \ln\left|x+\sqrt{x^2\pm a^2}\right|+C$$
+              </div>
+              <div class="formula-box">
+                $$\int \sec x\,dx = \ln|\sec x+\tan x|+C$$
+                $$\int \csc x\,dx = \ln|\csc x-\cot x|+C$$
+                $$\int \sec^3 x\,dx = \frac{1}{2}(\sec x\tan x + \ln|\sec x+\tan x|)+C$$
+                $$\int \sqrt{a^2-x^2}\,dx = \frac{a^2}{2}\arcsin\frac{x}{a} + \frac{x}{2}\sqrt{a^2-x^2}+C$$
+              </div>
+            </div>
+            <div class="formula-box">
+              $$\int e^{ax}\sin bx\,dx = \frac{e^{ax}}{a^2+b^2}(a\sin bx - b\cos bx)+C, \qquad \int e^{ax}\cos bx\,dx = \frac{e^{ax}}{a^2+b^2}(a\cos bx + b\sin bx)+C$$
+            </div>
+
+            <div class="block-label idea">四大积分法决策表</div>
+            <div class="idea-box">
+              <ol class="steps">
+                <li><strong>第一类换元（凑微分）：</strong>看见 $\frac{1}{x}dx \to d(\ln x)$；$\frac{1}{1+x^2}dx \to d(\arctan x)$；$\frac{1}{\sqrt{x}}dx \to 2d(\sqrt{x})$；$\sec^2 x\,dx \to d(\tan x)$。</li>
+                <li><strong>第二类换元（去根号 / 降次）：</strong>
+                  • $\sqrt{a^2-x^2} \Rightarrow x=a\sin t$；$\sqrt{x^2+a^2} \Rightarrow x=a\tan t$；$\sqrt{x^2-a^2} \Rightarrow x=a\sec t$；
+                  • 简单根式 $\sqrt[n]{ax+b}$ 直接整体令 $= t$；
+                  • 分母幂次比分子高很多（如 $\frac{dx}{x\sqrt{x^2+1}}$）$\Rightarrow$ <strong>倒代换 $x = \frac{1}{t}$</strong>。
+                </li>
+                <li><strong>分部积分（$\int u\,dv = uv - \int v\,du$）：</strong>选 $u$ 顺序口诀 <strong>“反对幂指三”</strong>（反三角、对数优先留作 $u$；指数、三角优先凑进 $dv$）。遇 $P_n(x)e^{ax}$ 或 $P_n(x)\sin ax$ 用<strong>表格法</strong>：左列一直求导，右列一直积分，斜乘正负交替！</li>
+                <li><strong>有理函数与三角有理式：</strong>
+                  • 真分式拆部分分式（先配分母完全平方，拆成 $\frac{2x+p}{x^2+px+q}$ 凑 $\ln$ + $\frac{1}{(x+p/2)^2+k^2}$ 凑 $\arctan$）；
+                  • 三角有理式 $\int R(\sin x, \cos x)dx$：先看能否凑 $d(\sin x)/d(\cos x)/d(\tan x)$，实在不行用<strong>万能代换</strong> $t = \tan\frac{x}{2}$（$\sin x=\frac{2t}{1+t^2}, \cos x=\frac{1-t^2}{1+t^2}, dx=\frac{2dt}{1+t^2}$）。
+                </li>
+              </ol>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 3.1</strong>求不定积分 $\displaystyle \int x\arctan x\,dx$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>按“反对幂指三”，留 $u = \arctan x$，把 $x\,dx$ 凑进微分；<strong>神技巧：</strong>凑成 $d\!\left(\frac{1}{2}(x^2+1)\right)$ 故意加常数 $1$，下一步直接和分母 $1+x^2$ 完美约掉！</p>
+                  <p><strong>计算：</strong>
+                    $$\begin{aligned}
+                    \int x\arctan x\,dx &= \frac{1}{2}\int \arctan x\,d(x^2+1) \\
+                    &= \frac{1}{2}(x^2+1)\arctan x - \frac{1}{2}\int (x^2+1)\cdot\frac{1}{1+x^2}\,dx \\
+                    &= \frac{1}{2}(x^2+1)\arctan x - \frac{1}{2}x + C
+                    \end{aligned}$$
+                  </p>
+                  <div class="sol-ans">答案：$\dfrac{1}{2}(x^2+1)\arctan x - \dfrac{1}{2}x + C$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- H3-2 -->
+          <article class="card" data-id="h3-2" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">3.2 定积分计算神技：对称性、区间再现、华里士公式与变限积分</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频必考</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 定积分与可积条件</div>
+            <div class="def-box">
+              <p><strong>① 定积分定义（黎曼和极限）：</strong>$\displaystyle\int_a^b f(x)\,dx = \lim_{\lambda\to 0}\sum_{i=1}^n f(\xi_i)\Delta x_i$（$\lambda = \max\Delta x_i$，该极限与区间分法及 $\xi_i$ 取法无关）。</p>
+              <p><strong>② 可积充分条件：</strong>$f(x)$ 在 $[a,b]$ 上连续，或有界且仅有有限个间断点，或单调有界 $\implies$ 在 $[a,b]$ 上必可积（<strong>必要条件：</strong>可积必有界）。</p>
+            </div>
+
+            <div class="block-label">核心公式（算定积分提速 5 倍）</div>
+            <div class="formula-box">
+              <p><strong>① 区间再现公式（对称区间或含 $f(\sin x), \frac{1}{1+e^x}$ 必用！）：</strong>
+                $$\int_a^b f(x)\,dx = \int_a^b f(a+b-x)\,dx = \frac{1}{2}\int_a^b [f(x)+f(a+b-x)]\,dx$$
+                常用特例：$\displaystyle \int_0^\pi x f(\sin x)\,dx = \frac{\pi}{2}\int_0^\pi f(\sin x)\,dx$；$\displaystyle \int_{-a}^a \frac{f(x)}{1+e^x}\,dx = \int_0^a f(x)\,dx$（$f$ 偶）。
+              </p>
+              <p><strong>② 华里士（点火）公式（$[0, \frac{\pi}{2}]$ 上 $\sin^n x, \cos^n x$ 秒杀）：</strong>
+                $$I_n = \int_0^{\pi/2} \sin^n x\,dx = \int_0^{\pi/2} \cos^n x\,dx = \begin{cases} \dfrac{n-1}{n}\cdot\dfrac{n-3}{n-2}\cdots\dfrac{1}{2}\cdot\dfrac{\pi}{2}, & n\text{ 为正偶数} \\[8pt] \dfrac{n-1}{n}\cdot\dfrac{n-3}{n-2}\cdots\dfrac{2}{3}\cdot 1, & n\text{ 为大于 }1\text{ 的奇数} \end{cases}$$
+                延伸：$\int_0^\pi \sin^n x\,dx = 2 I_n$；$\int_0^{\pi/2} \sin^m x \cos^n x\,dx$ 若有一项是奇数次，直接凑微分最快；全偶数次可降幂或化为 $\sin$ 用点火公式。
+              </p>
+              <p><strong>③ 变限积分求导公式：</strong>
+                $$\frac{d}{dx}\int_{\varphi_1(x)}^{\varphi_2(x)} f(t)\,dt = f[\varphi_2(x)]\varphi_2'(x) - f[\varphi_1(x)]\varphi_1'(x)$$
+              </p>
+            </div>
+
+            <div class="block-label trap">易错避坑批注</div>
+            <div class="trap-box">
+              <strong>① 被积函数含 $x$ 严禁直接求导！</strong>遇到 $\int_0^x f(x-t)\,dt$ 或 $\int_0^x t f(x-t)\,dt$，必须先做换元 $u = x - t$，把 $x$ 从被积函数里提到积分号外面，再对 $x$ 求导！<br/>
+              <strong>② 换元必换限，分段/绝对值必拆区间，奇偶性先看区间是否关于原点对称</strong>。
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 3.2</strong>计算定积分 $\displaystyle I = \int_0^\pi \frac{x\sin^3 x}{1 + \cos^2 x}\,dx$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>被积函数是 $x\cdot f(\sin x)$ 形式（$\cos^2 x = 1-\sin^2 x$），立刻用<strong>区间再现推论</strong>消去 $x$，再利用对称性与凑微分秒算！</p>
+                  <p><strong>步骤 1（区间再现消 $x$）：</strong>$I = \dfrac{\pi}{2}\displaystyle\int_0^\pi \frac{\sin^3 x}{1+\cos^2 x}\,dx = \pi\int_0^{\pi/2}\frac{(1-\cos^2 x)\sin x}{1+\cos^2 x}\,dx$。</p>
+                  <p><strong>步骤 2（换元 $t = \cos x$）：</strong>$dt = -\sin x\,dx$，下限 $1$、上限 $0$（翻转消去负号）：
+                    $$I = \pi\int_0^1 \frac{1 - t^2}{1 + t^2}\,dt = \pi\int_0^1 \left(\frac{2}{1+t^2} - 1\right)dt = \pi\Big[2\arctan t - t\Big]_0^1 = \pi\!\left(\frac{\pi}{2} - 1\right)$$
+                  </p>
+                  <div class="sol-ans">答案：$\dfrac{\pi^2}{2} - \pi$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- H3-3 -->
+          <article class="card" data-id="h3-3" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">3.3 反常积分（广义积分）计算与敛散性判别</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">选填必考</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 两类反常积分</div>
+            <div class="def-box">
+              <p><strong>① 无穷限反常积分：</strong>$\displaystyle\int_a^{+\infty} f(x)\,dx \triangleq \lim_{t\to+\infty}\int_a^t f(x)\,dx$；双侧无穷限 $\displaystyle\int_{-\infty}^{+\infty} = \int_{-\infty}^c + \int_c^{+\infty}$ 必须<strong>两侧极限各自独立存在</strong>才收敛（不可合并取 $\lim_{R\to+\infty}\int_{-R}^R$！）。</p>
+              <p><strong>② 无界函数反常积分（瑕积分）：</strong>若 $a$ 为 $f(x)$ 的无界点（瑕点），定义 $\displaystyle\int_a^b f(x)\,dx \triangleq \lim_{\varepsilon\to 0^+}\int_{a+\varepsilon}^b f(x)\,dx$。</p>
+            </div>
+
+            <div class="block-label">基准 $p$-积分敛散口诀（无穷远大收、瑕点小收！）</div>
+            <div class="formula-box">
+              <p><strong>① 无穷限反常积分：</strong>$\displaystyle \int_a^{+\infty} \frac{dx}{x^p}\ (a \gt 0)$ 当且仅当 <strong>$p \gt 1$ 收敛</strong>，$p \le 1$ 发散；
+                <br/>更精细基准：$\displaystyle \int_2^{+\infty} \frac{dx}{x^p (\ln x)^q}$ 当 $p \gt 1$，或 $p=1$ 且 $q \gt 1$ 时收敛。
+              </p>
+              <p><strong>② 无界函数（瑕积分）：</strong>$\displaystyle \int_a^b \frac{dx}{(x-a)^p}$ 当且仅当 <strong>$p \lt 1$ 收敛</strong>，$p \ge 1$ 发散。</p>
+              <p><strong>③ 常用伽马函数结论（选填秒算）：</strong>$\displaystyle \int_0^{+\infty} x^n e^{-x}\,dx = n!$（$n$ 为非负整数）；$\displaystyle \int_0^{+\infty} e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}$。</p>
+            </div>
+
+            <div class="block-label idea">判敛标准步骤</div>
+            <div class="idea-box">
+              <ol class="steps">
+                <li><strong>先找全所有“坏点”！</strong>既看区间端点是否有 $\pm\infty$，也看区间<strong>内部及端点</strong>是否存在分母为 $0$ 或 $\ln 0$ 的瑕点（如 $\int_{-1}^1 \frac{dx}{x^2}$ 在 $x=0$ 处有瑕点，切勿直接套牛顿-莱布尼茨公式得 $-2$！）。</li>
+                <li><strong>逐点用极限比较法（等价无穷小/抓大头）：</strong>在每个坏点附近把被积函数等价替换成 $\frac{C}{(x-a)^p}$ 或 $\frac{C}{x^p}$，直接读出 $p$ 值判敛。</li>
+                <li><strong>所有坏点拆出的子积分全部收敛</strong>，原反常积分才收敛；只要有一段发散，整体即发散！</li>
+              </ol>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 3.3</strong>求使反常积分 $\displaystyle \int_0^{+\infty}\frac{\ln(1+x)}{x^p}\,dx$ 收敛的常数 $p$ 的取值范围。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>同时存在瑕点 $x=0$ 和无穷限 $+\infty$，在 $x=1$ 处一分为二：$I = I_1 + I_2 = \int_0^1 + \int_1^{+\infty}$，两段<strong>必须同时收敛</strong>！</p>
+                  <p><strong>① 看 $x \to 0^+$（$I_1$）：</strong>$\dfrac{\ln(1+x)}{x^p} \sim \dfrac{x}{x^p} = \dfrac{1}{x^{p-1}}$，由瑕点 $p$-积分准则（小收），$I_1$ 收敛 $\iff p - 1 \lt 1 \iff p \lt 2$。</p>
+                  <p><strong>② 看 $x \to +\infty$（$I_2$）：</strong>若 $p \gt 1$，取 $q \in (1, p)$，有 $\lim_{x\to+\infty} x^q \cdot \dfrac{\ln(1+x)}{x^p} = \lim_{x\to+\infty}\dfrac{\ln(1+x)}{x^{p-q}} = 0$，故 $I_2$ 收敛；若 $p \le 1$，当 $x \ge e$ 时 $\dfrac{\ln(1+x)}{x^p} \gt \dfrac{1}{x}$，故 $I_2$ 发散。因此 $I_2$ 收敛 $\iff p \gt 1$。</p>
+                  <div class="sol-ans">答案：取交集得 $1 \lt p \lt 2$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- H3-4 -->
+          <article class="card" data-id="h3-4" data-tags="hot hard">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">3.4 定积分的几何应用与物理应用（数二绝对重点！）</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">数二高频大题</span>
+                <span class="tag tag-hard">特色必考</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 微元法（元素法）与静力矩/形心</div>
+            <div class="def-box">
+              <p><strong>① 微元法：</strong>若所求总量 $U$ 对区间 $[a,b]$ 具有可加性，且子区间 $[x, x+dx]$ 上的部分量满足 $\Delta U = f(x)\,dx + o(dx)$，称 $dU = f(x)\,dx$ 为微元，总量 $U = \int_a^b f(x)\,dx$。</p>
+              <p><strong>② 静力矩与质心：</strong>面密度 $\rho(x,y)$ 的薄片对 $y, x$ 轴静力矩分别为 $M_y = \iint_D x\rho\,d\sigma,\ M_x = \iint_D y\rho\,d\sigma$；质心 $\bar{x}=M_y/M,\ \bar{y}=M_x/M$（$\rho$ 为常数时称<strong>形心</strong>）。</p>
+            </div>
+
+            <div class="block-label">核心公式全集 · 几何应用</div>
+            <div class="formula-grid">
+              <div class="formula-box">
+                <p><strong>平面图形面积：</strong></p>
+                $$S = \int_a^b |y_上 - y_下|\,dx = \frac{1}{2}\int_\alpha^\beta r^2(\theta)\,d\theta$$
+                <p><strong>曲线弧长：</strong></p>
+                $$s = \int_a^b \sqrt{1+y'^2}\,dx = \int_\alpha^\beta \sqrt{x'^2+y'^2}\,dt = \int_\alpha^\beta \sqrt{r^2+r'^2}\,d\theta$$
+              </div>
+              <div class="formula-box">
+                <p><strong>旋转体体积：</strong></p>
+                $$\text{绕 }x\text{ 轴（圆盘法）：}V_x = \pi\int_a^b y^2(x)\,dx$$
+                $$\text{绕 }y\text{ 轴（柱壳法，}0\le a\lt b\text{）：}V_y = 2\pi\int_a^b x|y(x)|\,dx$$
+                <p><strong>绕一般直线 $Ax+By+C=0$（区域在直线同侧）：</strong></p>
+                $$V = 2\pi \iint_D \frac{|Ax+By+C|}{\sqrt{A^2+B^2}}\,dxdy = 2\pi \bar{d}\cdot S$$
+              </div>
+            </div>
+            <div class="formula-box">
+              <p><strong>旋转体侧面积（绕 $x$ 轴，$y(x) \ge 0$）：</strong>
+                $$S_{\text{侧}} = 2\pi \int_a^b y(x)\sqrt{1+y'^2(x)}\,dx \qquad (\text{参数方程：}2\pi\int_\alpha^\beta y(t)\sqrt{x'^2+y'^2}\,dt)$$
+              </p>
+              <p><strong>均匀薄片形心 / 质心（$\rho$ 为常数）：</strong>
+                $$\bar{x} = \frac{\iint_D x\,dxdy}{\iint_D dxdy} = \frac{\int_a^b x y(x)\,dx}{\int_a^b y(x)\,dx}, \qquad \bar{y} = \frac{\iint_D y\,dxdy}{\iint_D dxdy} = \frac{\frac{1}{2}\int_a^b y^2(x)\,dx}{\int_a^b y(x)\,dx}$$
+              </p>
+            </div>
+
+            <div class="block-label">核心公式 · 数二物理应用（微元法模板）</div>
+            <div class="formula-box">
+              <p><strong>① 抽水做功：</strong>取深度 $x$（或高度 $y$）处厚 $dx$ 的薄水层，截面积 $A(x)$，提升距离 $L(x)$，则 $$dW = \rho g \cdot A(x)dx \cdot L(x), \qquad W = \int_a^b \rho g A(x) L(x)\,dx$$</p>
+              <p><strong>② 液体静水压力：</strong>取水面下深度 $h$ 处宽 $l(h)$、厚 $dh$ 的窄条，压强 $p = \rho g h$，则 $$dF = \rho g h \cdot l(h)\,dh, \qquad F = \int_a^b \rho g h\, l(h)\,dh$$</p>
+              <p><strong>③ 变力做功与万有引力：</strong>$W = \int_a^b F(x)\,dx$；细杆对质点引力按 $dF = G\frac{m\,\rho dx}{r^2}$ 投影分解后再积分。</p>
+            </div>
+
+            <div class="block-label trap">易错避坑批注</div>
+            <div class="trap-box">
+              ① <strong>绕 $x=c$ 旋转（柱壳法）：</strong>若区域在 $x=c$ 一侧，$V = 2\pi \int_a^b |x-c|\cdot |y_上 - y_下|\,dx$，比反解 $x(y)$ 简单得多！<br/>
+              ② <strong>侧面积用的是弧微分 $ds = \sqrt{1+y'^2}dx$，绝不是 $dx$！</strong><br/>
+              ③ <strong>古尔丁第二定理（绕一般直线体积）</strong>要求平面区域 $D$ 必须完全位于旋转轴的<strong>同一侧</strong>。
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 3.4</strong>求由曲线 $y = \ln x$、直线 $y = 0$ 及 $x = e$ 围成的平面图形 $D$ 分别绕 $x$ 轴、$y$ 轴旋转一周所得旋转体的体积 $V_x, V_y$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>区域确定：</strong>$y = \ln x$ 与 $y=0$ 交于 $(1,0)$，故 $D = \{(x,y)\mid 1 \le x \le e,\ 0 \le y \le \ln x\}$。</p>
+                  <p><strong>① 绕 $x$ 轴（圆盘法）：</strong>
+                    $$V_x = \pi\int_1^e (\ln x)^2\,dx = \pi\Big[x(\ln x)^2 - 2x\ln x + 2x\Big]_1^e = \pi\big[(e - 2e + 2e) - (0 - 0 + 2)\big] = \pi(e - 2)$$
+                  </p>
+                  <p><strong>② 绕 $y$ 轴（柱壳法，直接按 $x$ 积最省事）：</strong>
+                    $$V_y = 2\pi\int_1^e x\ln x\,dx = 2\pi\left[\frac{1}{2}x^2\ln x - \frac{1}{4}x^2\right]_1^e = 2\pi\left(\frac{1}{4}e^2 + \frac{1}{4}\right) = \frac{\pi}{2}(e^2 + 1)$$
+                  </p>
+                  <div class="sol-ans">答案：$V_x = \pi(e - 2),\qquad V_y = \dfrac{\pi}{2}(e^2 + 1)$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+        </section>
+
+        <!-- ========== H4: 多元函数微分学 ========== -->
+        <section class="chapter" id="ch-h4">
+          <div class="chapter-head">
+            <h3>第四章 · 多元函数微分学与极值最值</h3>
+            <span class="chapter-meta">高频题型：概念辨析 + 复合/隐函数高阶偏导 + 多元极值最值必考大题</span>
+          </div>
+
+          <!-- H4-1 -->
+          <article class="card" data-id="h4-1" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">4.1 二元极限、连续、偏导存在与可微性的逻辑关系</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">选填必考</span>
+                <span class="tag tag-core">核心概念</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 二重极限、偏导数与全微分</div>
+            <div class="def-box">
+              <p><strong>① 二重极限：</strong>$\lim_{(x,y)\to(x_0,y_0)} f(x,y) = A$ 要求点 $(x,y)$ 以<strong>任意方式（所有路径）</strong>趋近 $(x_0, y_0)$ 时函数值均趋于 $A$。</p>
+              <p><strong>② 偏导数与全微分：</strong>偏导数 $f'_x(x_0,y_0) = \lim_{\Delta x\to 0}\dfrac{f(x_0+\Delta x,y_0)-f(x_0,y_0)}{\Delta x}$；若全增量 $\Delta z = A\Delta x + B\Delta y + o(\rho)$（$\rho = \sqrt{(\Delta x)^2+(\Delta y)^2}\to 0$），称 $f$ 在 $(x_0,y_0)$ <strong>可微</strong>，全微分 $dz = f'_x\,dx + f'_y\,dy$。</p>
+            </div>
+
+            <div class="block-label">核心逻辑链与判定公式</div>
+            <div class="formula-box">
+              <p><strong>关系链：</strong>$\text{一阶偏导连续} \;\Longrightarrow\; \text{可微} \;\Longrightarrow\; \begin{cases} \text{连续} \\ \text{偏导存在} \end{cases}$（注意：<strong>连续</strong>与<strong>偏导存在</strong>互相推不出！）</p>
+              <p><strong>可微的充要条件（定义判别法，选填高频）：</strong>设 $A = f'_x(x_0, y_0),\ B = f'_y(x_0, y_0)$，则 $z=f(x,y)$ 在 $(x_0, y_0)$ 可微当且仅当
+                $$\lim_{\substack{\Delta x\to 0 \\ \Delta y\to 0}} \frac{f(x_0+\Delta x, y_0+\Delta y) - f(x_0, y_0) - A\Delta x - B\Delta y}{\sqrt{(\Delta x)^2 + (\Delta y)^2}} = 0$$
+              </p>
+            </div>
+
+            <div class="block-label idea">破题思路 · 二元极限与可微判定</div>
+            <div class="idea-box">
+              <ul class="steps">
+                <li><strong>证二元极限存在：</strong>用夹逼准则（放缩如 $\frac{|xy|}{x^2+y^2} \le \frac{1}{2}$）或极坐标 $x=r\cos\theta, y=r\sin\theta$（必须得到与 $\theta$ 无关且趋于 $0$ 的上界！）。</li>
+                <li><strong>证二元极限不存在：</strong>取不同路径（先试直线 $y=kx$，若结果与 $k$ 无关再试抛物线 $y=kx^2$），只要极限依赖 $k$ 即不存在。</li>
+                <li><strong>判可微三步：</strong>先算 $f'_x(0,0), f'_y(0,0)$（用“先代后求”最快：$f'_x(0,0)=\left.\frac{d}{dx}f(x,0)\right|_{x=0}$）$\to$ 再代入可微定义极限验证是否为 $0$。</li>
+              </ul>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 4.1</strong>讨论 $f(x,y) = \begin{cases} \dfrac{xy}{\sqrt{x^2+y^2}}, & (x,y)\neq(0,0) \\ 0, & (x,y)=(0,0) \end{cases}$ 在点 $(0,0)$ 处的连续性、偏导存在性与可微性。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>① 连续性（夹逼放缩）：</strong>$0 \le |f(x,y)| = \dfrac{|xy|}{\sqrt{x^2+y^2}} \le \dfrac{\frac{1}{2}(x^2+y^2)}{\sqrt{x^2+y^2}} = \dfrac{1}{2}\sqrt{x^2+y^2} \to 0 = f(0,0)$，故在 $(0,0)$ 处<strong>连续</strong>。</p>
+                  <p><strong>② 偏导存在性（先代后求）：</strong>$f(x,0)\equiv 0 \implies f'_x(0,0) = 0$；$f(0,y)\equiv 0 \implies f'_y(0,0) = 0$，故<strong>偏导存在</strong>。</p>
+                  <p><strong>③ 可微性（定义检验）：</strong>检验极限 $\displaystyle \lim_{\substack{x\to 0 \\ y\to 0}}\frac{f(x,y) - f(0,0) - 0\cdot x - 0\cdot y}{\sqrt{x^2+y^2}} = \lim_{\substack{x\to 0 \\ y\to 0}}\frac{xy}{x^2+y^2}$。沿直线 $y = kx$ 趋近得 $\dfrac{k}{1+k^2}$，随 $k$ 变化，极限不存在。</p>
+                  <div class="sol-ans">结论：在 $(0,0)$ 处连续、偏导存在，但<strong>不可微</strong></div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- H4-2 -->
+          <article class="card" data-id="h4-2" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">4.2 复合函数高阶偏导、隐函数求偏导与全微分反求原函数</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频大题</span>
+                <span class="tag tag-core">计算核心</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 隐函数存在定理与一阶微分形式不变性</div>
+            <div class="def-box">
+              <p><strong>① 隐函数存在定理（二元）：</strong>若 $F(x,y)$ 在 $P_0(x_0,y_0)$ 邻域内有一阶连续偏导，且 $F(x_0,y_0)=0,\ F'_y(x_0,y_0)\neq 0$，则 $F(x,y)=0$ 在 $P_0$ 邻域唯一确定连续可导隐函数 $y=y(x)$。</p>
+              <p><strong>② 一阶微分形式不变性：</strong>无论 $u, v$ 是自变量还是中间变量，全微分 $dz = f'_u\,du + f'_v\,dv$ 的形式恒保持不变。</p>
+            </div>
+
+            <div class="block-label">核心公式</div>
+            <div class="formula-box">
+              <p><strong>① 复合函数链式法则（画变量关系树，用下标 $f'_1, f'_2$ 防混淆）：</strong>若 $z = f(u(x,y), v(x,y))$，则
+                $$\frac{\partial z}{\partial x} = f'_1 u'_x + f'_2 v'_x, \qquad \frac{\partial^2 z}{\partial x\partial y} = (f''_{11} u'_y + f''_{12} v'_y)u'_x + f'_1 u''_{xy} + (f''_{21} u'_y + f''_{22} v'_y)v'_x + f'_2 v''_{xy}$$
+              </p>
+              <p><strong>② 单方程隐函数 $F(x,y,z)=0$（$F'_z \neq 0$）：</strong>
+                $$\frac{\partial z}{\partial x} = -\frac{F'_x}{F'_z}, \qquad \frac{\partial z}{\partial y} = -\frac{F'_y}{F'_z}$$
+              </p>
+              <p><strong>③ 全微分存在条件与原函数：</strong>若 $P(x,y)\,dx + Q(x,y)\,dy$ 在单连通区域内满足 $\dfrac{\partial P}{\partial y} = \dfrac{\partial Q}{\partial x}$，则是某函数 $u(x,y)$ 的全微分，且
+                $$u(x,y) = \int_{x_0}^x P(t, y_0)\,dt + \int_{y_0}^y Q(x, t)\,dt + C \quad (\text{或直接凑微分更快！})$$
+              </p>
+            </div>
+
+            <div class="block-label idea">隐函数方程组求偏导最稳方法：微分形式不变性</div>
+            <div class="idea-box">
+              遇到由两个方程 $F(x,y,u,v)=0,\ G(x,y,u,v)=0$ 确定 $u(x,y), v(x,y)$ 时，<strong>不要硬背雅可比公式</strong>！直接对两个方程同时取全微分，把 $du, dv$ 当作未知数，解二元一次方程组得 $du = A\,dx + B\,dy$，立刻读出 $\frac{\partial u}{\partial x}=A,\ \frac{\partial u}{\partial y}=B$！
+            </div>
+
+            <div class="block-label trap">易错避坑批注</div>
+            <div class="trap-box">
+              求隐函数二阶偏导（如 $\frac{\partial^2 z}{\partial x^2}$）时，<strong>千万别忘 $z$ 也是 $x$ 的函数</strong>！对一阶偏导结果再次关于 $x$ 求导时，必须把所有含 $z$ 的项都用链式法则乘上 $\frac{\partial z}{\partial x}$！
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 4.2</strong>设 $z = f(xy, x+y)$，其中 $f$ 具有二阶连续偏导数，求 $\dfrac{\partial z}{\partial x}$ 与 $\dfrac{\partial^2 z}{\partial x\partial y}$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>记中间变量 $u = xy,\ v = x+y$，先求一阶偏导，再对 $y$ 用“乘积求导 + 链式法则”，最后合并 $f''_{21} = f''_{12}$。</p>
+                  <p><strong>步骤 1：</strong>$\dfrac{\partial z}{\partial x} = f'_1 \cdot y + f'_2 \cdot 1 = y f'_1 + f'_2$。</p>
+                  <p><strong>步骤 2（再对 $y$ 求偏导）：</strong>注意 $y f'_1$ 是两个含 $y$ 函数的乘积！
+                    $$\frac{\partial^2 z}{\partial x\partial y} = 1\cdot f'_1 + y(f''_{11}\cdot x + f''_{12}\cdot 1) + (f''_{21}\cdot x + f''_{22}\cdot 1)$$
+                  </p>
+                  <p>因二阶偏导连续，$f''_{21} = f''_{12}$，合并同类项（并可用 $x, y$ 对称性快速验算！）。</p>
+                  <div class="sol-ans">答案：$\dfrac{\partial z}{\partial x} = y f'_1 + f'_2$；$\quad \dfrac{\partial^2 z}{\partial x\partial y} = f'_1 + xy f''_{11} + (x+y)f''_{12} + f''_{22}$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- H4-3 -->
+          <article class="card" data-id="h4-3" data-tags="hot hard">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">4.3 多元函数无条件极值、条件极值与闭区域最值</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">必考大题</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 多元驻点、自由极值与条件极值</div>
+            <div class="def-box">
+              <p><strong>① 驻点与无条件极值：</strong>满足 $f'_x(x_0,y_0)=0$ 且 $f'_y(x_0,y_0)=0$ 的点称为<strong>驻点</strong>；多元可微函数取极值的必要条件是该点必为驻点。</p>
+              <p><strong>② 条件极值：</strong>自变量除属于定义域外，还受附加等式约束 $\varphi(x,y,z)=0$ 限制时的局部极值。</p>
+            </div>
+
+            <div class="block-label">核心判别法 · 无条件极值（$AC - B^2$ 判别法）</div>
+            <div class="formula-box">
+              <p>先解驻点方程组 $\begin{cases} f'_x(x,y) = 0 \\ f'_y(x,y) = 0 \end{cases}$；在驻点 $(x_0, y_0)$ 处记 $A = f''_{xx},\ B = f''_{xy},\ C = f''_{yy}$，算 $\Delta = AC - B^2$：</p>
+              <ul>
+                <li>$\Delta \gt 0$：<strong>有极值</strong>（$A \lt 0$ 为<strong>极大值</strong>；$A \gt 0$ 为<strong>极小值</strong>）；</li>
+                <li>$\Delta \lt 0$：<strong>无极值</strong>（鞍点）；</li>
+                <li>$\Delta = 0$：<strong>判别法失效</strong>，必须用定义检验 $\Delta z = f(x,y)-f(x_0,y_0)$ 在附近是否变号！</li>
+              </ul>
+            </div>
+
+            <div class="block-label idea">三类大题标准化解题流程</div>
+            <div class="idea-box">
+              <ol class="steps">
+                <li><strong>无条件极值（含隐函数极值）：</strong>若 $z(x,y)$ 由隐方程 $F(x,y,z)=0$ 确定，先令 $z'_x=0, z'_y=0$（即 $F'_x=0, F'_y=0$ 且联立 $F=0$）解出驻点 $(x_0, y_0, z_0)$，再对原方程求二阶偏导时<strong>直接代入 $z'_x=z'_y=0$</strong>，算 $A, B, C$ 超级快！</li>
+                <li><strong>条件极值（目标 $f(x,y,z)$，约束 $\varphi=0, \psi=0$）：</strong>
+                  <br/>• 优先看能否<strong>直接消元</strong>或<strong>三角参数代换</strong>（如 $x^2+y^2=R^2 \Rightarrow x=R\cos\theta, y=R\sin\theta$）；
+                  <br/>• 否则构造拉格朗日函数 $L = f + \lambda\varphi + \mu\psi$，令偏导全为 $0$ 联立求解（解方程技巧：<strong>对称轮换相减因式分解</strong>，或消去 $\lambda$，切忌漏掉变量为 $0$ 的分支！）。
+                </li>
+                <li><strong>闭区域 $D$ 最值三步法：</strong>① 求 $D$ 内部驻点的值 $\to$ ② 求边界曲线上的条件极值（或参数化为一元函数求极值）及边界尖点/端点的值 $\to$ ③ 全部候选值比大小，直接出最大、最小值（<strong>求最值不需要验证 $AC-B^2$！</strong>）。</li>
+              </ol>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 4.3</strong>求二元函数 $f(x,y) = x^3 - y^3 + 3x^2 + 3y^2 - 9x$ 的全部极值。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>步骤 1（求驻点）：</strong>$\begin{cases} f'_x = 3x^2 + 6x - 9 = 3(x+3)(x-1) = 0 \\ f'_y = -3y^2 + 6y = -3y(y-2) = 0 \end{cases}$，配对得 4 个驻点：$(1,0),\ (1,2),\ (-3,0),\ (-3,2)$。</p>
+                  <p><strong>步骤 2（算 $A, B, C$ 并判 $AC-B^2$）：</strong>$A = f''_{xx} = 6x+6,\ B = f''_{xy} = 0,\ C = f''_{yy} = -6y+6$。</p>
+                  <p>• $(1,0)$：$A=12,\ C=6 \implies AC-B^2 = 72 \gt 0,\ A \gt 0$，为<strong>极小值点</strong>，$f(1,0) = -5$；</p>
+                  <p>• $(1,2)$ 与 $(-3,0)$：$AC-B^2 = -72 \lt 0$，均<strong>非极值点</strong>；</p>
+                  <p>• $(-3,2)$：$A=-12,\ C=-6 \implies AC-B^2 = 72 \gt 0,\ A \lt 0$，为<strong>极大值点</strong>，$f(-3,2) = 31$。</p>
+                  <div class="sol-ans">答案：极小值 $f(1,0) = -5$，极大值 $f(-3,2) = 31$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+        </section>
+
+        <!-- ========== H5: 二重积分 ========== -->
+        <section class="chapter" id="ch-h5">
+          <div class="chapter-head">
+            <h3>第五章 · 二重积分（计算、交换次序与对称技巧）</h3>
+            <span class="chapter-meta">高频题型：数二几乎每年必出一道大题 + 一道选填</span>
+          </div>
+
+          <!-- H5-1 -->
+          <article class="card" data-id="h5-1" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">5.1 对称性、轮换对称性与坐标系选择（直角 vs 极坐标）</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">每年必考</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 二重积分与几何意义</div>
+            <div class="def-box">
+              <p><strong>① 二重积分定义：</strong>$\displaystyle\iint_D f(x,y)\,d\sigma = \lim_{\lambda\to 0}\sum_{i=1}^n f(\xi_i, \eta_i)\Delta\sigma_i$（$\lambda$ 为各小闭区域最大直径，极限与分割及取点无关）。</p>
+              <p><strong>② 几何意义：</strong>当 $f(x,y)\ge 0$ 时表示以 $D$ 为底、$z=f(x,y)$ 为顶的曲顶柱体体积；特别地，$\displaystyle\iint_D 1\,d\sigma = S_D$（区域面积）。</p>
+            </div>
+
+            <div class="block-label">核心公式（算之前先化简，省一半计算量！）</div>
+            <div class="formula-box">
+              <p><strong>① 普通对称性：</strong>若 $D$ 关于 $y$ 轴对称（$x \to -x$ 不变），则关于 $x$ 的奇函数积分为 $0$，偶函数为 $2$ 倍半域；关于 $x$ 轴对称同理。</p>
+              <p><strong>② 轮换对称性（极高频！）：</strong>若 $D$ 关于直线 $y = x$ 对称，则
+                $$\iint_D f(x,y)\,d\sigma = \iint_D f(y,x)\,d\sigma = \frac{1}{2}\iint_D [f(x,y) + f(y,x)]\,d\sigma$$
+              </p>
+              <p><strong>③ 极坐标变换（切记乘上雅可比行列式 $r$！）：</strong>
+                $$\iint_D f(x,y)\,dxdy = \iint_{D_{r\theta}} f(r\cos\theta, r\sin\theta)\, r\,drd\theta$$
+                <strong>常用圆的极坐标方程：</strong>$x^2+y^2=R^2 \Rightarrow r=R$；$x^2+y^2=2ax \Rightarrow r=2a\cos\theta\ (-\frac{\pi}{2}\le\theta\le\frac{\pi}{2})$；$x^2+y^2=2ay \Rightarrow r=2a\sin\theta\ (0\le\theta\le\pi)$。
+              </p>
+              <p><strong>④ 形心公式反用（秒算线性项）：</strong>$\displaystyle \iint_D x\,d\sigma = \bar{x} S_D,\quad \iint_D y\,d\sigma = \bar{y} S_D$（当 $D$ 是圆、矩形等易知形心的图形时极爽！）。</p>
+            </div>
+
+            <div class="block-label idea">标准决策流程</div>
+            <div class="idea-box">
+              <ol class="steps">
+                <li><strong>先画区域草图</strong>（必画！不画图极易写错上下限），标出所有交点坐标。</li>
+                <li><strong>先用对称性 / 轮换对称性</strong>消灭奇函数项、合并对称项。</li>
+                <li><strong>选坐标系：</strong>
+                  <br/>• 区域含圆/扇形/圆环，或被积函数含 $x^2+y^2, \frac{y}{x}, \frac{x}{y}$ $\Rightarrow$ <strong>极坐标</strong>（圆心不在原点且不是偏心切圆时，用<strong>平移极坐标</strong> $x=x_0+r\cos\theta, y=y_0+r\sin\theta$，雅可比仍是 $r$！）；
+                  <br/>• 区域由直线/抛物线围成 $\Rightarrow$ <strong>直角坐标</strong>，遵循“<strong>后积先定限，限内画条线，先交写下限，后交写上限</strong>”，且优先选<strong>不分块、且内层好积分</strong>的次序！
+                </li>
+                <li><strong>含绝对值 / $\max,\min$ / 分段函数：</strong>用分界线（如 $y=x$ 或 $x^2+y^2=1$）把 $D$ 切成 $D_1, D_2$ 分别去掉绝对值后积分。</li>
+              </ol>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 5.1</strong>计算二重积分 $\displaystyle I = \iint_D (x + y)\,dxdy$，其中 $D = \{(x,y)\mid x^2 + y^2 \le 2x\}$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>区域分析：</strong>$D: (x-1)^2 + y^2 \le 1$，是圆心 $(1,0)$、半径 $1$ 的圆，关于 $x$ 轴对称！先用奇偶对称性得 $\iint_D y\,dxdy = 0$，故 $I = \iint_D x\,dxdy$。</p>
+                  <p><strong>解法一（形心公式 3 秒秒杀）：</strong>圆的形心 $\bar{x} = 1$，面积 $S_D = \pi\cdot 1^2 = \pi$，故 $I = \bar{x}\cdot S_D = 1 \times \pi = \pi$！</p>
+                  <p><strong>解法二（偏心圆极坐标通法）：</strong>$D: -\frac{\pi}{2}\le\theta\le\frac{\pi}{2},\ 0\le r\le 2\cos\theta$，切记乘雅可比 $r$：
+                    $$I = 2\int_0^{\pi/2}\cos\theta\,d\theta\int_0^{2\cos\theta} r^2\,dr = \frac{16}{3}\int_0^{\pi/2}\cos^4\theta\,d\theta = \frac{16}{3}\cdot\frac{3}{4}\cdot\frac{1}{2}\cdot\frac{\pi}{2} = \pi$$
+                  </p>
+                  <div class="sol-ans">答案：$I = \pi$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- H5-2 -->
+          <article class="card" data-id="h5-2" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">5.2 交换积分次序 &amp; 极坐标与直角坐标互化</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">选填高频</span>
+                <span class="tag tag-core">通法步骤</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · X 型与 Y 型积分区域</div>
+            <div class="def-box">
+              <p><strong>① X 型区域：</strong>$D = \{(x,y)\mid a \le x \le b,\ \varphi_1(x) \le y \le \varphi_2(x)\}$（化为累次积分：先对 $y$ 积，后对 $x$ 积）。</p>
+              <p><strong>② Y 型区域：</strong>$D = \{(x,y)\mid c \le y \le d,\ \psi_1(y) \le x \le \psi_2(y)\}$（化为累次积分：先对 $x$ 积，后对 $y$ 积）。</p>
+            </div>
+
+            <div class="block-label idea">三步零失误法</div>
+            <div class="idea-box">
+              <ol class="steps">
+                <li><strong>还原不等式组：</strong>把给定的累次积分上下限写成 $a \le x \le b,\ \varphi_1(x) \le y \le \varphi_2(x)$。</li>
+                <li><strong>精确画草图并标交点：</strong>画出所有边界曲线，圈出阴影区域 $D$（注意多块积分合并成一个整体区域时，往往正好拼成一个简单图形，交换后只需一段！）。</li>
+                <li><strong>换方向重定限：</strong>
+                  <br/>• 换直角次序：横画射线（平行 $x$ 轴），左进为下限，右出为上限；
+                  <br/>• 换极坐标：从原点发射线定 $r(\theta)$，别忘把被积函数里的 $dxdy$ 换成 $r\,drd\theta$！
+                </li>
+              </ol>
+            </div>
+
+            <div class="block-label trap">什么时候必须想到“交换积分次序”？</div>
+            <div class="trap-box">
+              当遇到无法用初等函数求原函数的内层积分时，如 $\int e^{-y^2}dy,\ \int \frac{\sin y}{y}dy,\ \int \sin(x^2)dx,\ \int \frac{dx}{\ln x}$，<strong>99% 是提示你立刻交换积分次序</strong>！
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 5.2</strong>计算累次积分 $\displaystyle I = \int_0^1 dx \int_x^1 e^{-y^2}\,dy$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>内层 $\int e^{-y^2}dy$ 无初等原函数，必须画图并交换积分次序！</p>
+                  <p><strong>步骤 1（还原区域 $D$）：</strong>$0 \le x \le 1,\ x \le y \le 1$，为 $y=x,\ x=0,\ y=1$ 围成的三角形区域。</p>
+                  <p><strong>步骤 2（换 Y 型重定限）：</strong>$0 \le y \le 1,\ 0 \le x \le y$，于是
+                    $$I = \int_0^1 dy \int_0^y e^{-y^2}\,dx = \int_0^1 y e^{-y^2}\,dy = \left[-\frac{1}{2}e^{-y^2}\right]_0^1 = \frac{1 - e^{-1}}{2}$$
+                  </p>
+                  <div class="sol-ans">答案：$\dfrac{1 - e^{-1}}{2}$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+        </section>
+
+        <!-- ========== H6: 常微分方程 ========== -->
+        <section class="chapter" id="ch-h6">
+          <div class="chapter-head">
+            <h3>第六章 · 常微分方程与综合应用</h3>
+            <span class="chapter-meta">高频题型：一阶/二阶求解 + 反求方程 + 与变限积分/偏导/几何结合大题</span>
+          </div>
+
+          <!-- H6-1 -->
+          <article class="card" data-id="h6-1" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">6.1 一阶微分方程与可降阶二阶微分方程全分类</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频必考</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 微分方程的阶、通解与特解</div>
+            <div class="def-box">
+              <p><strong>① 阶：</strong>微分方程中出现的未知函数导数（或微分）的<strong>最高阶数</strong>，称为该微分方程的阶。</p>
+              <p><strong>② 通解与特解：</strong>所含<strong>相互独立任意常数个数</strong>等于方程阶数的解称为<strong>通解</strong>；由初始条件（定解条件）确定任意常数后的解称为<strong>特解</strong>。</p>
+            </div>
+
+            <div class="block-label">核心识别与解法速查表</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>方程类型</th>
+                    <th>标准形式</th>
+                    <th>标准解法 / 通解公式</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>可分离变量</strong></td>
+                    <td>$y' = f(x)g(y)$</td>
+                    <td class="maskable">$\displaystyle \int\frac{dy}{g(y)} = \int f(x)\,dx + C$（注意检验特解 $g(y)=0$）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>齐次方程</strong></td>
+                    <td>$y' = \varphi\!\left(\dfrac{y}{x}\right)$</td>
+                    <td class="maskable">令 $u = \dfrac{y}{x} \Rightarrow y' = u + x u'$，化为可分离变量</td>
+                  </tr>
+                  <tr>
+                    <td><strong>一阶线性</strong></td>
+                    <td>$y' + P(x)y = Q(x)$</td>
+                    <td class="maskable">$\displaystyle y = e^{-\int P(x)dx}\!\left(\int Q(x)e^{\int P(x)dx}\,dx + C\right)$</td>
+                  </tr>
+                  <tr>
+                    <td><strong>伯努利方程</strong></td>
+                    <td>$y' + P(x)y = Q(x)y^n$</td>
+                    <td class="maskable">同除 $y^n$，令 $z = y^{1-n}$，化为关于 $z$ 的一阶线性方程</td>
+                  </tr>
+                  <tr>
+                    <td><strong>全微分方程</strong></td>
+                    <td>$P\,dx + Q\,dy = 0\ (P_y=Q_x)$</td>
+                    <td class="maskable">凑全微分 $du(x,y)=0 \Rightarrow u(x,y)=C$</td>
+                  </tr>
+                  <tr>
+                    <td><strong>二阶缺 $y$</strong></td>
+                    <td>$y'' = f(x, y')$</td>
+                    <td class="maskable">令 $p = y',\ y'' = \dfrac{dp}{dx}$，降为一阶关于 $(x, p)$ 的方程</td>
+                  </tr>
+                  <tr>
+                    <td><strong>二阶缺 $x$</strong></td>
+                    <td>$y'' = f(y, y')$</td>
+                    <td class="maskable">令 $p = y',\ y'' = p\dfrac{dp}{dy}$，降为一阶关于 $(y, p)$ 的方程</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="block-label trap">考场高频神招：角色互换（$x$ 看作 $y$ 的函数）</div>
+            <div class="trap-box">
+              如果方程关于 $y$ 不是线性的（如 $\frac{dy}{dx} = \frac{1}{x+y^2}$），立刻把导数翻过来写成 $\frac{dx}{dy} - x = y^2$，瞬间变成关于 $x(y)$ 的一阶线性微分方程！
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 6.1</strong>求微分方程 $\dfrac{dy}{dx} = \dfrac{1}{x + y^2}$ 满足初始条件 $y(1) = 0$ 的特解。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>步骤 1（角色互换）：</strong>将 $x$ 视为 $y$ 的函数，方程翻转整理为关于 $x(y)$ 的一阶线性方程：$\dfrac{dx}{dy} - x = y^2$（$P(y)=-1,\ Q(y)=y^2$）。</p>
+                  <p><strong>步骤 2（套通解公式 + 表格法分部积分）：</strong>
+                    $$x = e^{\int 1\,dy}\!\left(\int y^2 e^{-y}\,dy + C\right) = e^y\Big[-e^{-y}(y^2 + 2y + 2) + C\Big] = Ce^y - y^2 - 2y - 2$$
+                  </p>
+                  <p><strong>步骤 3（代入初值 $x=1, y=0$）：</strong>$1 = C - 2 \implies C = 3$。</p>
+                  <div class="sol-ans">答案：$x = 3e^y - y^2 - 2y - 2$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- H6-2 -->
+          <article class="card" data-id="h6-2" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">6.2 高阶常系数线性微分方程：特征根、特解待定系数法与解的结构</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频必考</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 线性微分方程与函数线性无关</div>
+            <div class="def-box">
+              <p><strong>① 二阶线性微分方程：</strong>形如 $y'' + p(x)y' + q(x)y = f(x)$ 的方程；$f(x)\equiv 0$ 称<strong>齐次</strong>，否则称<strong>非齐次</strong>；$p, q$ 为常数时称<strong>常系数</strong>。</p>
+              <p><strong>② 函数线性无关：</strong>若在区间 $I$ 上 $c_1 y_1(x) + c_2 y_2(x) \equiv 0 \implies c_1 = c_2 = 0$（对两函数即 $y_1/y_2 \neq \text{常数}$），称 $y_1, y_2$ 线性无关。</p>
+            </div>
+
+            <div class="block-label">① 齐次方程 $y'' + py' + qy = 0$（特征方程 $r^2 + pr + q = 0$）</div>
+            <div class="formula-box">
+              <p>• <strong>两不等实根 $r_1 \neq r_2$：</strong>$y = C_1 e^{r_1 x} + C_2 e^{r_2 x}$</p>
+              <p>• <strong>二重实根 $r_1 = r_2 = r$：</strong>$y = (C_1 + C_2 x)e^{rx}$ （高阶 $k$ 重根配 $C_1+C_2x+\cdots+C_k x^{k-1}$）</p>
+              <p>• <strong>一对共轭复根 $r = \alpha \pm i\beta$：</strong>$y = e^{\alpha x}(C_1 \cos\beta x + C_2 \sin\beta x)$</p>
+            </div>
+
+            <div class="block-label">② 非齐次特解 $y^*$ 设定规则（背准 $x^k$ 中 $k$ 的取值！）</div>
+            <div class="formula-box">
+              <p><strong>类型 I：</strong>$f(x) = e^{\lambda x} P_m(x)$ $\implies$ 设 $$y^* = x^k Q_m(x) e^{\lambda x}$$ 其中 $k$ 为 $\lambda$ 在特征方程中的<strong>重根次数</strong>（不是根取 $0$，单根取 $1$，二重根取 $2$）。</p>
+              <p><strong>类型 II：</strong>$f(x) = e^{\alpha x}[P_l(x)\cos\beta x + P_n(x)\sin\beta x]$（令 $m = \max(l, n)$）$\implies$ 设
+                $$y^* = x^k e^{\alpha x}[R_m^{(1)}(x)\cos\beta x + R_m^{(2)}(x)\sin\beta x]$$
+                其中 $k$ 为 $\alpha \pm i\beta$ 在特征方程中的重数（不是根取 $0$，是单复根取 $1$）。<strong>哪怕右端只有 $\cos\beta x$ 一项，特解也必须把 $\cos\beta x$ 和 $\sin\beta x$ 同时设全！</strong>
+              </p>
+            </div>
+
+            <div class="block-label idea">③ 解的结构与反求方程（选填高频）</div>
+            <div class="idea-box">
+              <ul class="steps">
+                <li><strong>通解结构：</strong>非齐次通解 = 齐次通解 + 一个非齐次特解（$y = Y + y^*$）。</li>
+                <li><strong>相减得齐次解：</strong>若 $y_1, y_2, y_3$ 是二阶非齐次方程的三个特解，则 $y_2 - y_1$ 与 $y_3 - y_1$ 必为对应齐次方程的解；只要二者不成比例，通解立刻写出：$y = y_1 + C_1(y_2-y_1) + C_2(y_3-y_1)$！</li>
+                <li><strong>线性组合性质：</strong>$k_1 y_1 + k_2 y_2 + k_3 y_3$ 是非齐次解 $\iff k_1+k_2+k_3 = 1$；是齐次解 $\iff k_1+k_2+k_3 = 0$。</li>
+                <li><strong>综合大题常见转化：</strong>
+                  <br/>• 含变限积分的方程 $\to$ 两边求导化微分方程，同时代入积分下限（如 $x=0$）立刻得到初始条件 $y(0)$！
+                  <br/>• 含偏导数的方程（如 $x\frac{\partial z}{\partial x} + y\frac{\partial z}{\partial y} = \cdots$）$\to$ 按题目提示作变量代换 $(u, v)$，把偏导方程化简为只含单变量的常微分方程求解！
+                </li>
+              </ul>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 6.2</strong>求二阶常系数非齐次线性微分方程 $y'' - 3y' + 2y = 2e^x$ 的通解。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>步骤 1（求齐次通解）：</strong>特征方程 $r^2 - 3r + 2 = 0 \implies r_1 = 1,\ r_2 = 2$，故齐次通解 $Y = C_1 e^x + C_2 e^{2x}$。</p>
+                  <p><strong>步骤 2（设非齐次特解）：</strong>右端 $\lambda = 1$ 恰好是特征方程的<strong>单根</strong>，故 $k = 1$，设特解 $y^* = a x e^x$。</p>
+                  <p><strong>步骤 3（回代定系数）：</strong>$(y^*)' = a(1+x)e^x,\ (y^*)'' = a(2+x)e^x$，代入原方程得：
+                    $$a\big[(2+x) - 3(1+x) + 2x\big]e^x = -a e^x = 2e^x \implies a = -2 \implies y^* = -2x e^x$$
+                  </p>
+                  <div class="sol-ans">答案：$y = C_1 e^x + C_2 e^{2x} - 2x e^x$（$C_1, C_2$ 为任意常数）</div>
+                </div>
+              </details>
+            </div>
+          </article>
+        </section>
+
+        <!-- ==================== PART 2: LINEAR ALGEBRA ==================== -->
+        <div class="part-banner la" id="part-linalg">
+          <span class="part-tag">PART 02</span>
+          <h2>线性代数</h2>
+          <span class="part-sub">占比约 20%（30 分）· 概念环环相扣，是最容易拿满分的板块</span>
+        </div>
+
+        <!-- ========== L1: 行列式 ========== -->
+        <section class="chapter la-ch" id="ch-l1">
+          <div class="chapter-head">
+            <h3>第一章 · 行列式计算与抽象行列式</h3>
+            <span class="chapter-meta">高频题型：数值型/爪形/范德蒙德 + 抽象行列式 + 代数余子式组合</span>
+          </div>
+
+          <article class="card" data-id="l1-1" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">L1.1 七大经典行列式计算法 &amp; 抽象行列式核心公式</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频必考</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 行列式、余子式与代数余子式</div>
+            <div class="def-box">
+              <p><strong>① $n$ 阶行列式：</strong>$D = \sum_{j_1j_2\dots j_n} (-1)^{\tau(j_1j_2\dots j_n)} a_{1j_1}a_{2j_2}\cdots a_{nj_n}$（所有不同行不同列 $n$ 个元素乘积的代数和，共 $n!$ 项，$\tau$ 为列标排列的逆序数）。</p>
+              <p><strong>② 余子式与代数余子式：</strong>划去 $a_{ij}$ 所在第 $i$ 行和第 $j$ 列余下的 $n-1$ 阶行列式称<strong>余子式 $M_{ij}$</strong>；<strong>代数余子式</strong> $A_{ij} = (-1)^{i+j} M_{ij}$。</p>
+            </div>
+
+            <div class="block-label">抽象行列式必背公式（设 $A, B$ 为 $n$ 阶方阵）</div>
+            <div class="formula-box">
+              $$|A^T| = |A|,\quad |kA| = k^n |A|,\quad |AB| = |A||B|,\quad |A^{-1}| = |A|^{-1},\quad |A^*| = |A|^{n-1}$$
+              $$\text{分块拉普拉斯：}\begin{vmatrix} A & C \\ O & B \end{vmatrix} = \begin{vmatrix} A & O \\ C & B \end{vmatrix} = |A||B|,\qquad \begin{vmatrix} O & A_m \\ B_n & C \end{vmatrix} = (-1)^{mn}|A||B|$$
+              $$\text{范德蒙德行列式：}\begin{vmatrix} 1 & 1 & \cdots & 1 \\ x_1 & x_2 & \cdots & x_n \\ \vdots & \vdots & & \vdots \\ x_1^{n-1} & x_2^{n-1} & \cdots & x_n^{n-1} \end{vmatrix} = \prod_{1 \le j \lt i \le n} (x_i - x_j)$$
+            </div>
+
+            <div class="block-label idea">数值与 $n$ 阶行列式七大破题套路</div>
+            <div class="idea-box">
+              <ol class="steps">
+                <li><strong>行和（或列和）相等型：</strong>全部列加到第 1 列，提出公因式，第 1 列化为全 $1$ 后逐行相减化上三角。</li>
+                <li><strong>爪形（箭形）行列式：</strong>用对角线非零元素把第一行（或第一列）的“爪子”消为 $0$，直接变三角阵。</li>
+                <li><strong>三对角递推型：</strong>按第 1 行展开，建立 $D_n = a D_{n-1} + b D_{n-2}$ 的递推式（或解特征方程求通项）。</li>
+                <li><strong>加边法（升阶法）：</strong>主对角线元素各不相同、其余位置全相同（如全为 $x$）时，加一行 $(1,1,\dots,1)$ 和一列 $(1,0,\dots,0)^T$ 化爪形！</li>
+                <li><strong>特征值乘积法：</strong>$|A| = \prod_{i=1}^n \lambda_i$（特别适用于形如 $aE + \alpha\beta^T$ 的矩阵：$\alpha\beta^T$ 特征值为 $\beta^T\alpha, 0, \dots, 0$！）。</li>
+                <li><strong>求某行/列代数余子式线性组合 $k_1 A_{i1} + \cdots + k_n A_{in}$：</strong>把原行列式的第 $i$ 行直接替换成 $(k_1, k_2, \dots, k_n)$，算这个新行列式的值即可！若给的是余子式 $M_{ij}$，先按 $M_{ij}=(-1)^{i+j}A_{ij}$ 转为 $A_{ij}$！</li>
+              </ol>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 L1.1</strong>计算 $n$ 阶行列式 $D_n = \begin{vmatrix} a & b & \cdots & b \\ b & a & \cdots & b \\ \vdots & \vdots & \ddots & \vdots \\ b & b & \cdots & a \end{vmatrix}$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>典型“行和相等型”，将所有列加到第 1 列提公因式，再消成上三角！</p>
+                  <p><strong>步骤 1：</strong>第 $2, \dots, n$ 列全加到第 1 列，提出公因式 $[a+(n-1)b]$，第 1 列化为全 $1$。</p>
+                  <p><strong>步骤 2：</strong>将第 1 行的 $(-b)$ 倍加到第 $2, \dots, n$ 行，化为上三角行列式，主对角元依次为 $1, a-b, \dots, a-b$（共 $n-1$ 个 $a-b$）。</p>
+                  <div class="sol-ans">答案：$D_n = \big[a + (n-1)b\big](a - b)^{n-1}$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+        </section>
+
+        <!-- ========== L2: 矩阵、伴随、逆与秩 ========== -->
+        <section class="chapter la-ch" id="ch-l2">
+          <div class="chapter-head">
+            <h3>第二章 · 矩阵运算、伴随、逆矩阵与秩的核心不等式</h3>
+            <span class="chapter-meta">高频题型：伴随矩阵性质 + 矩阵方程 + 矩阵高次幂 + 秩的综合证明</span>
+          </div>
+
+          <!-- L2-1 -->
+          <article class="card" data-id="l2-1" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">L2.1 伴随矩阵 $A^*$、逆矩阵 $A^{-1}$、分块求逆与初等矩阵</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">选填高频</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 可逆矩阵、伴随矩阵与初等矩阵</div>
+            <div class="def-box">
+              <p><strong>① 可逆矩阵：</strong>对 $n$ 阶方阵 $A$，若存在同阶方阵 $B$ 使 $AB = BA = E$，称 $A$ 可逆（非奇异），记 $B = A^{-1}$（充要条件：$|A| \neq 0$）。</p>
+              <p><strong>② 伴随矩阵 $A^*$：</strong>由 $A$ 各元素的代数余子式按<strong>转置位置</strong>排成的矩阵：$A^* = (A_{ji})_{n\times n}$。</p>
+              <p><strong>③ 初等矩阵：</strong>对单位矩阵 $E$ 施行<strong>一次</strong>初等变换（互换、倍乘、倍加）得到的矩阵（均必可逆）。</p>
+            </div>
+
+            <div class="block-label">伴随矩阵 $A^*$ 全套恒等式（$n \ge 2$）</div>
+            <div class="formula-box">
+              $$AA^* = A^*A = |A|E,\qquad |A^*| = |A|^{n-1},\qquad (A^*)^* = |A|^{n-2}A$$
+              $$(kA)^* = k^{n-1}A^*,\qquad (A^T)^* = (A^*)^T,\qquad (AB)^* = B^*A^*,\qquad (A^{-1})^* = (A^*)^{-1} = \frac{A}{|A|}$$
+              $$r(A^*) = \begin{cases} n, & r(A) = n \\ 1, & r(A) = n-1 \\ 0, & r(A) \lt n-1 \end{cases}$$
+            </div>
+
+            <div class="block-label">分块矩阵求逆公式（选填秒杀）</div>
+            <div class="formula-box">
+              $$\begin{pmatrix} A & O \\ O & B \end{pmatrix}^{-1} = \begin{pmatrix} A^{-1} & O \\ O & B^{-1} \end{pmatrix}, \qquad \begin{pmatrix} O & A \\ B & O \end{pmatrix}^{-1} = \begin{pmatrix} O & B^{-1} \\ A^{-1} & O \end{pmatrix}$$
+              $$\begin{pmatrix} A & C \\ O & B \end{pmatrix}^{-1} = \begin{pmatrix} A^{-1} & -A^{-1}CB^{-1} \\ O & B^{-1} \end{pmatrix}, \qquad \begin{pmatrix} A & O \\ C & B \end{pmatrix}^{-1} = \begin{pmatrix} A^{-1} & O \\ -B^{-1}CA^{-1} & B^{-1} \end{pmatrix}$$
+            </div>
+
+            <div class="block-label idea">三大高频操作口诀</div>
+            <div class="idea-box">
+              <ul class="steps">
+                <li><strong>初等变换口诀——左行右列：</strong>左乘初等阵 = 行变换，右乘初等阵 = 列变换；求逆变换：$E_{ij}^{-1}=E_{ij}$，$E_i(k)^{-1}=E_i(1/k)$，$E_{ij}(k)^{-1}=E_{ij}(-k)$。</li>
+                <li><strong>求 $A^n$ 四大武器：</strong>
+                  ① <strong>秩 1 矩阵</strong> $A = \alpha\beta^T \implies A^n = (\beta^T\alpha)^{n-1}A$（考得最多！）；
+                  ② <strong>拆分二项式</strong> $A = \lambda E + B$（其中 $B^2=O$ 或 $B^3=O$）；
+                  ③ <strong>相似对角化</strong> $A = P\Lambda P^{-1} \implies A^n = P\Lambda^n P^{-1}$；
+                  ④ <strong>试算找规律 / 特征多项式降次</strong>。
+                </li>
+                <li><strong>抽象矩阵求逆（配凑定义法）：</strong>已知 $A^2 - 3A + 2E = O$，求 $(A+E)^{-1}$ $\implies$ 配出 $(A+E)(A-4E) = -6E \implies (A+E)^{-1} = -\frac{1}{6}(A-4E)$。</li>
+              </ul>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 L2.1</strong>设 $A$ 为 $3$ 阶矩阵，$|A| = \dfrac{1}{2}$，求行列式 $\big|(3A)^{-1} - 2A^*\big|$ 的值。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>同时出现 $A^{-1}$ 和 $A^*$ 时，立刻用 $A^* = |A|A^{-1}$ 统一化为 $A^{-1}$，再提系数（切记 $3$ 阶矩阵提常数要 $3$ 次方！）。</p>
+                  <p><strong>计算：</strong>$(3A)^{-1} = \dfrac{1}{3}A^{-1}$，$2A^* = 2|A|A^{-1} = 2\cdot\dfrac{1}{2}A^{-1} = A^{-1}$，故：
+                    $$\big|(3A)^{-1} - 2A^*\big| = \left|\frac{1}{3}A^{-1} - A^{-1}\right| = \left|-\frac{2}{3}A^{-1}\right| = \left(-\frac{2}{3}\right)^3 |A|^{-1} = -\frac{8}{27}\times 2 = -\frac{16}{27}$$
+                  </p>
+                  <div class="sol-ans">答案：$-\dfrac{16}{27}$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- L2-2 -->
+          <article class="card" data-id="l2-2" data-tags="hot hard">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">L2.2 矩阵的秩：八大黄金公式与不等式（线代灵魂！）</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频必考</span>
+                <span class="tag tag-hard">贯穿全书</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 矩阵的秩与矩阵等价</div>
+            <div class="def-box">
+              <p><strong>① 矩阵的秩 $r(A)$：</strong>矩阵 $A$ 中<strong>非零子式的最高阶数</strong>（数值上等于行阶梯形矩阵的非零行数，也等于行秩和列秩）。</p>
+              <p><strong>② 矩阵等价（$A \cong B$）：</strong>$A$ 经有限次初等变换化为 $B \iff$ 存在可逆矩阵 $P, Q$，使 $PAQ = B$。</p>
+            </div>
+
+            <div class="block-label">核心秩公式全集</div>
+            <div class="formula-box">
+              <p><strong>① 转置与乘积对称阵：</strong>$r(A) = r(A^T) = r(A^T A) = r(AA^T)$（极高频！实矩阵适用）</p>
+              <p><strong>② 乘可逆阵秩不变：</strong>若 $P, Q$ 可逆，则 $r(PAQ) = r(PA) = r(AQ) = r(A)$</p>
+              <p><strong>③ 加法与分块：</strong>$r(A+B) \le r(A, B) \le r(A) + r(B)$；$\max(r(A), r(B)) \le r(A, B) \le r(A) + r(B)$</p>
+              <p><strong>④ 乘法上下界（西尔维斯特不等式）：</strong>
+                $$r(A) + r(B) - n \le r(AB) \le \min\big(r(A),\, r(B)\big) \qquad (A_{m\times n}, B_{n\times s})$$
+              </p>
+              <p><strong>⑤ 零乘积推论（必考！）：</strong>若 $AB = O$，则 $r(A) + r(B) \le n$（特例：$A^2 = A \implies A(A-E)=O \implies r(A)+r(A-E) = n$！）</p>
+              <p><strong>⑥ 分块上三角阵：</strong>$r\begin{pmatrix} A & C \\ O & B \end{pmatrix} \ge r(A) + r(B)$（当 $C = O$ 时取等号！）</p>
+            </div>
+
+            <div class="block-label trap">易错避坑批注</div>
+            <div class="trap-box">
+              ① $A^2 = E$ 与 $A^2 = A$ 是两个高频结论：若 $A^2 = A$（幂等阵），则 $r(A)+r(A-E)=n$；若 $A^2 = E$（对合阵），则 $r(A+E)+r(A-E)=n$！（利用 $r(X)+r(Y) \ge r(X+Y)=r(E)=n$ 与 $XY=O \Rightarrow r(X)+r(Y)\le n$ 两边夹逼秒证！）<br/>
+              ② 矩阵乘法<strong>不满足消去律</strong>：$AB=O$ 推不出 $A=O$ 或 $B=O$；$AB=AC$ 需 $A$ <strong>列满秩</strong>才能推出 $B=C$！
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 L2.2</strong>设 $A$ 为 $n$ 阶矩阵，满足 $A^2 = A$（幂等矩阵），证明：$r(A) + r(A - E) = n$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>证“秩之和 $= n$”的万能两行杀：一边用<strong>零乘积不等式</strong>证 $\le n$，另一边用<strong>加法不等式</strong>证 $\ge n$，两边夹逼！</p>
+                  <p><strong>证明：</strong></p>
+                  <p>① 由 $A^2 = A \implies A(A - E) = O$，根据零乘积推论得：$r(A) + r(A - E) \le n$；</p>
+                  <p>② 又因为 $E = A - (A - E)$，根据秩的加法不等式得：$n = r(E) = r\big(A - (A - E)\big) \le r(A) + r(A - E)$。</p>
+                  <div class="sol-ans">综上，$r(A) + r(A - E) = n$，证毕！</div>
+                </div>
+              </details>
+            </div>
+          </article>
+        </section>
+
+        <!-- ========== L3: 向量组与线性方程组 ========== -->
+        <section class="chapter la-ch" id="ch-l3">
+          <div class="chapter-head">
+            <h3>第三章 · 向量组相关性与线性方程组</h3>
+            <span class="chapter-meta">高频题型：相关性判定 + 含参方程组求解 + 公共解与同解方程组</span>
+          </div>
+
+          <!-- L3-1 -->
+          <article class="card" data-id="l3-1" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">L3.1 向量组线性相关性、极大无关组与向量组等价</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频必考</span>
+                <span class="tag tag-core">核心判定</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 线性相关/无关、极大无关组与向量组等价</div>
+            <div class="def-box">
+              <p><strong>① 线性相关与无关：</strong>若存在<strong>不全为零</strong>的数 $k_1,\dots,k_s$ 使 $k_1\alpha_1 + \cdots + k_s\alpha_s = 0$，称向量组<strong>线性相关</strong>；若仅有 $k_1=\cdots=k_s=0$ 成立，称<strong>线性无关</strong>。</p>
+              <p><strong>② 极大线性无关组：</strong>部分组满足：① 自身线性无关；② 再添组内任意一个向量就线性相关（所含向量个数即向量组的秩）。</p>
+              <p><strong>③ 向量组等价：</strong>两个向量组可以<strong>相互线性表示</strong>。</p>
+            </div>
+
+            <div class="block-label">核心判别体系（设向量组 $\alpha_1, \dots, \alpha_s$ 排成列矩阵 $A = (\alpha_1, \dots, \alpha_s)$）</div>
+            <div class="formula-box">
+              <p><strong>① 线性无关等价刻画：</strong>$Ax=0$ 只有零解 $\iff r(A) = s$（列满秩）$\iff$（当 $s=n$ 方阵时）$|A| \neq 0$。</p>
+              <p><strong>② 常用维数推论：</strong>
+                <br/>• <strong>以少表多，多必相关：</strong>若 $(\beta_1,\dots,\beta_t)$ 可由 $(\alpha_1,\dots,\alpha_s)$ 线性表出且 $t \gt s$，则 $\beta$ 组必线性相关（特别地，$n+1$ 个 $n$ 维向量必相关）。
+                <br/>• <strong>相关延伸/无关截短：</strong>部分相关 $\Rightarrow$ 整体相关；整体无关 $\Rightarrow$ 部分无关；低维无关 $\Rightarrow$ 添分量后高维仍无关。
+              </p>
+              <p><strong>③ 向量组等价判定（三秩相等）：</strong>向量组 (I) 与 (II) 等价 $\iff r(A) = r(B) = r(A, B)$（注意：矩阵等价只需同型且 $r(A)=r(B)$，<strong>切勿混淆“矩阵等价”与“向量组等价”！</strong>）。</p>
+            </div>
+
+            <div class="block-label idea">求极大无关组 &amp; 线性表示系数（标准一步到位法）</div>
+            <div class="idea-box">
+              把所有列向量拼成矩阵 $M = (\alpha_1, \dots, \alpha_s)$，只作<strong>初等行变换</strong>化为<strong>行最简形</strong>：
+              <br/>• 主元（每行首个非零 $1$）所在列对应的原向量，即为<strong>极大线性无关组</strong>；
+              <br/>• 非主元列在行最简形中的数字，直接就是该向量用极大无关组线性表示的系数！（因为<strong>初等行变换不改变列向量之间的线性关系</strong>！）
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 L3.1</strong>求向量组 $\alpha_1=(1,2,1)^T,\ \alpha_2=(2,3,1)^T,\ \alpha_3=(1,1,0)^T,\ \alpha_4=(3,5,2)^T$ 的一个极大线性无关组，并将其余向量用该极大无关组线性表示。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>步骤 1（拼列矩阵做初等行变换至行最简形）：</strong>
+                    $$M = \begin{pmatrix} 1 & 2 & 1 & 3 \\ 2 & 3 & 1 & 5 \\ 1 & 1 & 0 & 2 \end{pmatrix} \xrightarrow{\substack{r_2-2r_1 \\ r_3-r_1}} \begin{pmatrix} 1 & 2 & 1 & 3 \\ 0 & -1 & -1 & -1 \\ 0 & -1 & -1 & -1 \end{pmatrix} \xrightarrow{\text{行最简}} \begin{pmatrix} 1 & 0 & -1 & 1 \\ 0 & 1 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}$$
+                  </p>
+                  <p><strong>步骤 2（直接读出结论）：</strong>主元位于第 1、2 列，故 $\alpha_1, \alpha_2$ 为一个极大线性无关组；直接读第 3、4 列系数即得线性表示式！</p>
+                  <div class="sol-ans">答案：极大无关组为 $\alpha_1, \alpha_2$；$\ \alpha_3 = -\alpha_1 + \alpha_2$，$\ \alpha_4 = \alpha_1 + \alpha_2$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- L3-2 -->
+          <article class="card" data-id="l3-2" data-tags="hot hard">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">L3.2 线性方程组求解、含参讨论、公共解与同解方程组</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">大题高频</span>
+                <span class="tag tag-hard">综合核心</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 基础解系、公共解与同解</div>
+            <div class="def-box">
+              <p><strong>① 基础解系：</strong>齐次方程组 $Ax=0$ 的一组解 $\xi_1, \dots, \xi_{n-r}$ 满足：① 线性无关；② $Ax=0$ 的任意解均可由它们线性表出。</p>
+              <p><strong>② 公共解与同解：</strong>同时满足两个方程组的解称为<strong>公共解</strong>；若两个方程组的解集合完全相同，称它们为<strong>同解方程组</strong>。</p>
+            </div>
+
+            <div class="block-label">解的判定与通解结构（$A$ 为 $m\times n$ 矩阵，增广矩阵 $\bar{A}=(A\mid b)$）</div>
+            <div class="formula-box">
+              <p><strong>① 齐次 $Ax=0$：</strong>基础解系含 $n - r(A)$ 个线性无关解；通解 $x = k_1\xi_1 + \cdots + k_{n-r}\xi_{n-r}$。</p>
+              <p><strong>② 非齐次 $Ax=b$：</strong>
+                <br/>• $r(A) \lt r(\bar{A}) \iff$ <strong>无解</strong>；
+                <br/>• $r(A) = r(\bar{A}) = n \iff$ <strong>唯一解</strong>；
+                <br/>• $r(A) = r(\bar{A}) = r \lt n \iff$ <strong>无穷多解</strong>，通解 $x = \eta^* + k_1\xi_1 + \cdots + k_{n-r}\xi_{n-r}$。
+              </p>
+              <p><strong>③ 同解方程组充要条件（$Ax=0$ 与 $Bx=0$ 同解）：</strong>
+                $$r(A) = r(B) = r\begin{pmatrix} A \\ B \end{pmatrix}$$
+                <strong>黄金推论：</strong>$A^T A x = 0$ 与 $Ax = 0$ 恒同解！（因为 $A^TAx=0 \Rightarrow x^TA^TAx = \|Ax\|^2 = 0 \Rightarrow Ax=0$）。
+              </p>
+            </div>
+
+            <div class="block-label idea">三类大题标准解题套路</div>
+            <div class="idea-box">
+              <ol class="steps">
+                <li><strong>含参方程组讨论：</strong>
+                  若系数矩阵是<strong>方阵</strong>，先算 $|A|=0$ 找出参数临界值（最快！），$|A|\neq 0$ 时直接有唯一解；再把临界值逐一代回增广矩阵 $(A\mid b)$ 做初等行变换判断无解或无穷解（并求通解）。非方阵则直接对 $(A\mid b)$ 做行变换（注意不要用含参因式作除数，除非先分类讨论它为 $0$ 的情形！）。
+                </li>
+                <li><strong>求两个方程组 $Ax=0$ 与 $Bx=0$ 的公共解：</strong>
+                  <br/>• <strong>联立法：</strong>直接解联立方程组 $\begin{pmatrix}A\\B\end{pmatrix}x = 0$；
+                  <br/>• <strong>代入法（给了一个方程组的通解时最快！）：</strong>把 $Ax=0$ 的通解 $x = k_1\xi_1 + k_2\xi_2$ 代入 $Bx=0$，解出 $k_1, k_2$ 的关系再代回即可！
+                  <br/>• <strong>给两个通解求公共解：</strong>令 $k_1\xi_1 + k_2\xi_2 = c_1\eta_1 + c_2\eta_2$，解关于 $k_i, c_j$ 的齐次方程组！
+                </li>
+                <li><strong>矩阵方程 $AX = B$：</strong>把 $(A\mid B)$ 做初等行变换化为 $(E\mid A^{-1}B)$（可逆时）；若 $A$ 不可逆，则等价于对 $B$ 的每一列解线性方程组 $Ax_i = b_i$（有解充要条件：$r(A)=r(A, B)$）。</li>
+              </ol>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 L3.2</strong>讨论 $a$ 为何值时，方程组 $\begin{cases} x_1 + x_2 + x_3 = 1 \\ x_1 + 2x_2 + ax_3 = 2 \\ x_1 + 4x_2 + a^2 x_3 = a + 2 \end{cases}$ 有唯一解、无解、无穷多解，并在有无穷多解时求通解。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>步骤 1（方阵先算 $|A|$ 定临界值）：</strong>$|A| = \begin{vmatrix} 1 & 1 & 1 \\ 1 & 2 & a \\ 1 & 4 & a^2 \end{vmatrix} = (2-1)(a-1)(a-2) = (a-1)(a-2)$（范德蒙德转置）。</p>
+                  <p>• 当 $a \neq 1$ 且 $a \neq 2$ 时，$|A| \neq 0$，方程组有<strong>唯一解</strong>。</p>
+                  <p><strong>步骤 2（临界值逐一代入增广矩阵 $\bar{A}$）：</strong></p>
+                  <p>• 当 $a = 1$ 时：$\bar{A} = \begin{pmatrix} 1 & 1 & 1 & 1 \\ 1 & 2 & 1 & 2 \\ 1 & 4 & 1 & 3 \end{pmatrix} \to \begin{pmatrix} 1 & 1 & 1 & 1 \\ 0 & 1 & 0 & 1 \\ 0 & 0 & 0 & -1 \end{pmatrix}$，$r(A)=2 \lt 3 = r(\bar{A})$，<strong>无解</strong>。</p>
+                  <p>• 当 $a = 2$ 时：$\bar{A} = \begin{pmatrix} 1 & 1 & 1 & 1 \\ 1 & 2 & 2 & 2 \\ 1 & 4 & 4 & 4 \end{pmatrix} \to \begin{pmatrix} 1 & 0 & 0 & 0 \\ 0 & 1 & 1 & 1 \\ 0 & 0 & 0 & 0 \end{pmatrix}$，$r(A)=r(\bar{A})=2 \lt 3$，有<strong>无穷多解</strong>！令自由变量 $x_3 = k$，得特解 $(0,1,0)^T$ 与基础解系 $(0,-1,1)^T$。</p>
+                  <div class="sol-ans">答案：$a\neq 1,2$ 唯一解；$a=1$ 无解；$a=2$ 无穷多解，通解 $x = (0,1,0)^T + k(0,-1,1)^T\ (k\in\mathbb{R})$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+        </section>
+
+        <!-- ========== L4: 特征值、特征向量与相似对角化 ========== -->
+        <section class="chapter la-ch" id="ch-l4">
+          <div class="chapter-head">
+            <h3>第四章 · 特征值、特征向量与相似对角化</h3>
+            <span class="chapter-meta">高频题型：特征值计算 + 相似判定 + 实对称矩阵正交对角化必考大题</span>
+          </div>
+
+          <!-- L4-1 -->
+          <article class="card" data-id="l4-1" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">L4.1 特征值与特征向量核心性质及“矩阵函数”特征值表</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">高频必考</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 特征值、特征向量与特征多项式</div>
+            <div class="def-box">
+              <p><strong>① 特征值与特征向量：</strong>设 $A$ 为 $n$ 阶方阵，若存在数 $\lambda$ 及<strong>非零列向量 $\alpha$</strong>，使得 $A\alpha = \lambda\alpha$，称 $\lambda$ 为 $A$ 的<strong>特征值</strong>，$\alpha$ 为 $A$ 对应于 $\lambda$ 的<strong>特征向量</strong>。</p>
+              <p><strong>② 特征多项式与特征方程：</strong>$f(\lambda) = |\lambda E - A|$ 称特征多项式，$|\lambda E - A| = 0$ 称特征方程，其全部根即 $A$ 的特征值。</p>
+            </div>
+
+            <div class="block-label">核心公式（设 $A\alpha = \lambda\alpha,\ \alpha \neq 0$）</div>
+            <div class="formula-box">
+              $$\sum_{i=1}^n \lambda_i = \operatorname{tr}(A) = \sum_{i=1}^n a_{ii}, \qquad \prod_{i=1}^n \lambda_i = |A|$$
+              <p><strong>派生矩阵的特征值与特征向量（同一非零特征向量 $\alpha$ 保持不变！）：</strong></p>
+              <p>• $kA \to k\lambda$；$A^m \to \lambda^m$；$f(A) \to f(\lambda)$；$A^{-1} \to \lambda^{-1}$；$A^* \to \dfrac{|A|}{\lambda}$（$|A|\neq 0$）；</p>
+              <p>• $A^T$ 与 $A$ <strong>特征值相同</strong>，但特征向量一般不同！相似矩阵 $P^{-1}AP$ 与 $A$ 特征值相同，特征向量变为 $P^{-1}\alpha$。</p>
+              <p><strong>秩 1 矩阵 $A = \alpha\beta^T$ 秒杀结论：</strong>特征值为 $\lambda_1 = \beta^T\alpha = \operatorname{tr}(A),\ \lambda_2 = \cdots = \lambda_n = 0$（注意：当且仅当 $\beta^T\alpha \neq 0$ 时可对角化！）。</p>
+            </div>
+
+            <div class="block-label trap">易错避坑批注</div>
+            <div class="trap-box">
+              ① <strong>特征向量必须是非零向量！</strong>同一特征值的非零线性组合仍是特征向量，但<strong>不同特征值的特征向量相加一定不是特征向量</strong>！<br/>
+              ② 算特征多项式 $|\lambda E - A| = 0$ 时，优先用行/列变换提取 $(\lambda - \lambda_0)$ 公因式，尽量不要硬展开成三次多项式再试根！
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 L4.1</strong>设 $3$ 阶矩阵 $A = \begin{pmatrix} 1 & 1 & 2 \\ 1 & 1 & 2 \\ 2 & 2 & 4 \end{pmatrix}$，求 $B = A^2 - 2A + 3E$ 的全部特征值及行列式 $|B|$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>破题思路：</strong>一眼识别 $A$ 为<strong>秩 1 矩阵</strong>（每行成比例），无需展开 $|\lambda E - A|$！直接用秩 1 秒杀结论 + 矩阵多项式特征值映射。</p>
+                  <p><strong>步骤 1（求 $A$ 的特征值）：</strong>$r(A)=1 \implies A$ 必有二重特征值 $0$，唯一非零特征值为 $\operatorname{tr}(A) = 1 + 1 + 4 = 6$，故 $A$ 的特征值为 $6, 0, 0$。</p>
+                  <p><strong>步骤 2（映射求 $B$）：</strong>令 $f(\lambda) = \lambda^2 - 2\lambda + 3$，则 $B = f(A)$ 的特征值为 $f(6) = 36 - 12 + 3 = 27$ 及 $f(0) = 3$（二重）。</p>
+                  <p><strong>步骤 3（特征值乘积算行列式）：</strong>$|B| = 27 \times 3 \times 3 = 243$。</p>
+                  <div class="sol-ans">答案：$B$ 的特征值为 $27, 3, 3$；$\ |B| = 243$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- L4-2 -->
+          <article class="card" data-id="l4-2" data-tags="hot hard">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">L4.2 相似对角化判定 &amp; 实对称矩阵正交对角化四步法</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">必考大题</span>
+                <span class="tag tag-hard">核心压轴</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 矩阵相似与正交矩阵</div>
+            <div class="def-box">
+              <p><strong>① 矩阵相似（$A \sim B$）：</strong>对 $n$ 阶方阵 $A, B$，若存在可逆矩阵 $P$ 使 $P^{-1} A P = B$，称 $A$ 相似于 $B$（若 $B = \Lambda$ 为对角阵，称 $A$ <strong>可相似对角化</strong>）。</p>
+              <p><strong>② 正交矩阵 $Q$：</strong>满足 $Q^T Q = E$（即 $Q^{-1} = Q^T$）的实方阵，等价于 $Q$ 的列（行）向量组是<strong>标准正交向量组</strong>（两两正交且模长均为 $1$）。</p>
+            </div>
+
+            <div class="block-label">相似判定体系</div>
+            <div class="formula-box">
+              <p><strong>① 相似必要条件（$A \sim B \implies$ 必满足）：</strong>同秩 $r(A)=r(B)$、同迹 $\operatorname{tr}(A)=\operatorname{tr}(B)$、同行列式 $|A|=|B|$、同特征值（及特征多项式）、对任意 $\lambda$ 同秩 $r(\lambda E - A) = r(\lambda E - B)$。</p>
+              <p><strong>② $A$ 可相似对角化充要条件：</strong>$A$ 有 $n$ 个线性无关特征向量 $\iff$ 对每个 $k$ 重特征值 $\lambda_i$，均有
+                $$n - r(\lambda_i E - A) = k \qquad (\text{几何重数} = \text{代数重数})$$
+                <strong>充分条件：</strong>$n$ 个特征值互异，或 $A$ 是<strong>实对称矩阵</strong>，则必可对角化！
+              </p>
+              <p><strong>③ 判两矩阵 $A, B$ 是否相似（最实用通法）：</strong>若 $A, B$ <strong>均可对角化</strong>，则 $A \sim B \iff A$ 与 $B$ 特征值完全相同！（因为都相似于同一个对角阵 $\Lambda$！）</p>
+            </div>
+
+            <div class="block-label idea">实对称矩阵正交相似对角化 $Q^T A Q = \Lambda$ 标准四步</div>
+            <div class="idea-box">
+              <ol class="steps">
+                <li><strong>求全部特征值：</strong>解 $|\lambda E - A| = 0$，顺手用 $\sum \lambda_i = \operatorname{tr}(A)$ 验算！</li>
+                <li><strong>求每个特征值对应的基础解系（特征向量）：</strong>解 $(\lambda_i E - A)x = 0$。
+                  <br/>• <strong>实对称黄金性质：</strong>不同特征值对应的特征向量<strong>自动正交</strong>，不需要正交化！
+                </li>
+                <li><strong>仅对“重特征值”的线性无关特征向量做施密特正交化，再全部单位化：</strong>
+                  $$\beta_1 = \alpha_1, \qquad \beta_2 = \alpha_2 - \frac{(\alpha_2, \beta_1)}{(\beta_1, \beta_1)}\beta_1, \qquad \beta_3 = \alpha_3 - \frac{(\alpha_3, \beta_1)}{(\beta_1, \beta_1)}\beta_1 - \frac{(\alpha_3, \beta_2)}{(\beta_2, \beta_2)}\beta_2$$
+                  最后每个向量除以自身模长 $\gamma_i = \dfrac{\beta_i}{\|\beta_i\|}$（切记：<strong>重特征值取基础解系时，直接挑两个一眼正交的解向量可以省去施密特公式！</strong>）。
+                </li>
+                <li><strong>按对应顺序拼出正交阵 $Q = (\gamma_1, \gamma_2, \dots, \gamma_n)$ 与 $\Lambda = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$：</strong>顺序必须一一对应，写清 $Q^T A Q = \Lambda$。</li>
+              </ol>
+            </div>
+
+            <div class="block-label example">高频逆问题：已知实对称阵 $A$ 的特征值和部分特征向量，反求 $A$</div>
+            <div class="example-box">
+              利用“实对称阵不同特征值的特征向量必正交”：已知 $\lambda_1$ 的特征向量 $\alpha_1$，则另两个特征值的特征向量必满足 $\alpha_1^T x = 0$，直接解这个齐次方程即可补全全部特征向量，再算 $A = Q\Lambda Q^T$（或 $P\Lambda P^{-1}$）即得 $A$！
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 L4.2</strong>求正交矩阵 $Q$，使 $Q^T A Q = \Lambda$ 为对角阵，其中 $A = \begin{pmatrix} 2 & -1 & -1 \\ -1 & 2 & -1 \\ -1 & -1 & 2 \end{pmatrix}$。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>步骤 1（求特征值）：</strong>$|\lambda E - A| = \begin{vmatrix} \lambda-2 & 1 & 1 \\ 1 & \lambda-2 & 1 \\ 1 & 1 & \lambda-2 \end{vmatrix} = \lambda(\lambda - 3)^2 = 0 \implies \lambda_1 = 0,\ \lambda_2 = \lambda_3 = 3$（核对迹：$0+3+3=6$ ✓）。</p>
+                  <p><strong>步骤 2（求特征向量）：</strong></p>
+                  <p>• $\lambda_1 = 0$：解 $(-A)x = 0$ 得 $\alpha_1 = (1, 1, 1)^T$，单位化 $\gamma_1 = \dfrac{1}{\sqrt{3}}(1, 1, 1)^T$。</p>
+                  <p>• $\lambda_2 = \lambda_3 = 3$：$(3E - A)x = 0 \iff x_1 + x_2 + x_3 = 0$。<strong>巧取两个直接正交的解向量（省去施密特公式！）：</strong>$\beta_2 = (1, -1, 0)^T$，$\beta_3 = (1, 1, -2)^T$（验证内积 $\beta_2^T\beta_3 = 0$ ✓）。单位化得 $\gamma_2 = \dfrac{1}{\sqrt{2}}(1,-1,0)^T,\ \gamma_3 = \dfrac{1}{\sqrt{6}}(1,1,-2)^T$。</p>
+                  <div class="sol-ans">答案：$Q = \begin{pmatrix} \frac{1}{\sqrt{3}} & \frac{1}{\sqrt{2}} & \frac{1}{\sqrt{6}} \\ \frac{1}{\sqrt{3}} & -\frac{1}{\sqrt{2}} & \frac{1}{\sqrt{6}} \\ \frac{1}{\sqrt{3}} & 0 & -\frac{2}{\sqrt{6}} \end{pmatrix}$，$\Lambda = \operatorname{diag}(0, 3, 3)$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+        </section>
+
+        <!-- ========== L5: 二次型 ========== -->
+        <section class="chapter la-ch" id="ch-l5">
+          <div class="chapter-head">
+            <h3>第五章 · 二次型、合同变换与正定矩阵</h3>
+            <span class="chapter-meta">高频题型：配方法/正交变换化标准形 + 惯性指数/合同 + 正定判定</span>
+          </div>
+
+          <!-- L5-1 -->
+          <article class="card" data-id="l5-1" data-tags="hot hard">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">L5.1 化标准形（正交变换法 vs 配方法）与瑞利商最值</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">必考大题</span>
+                <span class="tag tag-core">核心公式</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 二次型、标准形与规范形</div>
+            <div class="def-box">
+              <p><strong>① 二次型：</strong>$n$ 个变量的二次齐次多项式 $f(x_1,\dots,x_n) = \sum_{i,j=1}^n a_{ij}x_i x_j = x^T A x$（唯一对应实对称矩阵 $A$，秩 $r(A)$ 称二次型的秩）。</p>
+              <p><strong>② 标准形与规范形：</strong>只含平方项的二次型 $\sum d_i y_i^2$ 称<strong>标准形</strong>；系数仅取 $+1, -1, 0$ 的标准形 $z_1^2+\cdots+z_p^2-z_{p+1}^2-\cdots-z_{p+q}^2$ 称<strong>规范形</strong>（$p, q$ 分别为正、负惯性指数）。</p>
+            </div>
+
+            <div class="block-label">核心公式</div>
+            <div class="formula-box">
+              <p><strong>① 二次型矩阵表示 $f(x) = x^T A x$：</strong>主对角线放 $x_i^2$ 系数，非对角线 $(i,j)$ 与 $(j,i)$ 放 $x_i x_j$ <strong>系数的一半</strong>（$A$ 必为实对称阵！）。</p>
+              <p><strong>② 正交变换化标准形：</strong>作 $x = Qy$（$Q^TQ=E$），则 $f = y^T(Q^TAQ)y = \lambda_1 y_1^2 + \lambda_2 y_2^2 + \cdots + \lambda_n y_n^2$。</p>
+              <p><strong>③ 瑞利商与二次型最值（选填/大题高频！）：</strong>对实对称阵 $A$ 及任意非零向量 $x$，
+                $$\lambda_{\min} \|x\|^2 \le x^T A x \le \lambda_{\max} \|x\|^2 \qquad \left(\text{即 }\max_{\|x\|=1} x^T A x = \lambda_{\max},\ \min_{\|x\|=1} x^T A x = \lambda_{\min}\right)$$
+              </p>
+            </div>
+
+            <div class="block-label idea">拉格朗日配方法（求可逆线性变换 $x = Cy$ 化标准形/规范形）</div>
+            <div class="idea-box">
+              <ol class="steps">
+                <li><strong>含平方项（如 $a_{11}x_1^2$）：</strong>把所有含 $x_1$ 的项集中起来一次配成完全平方，余下部分不再含 $x_1$，继续对 $x_2$ 配方。</li>
+                <li><strong>不含任何平方项（只有交叉项如 $2x_1x_2 + \cdots$）：</strong>先作辅助可逆变换 $x_1 = z_1 + z_2,\ x_2 = z_1 - z_2,\ x_3 = z_3$，立刻产生平方项 $2z_1^2 - 2z_2^2$，再按步骤 1 配方！</li>
+                <li><strong>写出变换 $x = Cy$ 并核验 $|C| \neq 0$：</strong>注意设 $y_1 = \dots, y_2 = \dots$ 后必须解出 $x = Cy$（若漏写某个自由变量，补 $y_k = x_k$ 保证变换可逆！）。</li>
+              </ol>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 L5.1</strong>用配方法将二次型 $f(x_1, x_2, x_3) = 2x_1x_2 + 2x_1x_3 - 6x_2x_3$ 化为标准形，并写出所用可逆线性变换。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>步骤 1（无平方项先造平方项）：</strong>令 $x_1 = y_1 + y_2,\ x_2 = y_1 - y_2,\ x_3 = y_3$，代入得：
+                    $$f = 2(y_1^2 - y_2^2) + 2(y_1+y_2)y_3 - 6(y_1-y_2)y_3 = 2y_1^2 - 2y_2^2 - 4y_1 y_3 + 8y_2 y_3$$
+                  </p>
+                  <p><strong>步骤 2（逐项完全配方）：</strong>
+                    $$f = 2(y_1 - y_3)^2 - 2y_3^2 - 2(y_2 - 2y_3)^2 + 8y_3^2 = 2(y_1 - y_3)^2 - 2(y_2 - 2y_3)^2 + 6y_3^2$$
+                  </p>
+                  <p><strong>步骤 3（合并写出可逆变换 $x = Cz$）：</strong>令 $z_1 = y_1 - y_3,\ z_2 = y_2 - 2y_3,\ z_3 = y_3$，反解 $y_1 = z_1+z_3,\ y_2 = z_2+2z_3$ 代回第一步即得。</p>
+                  <div class="sol-ans">答案：标准形 $f = 2z_1^2 - 2z_2^2 + 6z_3^2$；变换 $\begin{cases} x_1 = z_1 + z_2 + 3z_3 \\ x_2 = z_1 - z_2 - z_3 \\ x_3 = z_3 \end{cases}$（$|C| = -2 \neq 0$）</div>
+                </div>
+              </details>
+            </div>
+          </article>
+
+          <!-- L5-2 -->
+          <article class="card" data-id="l5-2" data-tags="hot core">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">L5.2 等价、相似、合同三关系对比 &amp; 正定矩阵六大充要条件</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">选填必考</span>
+                <span class="tag tag-core">核心速查</span>
+              </div>
+            </div>
+
+            <div class="block-label def">核心定义 · 矩阵合同与正定二次型</div>
+            <div class="def-box">
+              <p><strong>① 矩阵合同（$A \simeq B$）：</strong>对 $n$ 阶方阵 $A, B$，若存在可逆矩阵 $C$ 使 $C^T A C = B$，称 $A$ 与 $B$ 合同（反映同一二次型在可逆线性变换 $x=Cy$ 下的矩阵变化）。</p>
+              <p><strong>② 正定二次型 / 正定矩阵：</strong>若对任意非零实向量 $x \neq 0$，恒有 $f(x) = x^T A x \gt 0$，称二次型 $f$ 正定，其对应的实对称矩阵 $A$ 为<strong>正定矩阵</strong>。</p>
+            </div>
+
+            <div class="block-label">矩阵三大关系对比表（实对称阵 $A, B$）</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>关系</th>
+                    <th>定义式</th>
+                    <th>充要条件（针对实对称阵 $A, B$）</th>
+                    <th>蕴含关系</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>等价（$A \cong B$）</strong></td>
+                    <td>$PAQ = B$（$P,Q$ 可逆）</td>
+                    <td class="maskable">同型且秩相等：$r(A) = r(B)$</td>
+                    <td>最弱（相似、合同 $\Rightarrow$ 等价）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>合同（$A \simeq B$）</strong></td>
+                    <td>$C^T A C = B$（$C$ 可逆）</td>
+                    <td class="maskable">正、负惯性指数 $(p, q)$ 完全相同（即正、负特征值个数分别相等）</td>
+                    <td>中等（实对称阵相似 $\Rightarrow$ 合同！）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>相似（$A \sim B$）</strong></td>
+                    <td>$P^{-1} A P = B$（$P$ 可逆）</td>
+                    <td class="maskable">全部特征值（含重数）完全相同</td>
+                    <td>最强（相似 $\Rightarrow$ 合同 $\Rightarrow$ 等价）</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="block-label">正定二次型 / 正定矩阵 $A$（前提：$A$ 为实对称阵！）六大充要条件</div>
+            <div class="formula-box">
+              <ol class="steps" style="margin: 0;">
+                <li>定义：对任意 $x \neq 0$，恒有 $x^T A x \gt 0$；</li>
+                <li>特征值：<strong>$A$ 的全部特征值均大于 $0$</strong>（$\lambda_i \gt 0$）；</li>
+                <li>惯性指数：正惯性指数 $p = n$（与单位阵 $E$ 合同）；</li>
+                <li>分解：存在可逆矩阵 $P$，使 $A = P^T P$；</li>
+                <li><strong>赫尔维茨定理（含参定范围最常用！）：</strong>$A$ 的<strong>各阶顺序主子式全大于 $0$</strong>（$\Delta_1 \gt 0, \Delta_2 \gt 0, \dots, \Delta_n \gt 0$）；</li>
+                <li>常用<strong>必要条件</strong>（排除选项极快）：$a_{ii} \gt 0$（对角元全正）且 $|A| \gt 0$。</li>
+              </ol>
+            </div>
+
+            <div class="worked-box">
+              <p class="worked-q"><strong class="q-badge">典例 L5.2</strong>已知二次型 $f(x_1, x_2, x_3) = x_1^2 + 2x_2^2 + 3x_3^2 + 2tx_1x_2 + 2x_1x_3 + 4x_2x_3$ 为正定二次型，求参数 $t$ 的取值范围。</p>
+              <details class="sol-toggle">
+                <summary>查看分步解析与思路</summary>
+                <div class="sol-body">
+                  <p><strong>步骤 1（写出对称矩阵 $A$，交叉项除以 2）：</strong>$A = \begin{pmatrix} 1 & t & 1 \\ t & 2 & 2 \\ 1 & 2 & 3 \end{pmatrix}$。</p>
+                  <p><strong>步骤 2（赫尔维茨定理：各阶顺序主子式全大于 $0$）：</strong></p>
+                  <p>• $\Delta_1 = 1 \gt 0$（恒成立）；</p>
+                  <p>• $\Delta_2 = \begin{vmatrix} 1 & t \\ t & 2 \end{vmatrix} = 2 - t^2 \gt 0 \iff -\sqrt{2} \lt t \lt \sqrt{2}$；</p>
+                  <p>• $\Delta_3 = |A| = 1(6 - 4) - t(3t - 2) + 1(2t - 2) = 4t - 3t^2 = t(4 - 3t) \gt 0 \iff 0 \lt t \lt \dfrac{4}{3}$。</p>
+                  <p><strong>步骤 3（取交集）：</strong>因 $\dfrac{4}{3} \approx 1.333 \lt \sqrt{2} \approx 1.414$，交集为 $0 \lt t \lt \dfrac{4}{3}$。</p>
+                  <div class="sol-ans">答案：$0 \lt t \lt \dfrac{4}{3}$</div>
+                </div>
+              </details>
+            </div>
+          </article>
+        </section>
+
+        <!-- ========== APPENDIX: EXAM TRAPS SUMMARY ========== -->
+        <section class="chapter" id="ch-summary">
+          <div class="chapter-head" style="border-left-color: var(--accent-gold);">
+            <h3>附录 · 考研数二考场 15 大高频避坑速查</h3>
+            <span class="chapter-meta">考前 10 分钟必看 · 专治“会做但算错”</span>
+          </div>
+
+          <article class="card" data-id="ex-1" data-tags="hot">
+            <div class="card-header">
+              <div class="card-title-wrap">
+                <input type="checkbox" class="mastery-check" aria-label="标记已掌握" />
+                <h4 class="card-title">高数 + 线代 考前红笔易错总清单</h4>
+              </div>
+              <div class="tag-row">
+                <span class="tag tag-hot">考前必扫</span>
+              </div>
+            </div>
+
+            <div class="trap-box" style="margin-top: 0;">
+              <ol class="steps" style="margin: 4px 0;">
+                <li><strong>求极限分正负无穷与左右极限：</strong>见 $e^{1/x},\ \arctan\frac{1}{x},\ |x|,\ \sqrt{x^2}=|x|$ 必分两侧！</li>
+                <li><strong>加减法等价无穷小慎用：</strong>分子分母有加减抵消时，无脑上<strong>泰勒展开（上下同阶）</strong>。</li>
+                <li><strong>洛必达法则条件：</strong>每次使用前务必确认仍是 $\frac{0}{0}$ 或 $\frac{\infty}{\infty}$，能化简先化简再洛！</li>
+                <li><strong>参数方程二阶导：</strong>$\frac{d^2y}{dx^2} = \frac{d(y'_x)}{dt} \cdot \frac{1}{x'(t)}$，切忌漏除 $x'(t)$！</li>
+                <li><strong>变限积分含参求导：</strong>被积函数含 $x$ 时，先换元把 $x$ 提到积分号外，再求导。</li>
+                <li><strong>反常积分漏瑕点：</strong>如 $\int_{-1}^1 \frac{dx}{x^2}$ 内部 $x=0$ 为瑕点，不能直接套牛顿-莱布尼茨公式！</li>
+                <li><strong>不定积分忘写 $+C$ / 反代回 $x$：</strong>换元算完一定要代回原变量并加任意常数 $C$。</li>
+                <li><strong>旋转体侧面积 vs 体积：</strong>侧面积乘的是弧微分 $ds=\sqrt{1+y'^2}dx$；体积绕 $y$ 轴用柱壳法 $2\pi\int x|y|dx$。</li>
+                <li><strong>隐函数二阶偏导：</strong>再次对 $x$ 求导时别忘 $z=z(x,y)$，所有含 $z$ 项均需乘 $z'_x$！</li>
+                <li><strong>二重积分极坐标漏乘 $r$：</strong>$dxdy = r\,drd\theta$，写完积分号第一件事就是补上 $r$！</li>
+                <li><strong>非齐次微分方程特解漏 $x^k$ 或漏 $\sin/\cos$：</strong>先核对 $\lambda$ 或 $\alpha\pm i\beta$ 是否是特征根，三角项正余弦必须成对设！</li>
+                <li><strong>行列式提公因式：</strong>$|kA| = k^n |A|$ 是 $n$ 次方，不是 $k|A|$！</li>
+                <li><strong>伴随矩阵顺序与系数：</strong>$(AB)^* = B^* A^*$，$(kA)^* = k^{n-1} A^*$，$(A^*)^* = |A|^{n-2}A$。</li>
+                <li><strong>二次型矩阵交叉项忘除以 2：</strong>写出 $A$ 后立刻回乘 $x^TAx$ 心算核对每一项！</li>
+                <li><strong>正交变换单位化 + 顺序对应：</strong>拼正交矩阵 $Q$ 时每个列向量必须单位化且彼此正交，列序与 $\Lambda$ 对角元顺序严格一致！</li>
+              </ol>
+            </div>
+          </article>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <button class="back-top" id="backTop" title="回到顶部">↑</button>
+
+  <!-- KaTeX JS + Auto-Render with reliable fallback -->
+  <script>
+    (function loadKaTeX() {
+      const renderOptions = {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "$", right: "$", display: false },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        throwOnError: false,
+        strict: false
+      };
+
+      function doRender() {
+        if (typeof window.renderMathInElement === "function") {
+          window.renderMathInElement(document.body, renderOptions);
+        }
+      }
+
+      function loadScript(src, onload, onerror) {
+        const s = document.createElement("script");
+        s.src = src;
+        s.defer = true;
+        s.onload = onload;
+        s.onerror = onerror;
+        document.head.appendChild(s);
+      }
+
+      // Primary: jsDelivr; Fallback: BootCDN (China-friendly)
+      loadScript(
+        "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js",
+        () => loadScript(
+          "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js",
+          doRender,
+          fallbackLoad
+        ),
+        fallbackLoad
+      );
+
+      function fallbackLoad() {
+        const css = document.getElementById("katex-css");
+        if (css) css.href = "https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.9/katex.min.css";
+        loadScript(
+          "https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.9/katex.min.js",
+          () => loadScript(
+            "https://cdn.bootcdn.net/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js",
+            doRender,
+            () => console.warn("KaTeX failed to load from both CDNs.")
+          ),
+          () => console.warn("KaTeX fallback failed.")
+        );
+      }
+    })();
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const STORAGE_KEY = "kaoyan_math2_mastered_v1";
+      const THEME_KEY = "kaoyan_math2_theme_v1";
+
+      const cards = Array.from(document.querySelectorAll(".card"));
+      const checks = Array.from(document.querySelectorAll(".mastery-check"));
+      const searchInput = document.getElementById("searchInput");
+      const filterChips = Array.from(document.querySelectorAll(".chip[data-filter]"));
+      const reciteToggle = document.getElementById("reciteToggle");
+      const toggleAllSol = document.getElementById("toggleAllSol");
+      const themeToggle = document.getElementById("themeToggle");
+      const mobileThemeBtn = document.getElementById("mobileThemeBtn");
+      const printBtn = document.getElementById("printBtn");
+      const sidebar = document.getElementById("sidebar");
+      const menuToggle = document.getElementById("menuToggle");
+      const backTop = document.getElementById("backTop");
+      const emptyState = document.getElementById("emptyState");
+      const progressText = document.getElementById("progressText");
+      const progressFill = document.getElementById("progressFill");
+      const navItems = Array.from(document.querySelectorAll(".nav-item"));
+      const chapters = Array.from(document.querySelectorAll(".chapter"));
+
+      let activeFilter = "all";
+      let masteredSet = new Set();
+
+      // Load saved progress
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) masteredSet = new Set(JSON.parse(raw));
+      } catch (e) {}
+
+      // Load saved theme
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+          themeToggle.textContent = "☀ 切换纸张模式";
+        }
+      } catch (e) {}
+
+      function updateProgress() {
+        const total = cards.length;
+        const done = masteredSet.size;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        progressText.textContent = `${done} / ${total} (${pct}%)`;
+        progressFill.style.width = `${pct}%`;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(masteredSet)));
+        } catch (e) {}
+      }
+
+      // Initialize checkboxes
+      cards.forEach((card) => {
+        const id = card.dataset.id;
+        const cb = card.querySelector(".mastery-check");
+        if (masteredSet.has(id)) {
+          cb.checked = true;
+          card.classList.add("mastered");
+        }
+        cb.addEventListener("change", () => {
+          if (cb.checked) {
+            masteredSet.add(id);
+            card.classList.add("mastered");
+          } else {
+            masteredSet.delete(id);
+            card.classList.remove("mastered");
+          }
+          updateProgress();
+          if (activeFilter === "unmastered") applyFilters();
+        });
+      });
+      updateProgress();
+
+      // Search & Filter
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const tags = (card.dataset.tags || "").split(/\s+/);
+          const isMastered = card.classList.contains("mastered");
+          const text = card.textContent.toLowerCase();
+
+          let matchFilter = true;
+          if (activeFilter === "hot") matchFilter = tags.includes("hot");
+          else if (activeFilter === "hard") matchFilter = tags.includes("hard");
+          else if (activeFilter === "unmastered") matchFilter = !isMastered;
+
+          const matchQuery = !q || text.includes(q);
+          const show = matchFilter && matchQuery;
+
+          card.classList.toggle("hidden-by-filter", !show);
+          if (show) visibleCount++;
+        });
+
+        // Hide chapters with zero visible cards
+        chapters.forEach((ch) => {
+          const anyVisible = ch.querySelector(".card:not(.hidden-by-filter)");
+          ch.style.display = anyVisible ? "" : "none";
+        });
+
+        emptyState.style.display = visibleCount === 0 ? "block" : "none";
+      }
+
+      searchInput.addEventListener("input", applyFilters);
+
+      filterChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          filterChips.forEach((c) => c.classList.remove("active"));
+          chip.classList.add("active");
+          activeFilter = chip.dataset.filter;
+          applyFilters();
+        });
+      });
+
+      // Recite / Blur Mode
+      reciteToggle.addEventListener("click", () => {
+        const on = document.body.classList.toggle("recite-mode");
+        reciteToggle.classList.toggle("active", on);
+        reciteToggle.textContent = on ? "👁 背诵遮罩：开" : "👁 背诵遮罩：关";
+        if (!on) {
+          document.querySelectorAll(".revealed").forEach((el) => el.classList.remove("revealed"));
+        }
+      });
+
+      document.body.addEventListener("click", (e) => {
+        if (!document.body.classList.contains("recite-mode")) return;
+        const target = e.target.closest(".formula-box, .def-box, td.maskable");
+        if (target) target.classList.toggle("revealed");
+      });
+
+      // Expand / Collapse All Worked Example Solutions
+      let allSolOpen = false;
+      if (toggleAllSol) {
+        toggleAllSol.addEventListener("click", () => {
+          allSolOpen = !allSolOpen;
+          document.querySelectorAll(".sol-toggle").forEach((d) => {
+            d.open = allSolOpen;
+          });
+          toggleAllSol.classList.toggle("active", allSolOpen);
+          toggleAllSol.textContent = allSolOpen ? "📕 收起全部例题解析" : "📖 展开全部例题解析";
+        });
+      }
+
+      // Theme Toggle
+      function toggleTheme() {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        const next = isDark ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        themeToggle.textContent = next === "dark" ? "☀ 切换纸张模式" : "◐ 切换黑板模式";
+        try {
+          localStorage.setItem(THEME_KEY, next);
+        } catch (e) {}
+      }
+      themeToggle.addEventListener("click", toggleTheme);
+      mobileThemeBtn.addEventListener("click", toggleTheme);
+
+      // Print
+      printBtn.addEventListener("click", () => window.print());
+
+      // Mobile Drawer
+      menuToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+      });
+      navItems.forEach((item) => {
+        item.addEventListener("click", () => {
+          sidebar.classList.remove("open");
+        });
+      });
+
+      // Back to Top & Scroll Spy
+      window.addEventListener("scroll", () => {
+        backTop.classList.toggle("visible", window.scrollY > 420);
+
+        let currentId = "";
+        for (const ch of chapters) {
+          if (ch.style.display === "none") continue;
+          const rect = ch.getBoundingClientRect();
+          if (rect.top <= 130) currentId = ch.id;
+        }
+        if (currentId) {
+          navItems.forEach((a) => {
+            a.classList.toggle("active", a.getAttribute("href") === `#${currentId}`);
+          });
+        }
+      }, { passive: true });
+
+      backTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+  </script>
+</body>
+</html>
