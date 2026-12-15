@@ -104,9 +104,6 @@ import './assets/home.css'
 const UI_PREFS_STORAGE_KEY = 'kagari-ui-preferences'
 
 function loadInitialPreferences() {
-  const prefersDark =
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-color-scheme: dark)').matches
   const saved = readStorage(UI_PREFS_STORAGE_KEY, null)
 
   if (saved && typeof saved === 'object') {
@@ -114,7 +111,7 @@ function loadInitialPreferences() {
       trailEnabled: typeof saved.trailEnabled === 'boolean' ? saved.trailEnabled : true,
       sakuraEnabled: typeof saved.sakuraEnabled === 'boolean' ? saved.sakuraEnabled : true,
       glassEnabled: typeof saved.glassEnabled === 'boolean' ? saved.glassEnabled : true,
-      darkMode: typeof saved.darkMode === 'boolean' ? saved.darkMode : Boolean(prefersDark),
+      darkMode: typeof saved.darkMode === 'boolean' ? saved.darkMode : false,
     }
   }
 
@@ -122,7 +119,7 @@ function loadInitialPreferences() {
     trailEnabled: true,
     sakuraEnabled: true,
     glassEnabled: true,
-    darkMode: Boolean(prefersDark),
+    darkMode: false,
   }
 }
 
