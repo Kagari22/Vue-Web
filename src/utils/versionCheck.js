@@ -20,67 +20,92 @@ function writeSession(key, value) {
   }
 }
 
-async function checkForUpdate(force = false) {
+async function fetchRemoteVersion(timeoutMs = 0) {
+  const controller = timeoutMs > 0 && typeof AbortController !== 'undefined' ? new AbortController() : null
+  let timer = null
+
+  if (controller) {
+    timer = window.setTimeout(() => {
+      controller.abort()
+    }, timeoutMs)
+  }
+
+  try {
+    const versionUrl = `${import.meta.env.BASE_URL}version.json?t=${Date.now()}`
+    const response = await fetch(versionUrl, {
+      cache: 'no-store',
+      signal: controller?.signal,
+    })
+    if (!response.ok) {
+      return ''
+    }
+
+    const payload = await response.json()
+    return typeof payload?.version === 'string' ? payload.version : ''
+  } catch {
+    return ''
+  } finally {
+    if (timer !== null) {
+      window.clearTimeout(timer)
+    }
+  }
+}
+
+async function checkForUpdate({ force = false, timeoutMs = 0 } = {}) {
   if (!import.meta.env.PROD || checking) {
-    return
+    return false
   }
 
   const now = Date.now()
   if (!force && now - lastCheckedAt < MIN_CHECK_INTERVAL_MS) {
-    return
+    return false
   }
 
   checking = true
   lastCheckedAt = now
 
   try {
-    const versionUrl = `${import.meta.env.BASE_URL}version.json?t=${now}`
-    const response = await fetch(versionUrl, { cache: 'no-store' })
-    if (!response.ok) {
-      return
-    }
-
-    const payload = await response.json()
-    const remoteVersion = typeof payload?.version === 'string' ? payload.version : ''
+    const remoteVersion = await fetchRemoteVersion(timeoutMs)
     const currentVersion = typeof __APP_BUILD_VERSION__ === 'string' ? __APP_BUILD_VERSION__ : ''
 
     if (!remoteVersion || !currentVersion || remoteVersion === currentVersion) {
-      return
+      return false
     }
 
     // 同一远端版本最多自动刷新一次，防止异常缓存环境下出现刷新循环
     if (readSession(RELOADED_VERSION_KEY) === remoteVersion) {
-      return
+      return false
     }
 
     writeSession(RELOADED_VERSION_KEY, remoteVersion)
     window.location.reload()
-  } catch {
-    // 网络离线或临时不可达时静默忽略
+    return true
   } finally {
     checking = false
   }
 }
 
-export function startVersionCheck() {
+// 在 Vue 挂载之前限时检查一次，避免先渲染旧版卡片再触发重载
+export function checkBeforeMount(timeoutMs = 350) {
+  return checkForUpdate({ force: true, timeoutMs })
+}
+
+export function startVersionListeners() {
   if (!import.meta.env.PROD) {
     return
   }
 
-  // 页面加载完成后立刻检查一次，解决直接打开命中旧 index.html 缓存的问题
-  checkForUpdate(true)
-
   // 从浏览器 BFCache（前进/后退/标签页恢复）回来时立即检查
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) {
-      checkForUpdate(true)
+      checkForUpdate({ force: true })
     }
   })
 
   // 标签页从后台切回前台时按节流间隔检查
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) {
-      checkForUpdate(false)
+      checkForUpdate({ force: false })
     }
   })
 }
