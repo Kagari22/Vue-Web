@@ -1,18 +1,35 @@
 <template>
-  <div class="links-content route-panel">
-    <div class="links-card">
-      <header class="links-header">
+  <div class="glass-panel-page route-panel">
+    <div class="glass-panel">
+      <header class="glass-panel-header">
         <div>
-          <p class="eyebrow">KAGARI'S TOOLBOX</p>
+          <p class="glass-eyebrow">KAGARI'S TOOLBOX</p>
           <h1>常用链接</h1>
-          <p class="links-summary">已收录 {{ filteredLinks.length }} 个链接，收藏的项目会优先显示。</p>
+          <p class="glass-summary">已收录 {{ filteredLinks.length }} 个链接，收藏的项目会优先显示。</p>
         </div>
 
         <label class="search-box">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m21 21-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" />
           </svg>
-          <input v-model.trim="keyword" type="search" placeholder="搜索名称、网址或说明" aria-label="搜索常用链接" />
+          <input
+            ref="searchInput"
+            v-model.trim="keyword"
+            type="search"
+            placeholder="搜索名称、网址或说明"
+            aria-label="搜索常用链接"
+            @keydown.esc.stop="clearSearch"
+          />
+          <button
+            v-if="keyword"
+            class="search-clear"
+            type="button"
+            aria-label="清空搜索关键词"
+            @click="clearSearch"
+          >
+            ×
+          </button>
+          <kbd v-else class="search-shortcut" title="按 / 或 Ctrl+K 快捷搜索">/</kbd>
         </label>
       </header>
 
@@ -26,7 +43,8 @@
             type="button"
             @click="activeCategory = category"
           >
-            {{ category }}
+            <span>{{ category }}</span>
+            <span class="chip-count">{{ categoryCounts[category] || 0 }}</span>
           </button>
         </div>
 
@@ -37,45 +55,52 @@
           @click="favoritesOnly = !favoritesOnly"
         >
           <span aria-hidden="true">★</span>
-          {{ favoritesOnly ? '仅看收藏中' : `收藏 ${favoriteNames.length}` }}
+          {{ favoritesOnly ? '仅看收藏中' : `收藏 ${favoriteIds.length}` }}
         </button>
       </div>
 
       <template v-if="paginatedLinks.length">
-        <div class="link-list">
-          <article v-for="link in paginatedLinks" :key="link.name" class="link-item">
+        <div class="link-list glass-scroll-list">
+          <article v-for="link in paginatedLinks" :key="link.id" class="link-item">
             <button
               class="favorite-button"
-              :class="{ active: isFavorite(link.name) }"
+              :class="{ active: isFavorite(link.id) }"
               type="button"
-              :aria-label="isFavorite(link.name) ? `取消收藏 ${link.name}` : `收藏 ${link.name}`"
-              :aria-pressed="isFavorite(link.name)"
-              @click="toggleFavorite(link.name)"
+              :aria-label="isFavorite(link.id) ? `取消收藏 ${link.name}` : `收藏 ${link.name}`"
+              :aria-pressed="isFavorite(link.id)"
+              @click="toggleFavorite(link.id)"
             >
-              {{ isFavorite(link.name) ? '★' : '☆' }}
+              {{ isFavorite(link.id) ? '★' : '☆' }}
             </button>
             <div class="link-main">
               <a class="link-name" :href="resolveHref(link.url)" target="_blank" rel="noopener noreferrer">
-                {{ link.name }}
+                <span>{{ link.name }}</span>
+                <span v-if="isExternalUrl(link.url)" class="link-ext" aria-hidden="true">↗</span>
               </a>
-              <span class="link-category">{{ link.category }}</span>
+              <div class="link-badges">
+                <span class="link-category">{{ link.category }}</span>
+                <span v-if="!isExternalUrl(link.url)" class="link-internal-badge">站内实验</span>
+              </div>
             </div>
-            <a class="link-url" :href="resolveHref(link.url)" target="_blank" rel="noopener noreferrer">{{ link.url }}</a>
+            <a class="link-url" :href="resolveHref(link.url)" target="_blank" rel="noopener noreferrer">
+              {{ link.url }}
+            </a>
             <span class="link-note">{{ link.note }}</span>
           </article>
         </div>
-
       </template>
 
       <div v-else class="empty-state">
-          <span aria-hidden="true">⌕</span>
-          <h2>没有找到匹配的链接</h2>
-          <p>试试更换关键词或筛选条件。</p>
-          <button type="button" @click="clearFilters">清除筛选</button>
+        <span aria-hidden="true">⌕</span>
+        <h2>没有找到匹配的链接</h2>
+        <p>试试更换关键词或筛选条件。</p>
+        <button type="button" @click="clearFilters">清除筛选</button>
       </div>
 
       <div v-if="totalPages > 1" class="pagination" aria-label="链接分页">
-        <button class="pagination-button" type="button" :disabled="currentPage === 1" @click="currentPage -= 1">上一页</button>
+        <button class="pagination-button" type="button" :disabled="currentPage === 1" @click="currentPage -= 1">
+          上一页
+        </button>
         <button
           v-for="page in totalPages"
           :key="page"
@@ -88,13 +113,24 @@
         >
           {{ page }}
         </button>
-        <button class="pagination-button" type="button" :disabled="currentPage === totalPages" @click="currentPage += 1">下一页</button>
+        <button
+          class="pagination-button"
+          type="button"
+          :disabled="currentPage === totalPages"
+          @click="currentPage += 1"
+        >
+          下一页
+        </button>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import { LINK_ITEMS } from '../data/links'
+import { isExternalUrl, resolveHref } from '../utils/url'
+import { readStorage, removeStorage, writeStorage } from '../utils/storage'
+
 const FAVORITES_STORAGE_KEY = 'kagari-links-favorites'
 
 export default {
@@ -106,66 +142,37 @@ export default {
       keyword: '',
       activeCategory: '全部',
       favoritesOnly: false,
-      favoriteNames: [],
-      linkItems: [
-        { name: '原题机', url: 'http://yuantiji.ac/zh/', note: '搜索比赛原题', category: '题库与评测' },
-        { name: 'CPC Finder', url: 'https://cpcfinder.com/', note: '查找 XCPC 选手和区域赛信息', category: '榜单与选手' },
-        { name: 'XCPC ELO', url: 'https://zzzzzzyt.github.io/xcpc-elo/', note: '查看 XCPC 选手与 ELO 分数', category: '榜单与选手' },
-        { name: 'RankLand', url: 'https://rl.algoux.org/', note: '历年赛事榜单合集', category: '榜单与选手' },
-        { name: 'XCPCIO', url: 'https://board.xcpcio.com/', note: '部分 XCPC 榜单', category: '榜单与选手' },
-        { name: 'PTA 榜单', url: 'https://pintia.cn/competitions/public', note: 'PTA 上的部分 XCPC 榜单', category: '榜单与选手' },
-        { name: 'Virtual Judge', url: 'https://vjudge.net/', note: '通过 VJ 提交各大 OJ 的题目', category: '题库与评测' },
-        { name: 'Codeforces Randomizer', url: 'https://karimelghamry.github.io/Codeforces-Randomizer/', note: '随机跳转 Codeforces 题目', category: '训练工具' },
-        { name: 'Jiangly 算法模板', url: 'https://www.cnblogs.com/WIDA/p/17633758.html#06a---%E6%9C%80%E5%A4%A7%E6%B5%81flow-%E6%97%A7%E7%89%88%E5%85%B6%E4%B8%80%E6%95%B4%E6%95%B0%E5%BA%94%E7%94%A8', note: 'Jiangly 的部分算法模板', category: '学习资料' },
-        { name: 'AtCoder Problems', url: 'https://kenkoooo.com/atcoder/#/table/', note: 'AtCoder 训练辅助工具', category: '训练工具' },
-        { name: 'Rating Converter', url: 'https://silverfoxxxy.github.io/rating-converter', note: '转换 AtCoder 与 Codeforces 分数', category: '训练工具' },
-        { name: 'Carbon', url: 'https://carbon.now.sh/', note: '将代码转换为图片', category: '训练工具' },
-        { name: 'STL 笔记', url: 'https://www.fynote.com/d/2747', note: 'C++ STL 容器学习笔记', category: '学习资料' },
-        { name: 'OI Wiki', url: 'https://oi-wiki.org/', note: '算法竞赛知识整合站点', category: '学习资料' },
-        { name: 'XCPC 模板库', url: 'https://github.com/hh2048/XCPC/tree/main', note: 'WIDA 算法模板', category: '学习资料' },
-        { name: 'QOJ', url: 'https://qoj.ac/', note: '覆盖较全面的 XCPC 题型', category: '题库与评测' },
-        { name: 'Graph Editor', url: 'https://csacademy.com/app/graph_editor/', note: '在线图结构可视化工具', category: '训练工具' },
-        { name: 'Codeforces Problems', url: 'https://cf.kira924age.com/#/table/', note: 'Codeforces 训练辅助工具', category: '训练工具' },
-        { name: 'OEIS', url: 'https://oeis.org/', note: '整数数列数据库', category: '学习资料' },
-        { name: 'GeoGebra', url: 'https://www.geogebra.org/calculator', note: '动态数学可视化工具', category: '训练工具' },
-        { name: 'unordered_map 哈希攻击', url: 'https://blog.rosemoe.cyou/2023/08/09/codeforces-hacks-on-unordered-map/index.html', note: 'Codeforces 中的哈希攻击与规避方式', category: '学习资料' },
-        { name: 'OIerDB', url: 'https://www.xn--vuqs4zq3d.com/', note: '查找 OIer 信息', category: '榜单与选手' },
-        { name: '洛谷云剪切板', url: 'https://www.luogu.com.cn/paste', note: '代码和文本临时分享工具', category: '训练工具' },
-        { name: 'ACMer Info', url: 'https://acmer.info/', note: '面向 ACMer 的信息汇总', category: '榜单与选手' },
-        { name: 'Learn Binary Search', url: 'https://codeforces.com/blog/entry/92248', note: '二分学习资料', category: '学习资料' },
-        { name: 'Aizu Online Judge', url: 'https://onlinejudge.u-aizu.ac.jp/courses/list', note: '入门题单', category: '题库与评测' },
-        { name: 'ACDLadders', url: 'https://www.acodedaily.com/', note: 'Codeforces 不同难度精选题', category: '训练工具' },
-        { name: 'DP 专题（AtCoder）', url: 'https://atcoder.jp/contests/dp/tasks', note: 'AtCoder DP 专题训练', category: '题库与评测' },
-        { name: 'CCPCOJ 外榜', url: 'https://cpc.csgrandeur.cn/outrank', note: 'CCPC 外榜', category: '榜单与选手' },
-        { name: 'xcpc rating', url: 'https://hei-maom.github.io/xcpcrating/#/', note: '选手积分与赛事数据', category: '榜单与选手'},
-        { name: 'AVL 平衡树可视化', url: '/visual/avl-tree.html', note: 'AVL 树失衡与旋转分步演示', category: '算法可视化' },
-        { name: '最小生成树可视化', url: '/visual/mst.html', note: 'Kruskal 与 Prim 对比演示', category: '算法可视化' },
-        { name: '单链表倒数第 k 个元素', url: '/visual/linked-list-kth.html', note: '快慢指针一次遍历分步演示', category: '算法可视化' },
-        { name: '排序算法全章可视化', url: '/visual/sorting.html', note: '八大排序 + 外部排序分步演示', category: '算法可视化' },
-        { name: 'KMP 算法可视化', url: '/visual/kmp.html', note: '匹配过程 + next/nextval 手算 + 自测', category: '算法可视化' },
-        { name: '拓扑排序实验室', url: '/visual/topological-sort.html', note: 'Kahn + DFS 逆拓扑 + 唯一性实验', category: '算法可视化' },
-        { name: '大根堆与小根堆实验室', url: '/visual/heap-lab.html', note: '建堆 / 堆排序 / 堆 vs BST 诊断', category: '算法可视化' },
-        { name: 'B树与B+树实验室', url: '/visual/btree-lab.html', note: '阶数可调 / 分裂合并 / 叶子链表对比', category: '算法可视化' },
-      ],
+      favoriteIds: [],
+      linkItems: LINK_ITEMS,
     }
   },
   computed: {
     categories() {
       return ['全部', ...new Set(this.linkItems.map((link) => link.category))]
     },
-    filteredLinks() {
+    baseMatchedLinks() {
       const normalizedKeyword = this.keyword.toLowerCase()
       return this.linkItems
         .map((link, index) => ({ ...link, index }))
         .filter((link) => {
-          const matchesCategory = this.activeCategory === '全部' || link.category === this.activeCategory
           const searchableText = `${link.name} ${link.url} ${link.note} ${link.category}`.toLowerCase()
           const matchesKeyword = !normalizedKeyword || searchableText.includes(normalizedKeyword)
-          const matchesFavorite = !this.favoritesOnly || this.isFavorite(link.name)
-          return matchesCategory && matchesKeyword && matchesFavorite
+          const matchesFavorite = !this.favoritesOnly || this.isFavorite(link.id)
+          return matchesKeyword && matchesFavorite
         })
+    },
+    categoryCounts() {
+      const counts = { 全部: this.baseMatchedLinks.length }
+      for (const link of this.baseMatchedLinks) {
+        counts[link.category] = (counts[link.category] || 0) + 1
+      }
+      return counts
+    },
+    filteredLinks() {
+      return this.baseMatchedLinks
+        .filter((link) => this.activeCategory === '全部' || link.category === this.activeCategory)
         .sort((left, right) => {
-          const favoriteOrder = Number(this.isFavorite(right.name)) - Number(this.isFavorite(left.name))
+          const favoriteOrder = Number(this.isFavorite(right.id)) - Number(this.isFavorite(left.id))
           return favoriteOrder || left.index - right.index
         })
     },
@@ -178,103 +185,114 @@ export default {
     },
   },
   watch: {
-    keyword() { this.currentPage = 1 },
-    activeCategory() { this.currentPage = 1 },
-    favoritesOnly() { this.currentPage = 1 },
-    favoriteNames() { this.currentPage = 1 },
+    keyword() {
+      this.currentPage = 1
+    },
+    activeCategory() {
+      this.currentPage = 1
+    },
+    favoritesOnly() {
+      this.currentPage = 1
+    },
+    totalPages(nextTotal) {
+      if (this.currentPage > nextTotal) {
+        this.currentPage = nextTotal
+      }
+    },
   },
   mounted() {
-    try {
-      const savedFavorites = JSON.parse(window.localStorage.getItem(FAVORITES_STORAGE_KEY) || '[]')
-      if (Array.isArray(savedFavorites)) {
-        this.favoriteNames = savedFavorites.filter((name) => typeof name === 'string')
-      }
-    } catch {
-      window.localStorage.removeItem(FAVORITES_STORAGE_KEY)
-    }
+    this.loadFavorites()
+    window.addEventListener('keydown', this.handleShortcutKeydown)
+  },
+  beforeUnmount() {
+    window.removeEventListener('keydown', this.handleShortcutKeydown)
   },
   methods: {
-    // 站内页面（本站 public 下的静态页）需要拼上部署 base，外链原样返回
-    resolveHref(url) {
-      if (/^https?:\/\//i.test(url)) {
-        return url
+    resolveHref,
+    isExternalUrl,
+    loadFavorites() {
+      const saved = readStorage(FAVORITES_STORAGE_KEY, null)
+      if (!Array.isArray(saved)) {
+        if (saved !== null) {
+          removeStorage(FAVORITES_STORAGE_KEY)
+        }
+        return
       }
-      return `${import.meta.env.BASE_URL}${url.replace(/^\//, '')}`
+
+      const validIdSet = new Set(this.linkItems.map((item) => item.id))
+      const nameToIdMap = new Map(this.linkItems.map((item) => [item.name, item.id]))
+      let migrated = false
+
+      const normalized = []
+      for (const entry of saved) {
+        if (typeof entry !== 'string') {
+          migrated = true
+          continue
+        }
+        if (validIdSet.has(entry)) {
+          if (!normalized.includes(entry)) {
+            normalized.push(entry)
+          }
+        } else if (nameToIdMap.has(entry)) {
+          // 兼容旧版本按链接名称存储的收藏数据，自动平滑迁移为稳定 id
+          const mappedId = nameToIdMap.get(entry)
+          migrated = true
+          if (!normalized.includes(mappedId)) {
+            normalized.push(mappedId)
+          }
+        }
+      }
+
+      this.favoriteIds = normalized
+      if (migrated) {
+        writeStorage(FAVORITES_STORAGE_KEY, normalized)
+      }
     },
-    isFavorite(name) {
-      return this.favoriteNames.includes(name)
+    isFavorite(id) {
+      return this.favoriteIds.includes(id)
     },
-    toggleFavorite(name) {
-      this.favoriteNames = this.isFavorite(name)
-        ? this.favoriteNames.filter((favoriteName) => favoriteName !== name)
-        : [...this.favoriteNames, name]
-      window.localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(this.favoriteNames))
+    toggleFavorite(id) {
+      this.favoriteIds = this.isFavorite(id)
+        ? this.favoriteIds.filter((favoriteId) => favoriteId !== id)
+        : [...this.favoriteIds, id]
+      writeStorage(FAVORITES_STORAGE_KEY, this.favoriteIds)
+    },
+    clearSearch() {
+      this.keyword = ''
+      this.$refs.searchInput?.blur()
     },
     clearFilters() {
       this.keyword = ''
       this.activeCategory = '全部'
       this.favoritesOnly = false
     },
+    handleShortcutKeydown(event) {
+      const target = event.target
+      const isEditing =
+        target instanceof HTMLElement &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)
+
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        this.$refs.searchInput?.focus()
+        this.$refs.searchInput?.select()
+        return
+      }
+
+      if (event.key === '/' && !isEditing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault()
+        this.$refs.searchInput?.focus()
+      }
+    },
   },
 }
 </script>
 
 <style scoped>
-.links-content {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  padding: 40px 0;
-}
-
-.links-card {
-  width: min(1940px, 100%);
-  height: min(1080px, calc(100vh - 138px));
-  min-height: 0;
-  padding: clamp(24px, 4vw, 48px);
-  display: flex;
-  flex-direction: column;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 28px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-  color: #f8fafc;
-  overflow: hidden;
-}
-
-.links-header {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 28px;
-}
-
-.eyebrow {
-  margin: 0 0 8px;
-  color: rgba(253, 230, 138, 0.9);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-
-.links-card h1,
-.links-summary {
-  margin: 0;
-}
-
-.links-card h1 {
-  font-size: clamp(32px, 4vw, 44px);
-}
-
-.links-summary {
-  margin-top: 10px;
-  color: rgba(248, 250, 252, 0.68);
-}
-
 .search-box {
   width: min(360px, 100%);
   min-height: 48px;
-  padding: 0 15px;
+  padding: 0 14px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -293,6 +311,7 @@ export default {
 .search-box svg {
   width: 19px;
   height: 19px;
+  flex-shrink: 0;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.8;
@@ -301,6 +320,7 @@ export default {
 
 .search-box input {
   width: 100%;
+  min-width: 0;
   border: 0;
   outline: 0;
   color: #f8fafc;
@@ -312,8 +332,51 @@ export default {
   color: rgba(248, 250, 252, 0.5);
 }
 
+.search-box input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.search-clear {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(248, 250, 252, 0.85);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.search-clear:hover {
+  background: rgba(196, 181, 253, 0.28);
+  color: #fff;
+}
+
+.search-shortcut {
+  flex-shrink: 0;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(248, 250, 252, 0.65);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .filter-bar {
-  margin-top: 28px;
+  margin-top: 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -345,6 +408,27 @@ export default {
   padding: 0 13px;
   border-radius: 999px;
   font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.chip-count {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.28);
+  color: rgba(248, 250, 252, 0.78);
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.filter-chip.active .chip-count {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
 }
 
 .filter-chip:hover,
@@ -360,36 +444,17 @@ export default {
 }
 
 .favorites-filter span {
-  margin-right: 5px;
   color: #fde68a;
 }
 
 .link-list {
-  margin-top: 24px;
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
+  margin-top: 22px;
   gap: 10px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-right: 8px;
-  scrollbar-color: rgba(196, 181, 253, 0.58) transparent;
-  scrollbar-width: thin;
-}
-
-.link-list::-webkit-scrollbar {
-  width: 8px;
-}
-
-.link-list::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(196, 181, 253, 0.5);
 }
 
 .link-item {
   display: grid;
-  grid-template-columns: 34px minmax(155px, 0.85fr) minmax(250px, 1.65fr) minmax(180px, 1.2fr);
+  grid-template-columns: 34px minmax(175px, 0.95fr) minmax(240px, 1.55fr) minmax(180px, 1.2fr);
   align-items: center;
   gap: 16px;
   min-height: 72px;
@@ -436,18 +501,34 @@ export default {
   gap: 6px;
 }
 
-.link-name,
+.link-name {
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.link-name > span:first-child,
 .link-url {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.link-name {
-  color: #fff;
-  font-size: 17px;
-  font-weight: 700;
-  text-decoration: none;
+.link-ext {
+  flex-shrink: 0;
+  font-size: 12px;
+  opacity: 0.58;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.link-name:hover .link-ext {
+  opacity: 1;
+  transform: translate(1px, -1px);
 }
 
 .link-name:hover,
@@ -455,18 +536,34 @@ export default {
   color: #c4b5fd;
 }
 
+.link-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .link-category {
-  padding: 3px 8px;
+  padding: 2px 8px;
   border-radius: 999px;
   color: rgba(221, 214, 254, 0.95);
   background: rgba(167, 139, 250, 0.16);
   font-size: 12px;
 }
 
+.link-internal-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #a7f3d0;
+  background: rgba(16, 185, 129, 0.2);
+  border: 1px solid rgba(110, 231, 183, 0.28);
+  font-size: 11px;
+}
+
 .link-url,
 .link-note {
   min-width: 0;
-  color: rgba(248, 250, 252, 0.7);
+  color: rgba(248, 250, 252, 0.72);
   font-size: 14px;
 }
 
@@ -481,7 +578,8 @@ export default {
 }
 
 .empty-state {
-  min-height: 390px;
+  flex: 1;
+  min-height: 260px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -519,7 +617,7 @@ export default {
 
 .pagination {
   margin-top: auto;
-  padding-top: 28px;
+  padding-top: 22px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -546,7 +644,7 @@ export default {
 }
 
 @media (max-width: 900px) {
-  .links-header,
+  .glass-panel-header,
   .filter-bar {
     align-items: stretch;
     flex-direction: column;
@@ -571,15 +669,6 @@ export default {
 }
 
 @media (max-width: 620px) {
-  .links-content {
-    padding: 0;
-  }
-
-  .links-card {
-    height: calc(100vh - 120px);
-    border-radius: 22px;
-  }
-
   .link-item {
     grid-template-columns: 34px minmax(0, 1fr);
     gap: 8px 12px;

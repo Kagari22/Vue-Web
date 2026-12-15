@@ -1,18 +1,40 @@
 <template>
-  <div class="others-content route-panel">
-    <div class="others-card">
-      <header class="others-header">
+  <div class="glass-panel-page route-panel">
+    <div class="glass-panel">
+      <header class="glass-panel-header">
         <div>
-          <p class="eyebrow">KAGARI'S ARCHIVE</p>
+          <p class="glass-eyebrow">KAGARI'S ARCHIVE</p>
           <h1>其他资料</h1>
-          <p class="others-summary">已收录 {{ resources.length }} 份资料，点击卡片在新标签页打开。</p>
+          <p class="glass-summary">已收录 {{ filteredResources.length }} 份资料，点击卡片在新标签页打开。</p>
         </div>
+
+        <label class="search-box">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m21 21-4.35-4.35m1.35-5.15a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" />
+          </svg>
+          <input
+            v-model.trim="keyword"
+            type="search"
+            placeholder="搜索资料标题、标签或内容"
+            aria-label="搜索其他资料"
+            @keydown.esc.stop="keyword = ''"
+          />
+          <button
+            v-if="keyword"
+            class="search-clear"
+            type="button"
+            aria-label="清空搜索关键词"
+            @click="keyword = ''"
+          >
+            ×
+          </button>
+        </label>
       </header>
 
-      <div class="resource-list">
+      <div v-if="filteredResources.length" class="resource-list glass-scroll-list">
         <a
-          v-for="item in resources"
-          :key="item.name"
+          v-for="item in filteredResources"
+          :key="item.id"
           class="resource-item"
           :href="resolveHref(item.url)"
           target="_blank"
@@ -31,118 +53,121 @@
           <span class="resource-open">打开 ↗</span>
         </a>
       </div>
+
+      <div v-else class="empty-state">
+        <span aria-hidden="true">⌕</span>
+        <h2>没有找到匹配的资料</h2>
+        <p>试试更换关键词。</p>
+        <button type="button" @click="keyword = ''">清除搜索</button>
+      </div>
     </div>
   </div>
 </template>
 
 <script>
+import { RESOURCE_ITEMS } from '../data/resources'
+import { resolveHref } from '../utils/url'
+
 export default {
   name: 'OthersView',
   data() {
     return {
-      resources: [
-        {
-          name: '考研数学二 · 全题型解法、公式与思路精讲手册',
-          url: '/materials/kaoyan_math2_review.html',
-          tag: '考研数学',
-          note: '高等数学 6 章 + 线性代数 5 章 + 考场高频避坑附录，KaTeX 公式排版，带章节锚点目录，适合按章查漏补缺。',
-          chips: ['高等数学', '线性代数', '公式速查', '考场避坑'],
-        },
-        {
-          name: '重邮 802《数据结构》终极三合一复习宝典',
-          url: '/materials/802_ds_review_compendium.html',
-          tag: '考研 802',
-          note: '手册 + 交互实验室 + 292 空默写三合一：7 大模块、64 组核心考点（含 292 处高频挖空）、12 套严蔚敏 C 语言模板与 Top 20 致命避坑点。',
-          chips: ['数据结构', '交互实验室', '默写自测', '算法模板'],
-        },
-      ],
+      keyword: '',
+      resources: RESOURCE_ITEMS,
     }
   },
-  methods: {
-    // 站内静态页需要拼上部署 base，外链原样返回
-    resolveHref(url) {
-      if (/^https?:\/\//i.test(url)) {
-        return url
+  computed: {
+    filteredResources() {
+      const normalized = this.keyword.toLowerCase()
+      if (!normalized) {
+        return this.resources
       }
-      return `${import.meta.env.BASE_URL}${url.replace(/^\//, '')}`
+      return this.resources.filter((item) => {
+        const text = `${item.name} ${item.tag} ${item.note} ${item.chips.join(' ')}`.toLowerCase()
+        return text.includes(normalized)
+      })
     },
+  },
+  methods: {
+    resolveHref,
   },
 }
 </script>
 
 <style scoped>
-.others-content {
+.search-box {
+  width: min(340px, 100%);
+  min-height: 48px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 15px;
+  background: rgba(15, 23, 42, 0.24);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.search-box:focus-within {
+  border-color: rgba(196, 181, 253, 0.8);
+  background: rgba(15, 23, 42, 0.42);
+  box-shadow: 0 0 0 4px rgba(196, 181, 253, 0.12);
+}
+
+.search-box svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  color: rgba(248, 250, 252, 0.7);
+}
+
+.search-box input {
   width: 100%;
-  display: flex;
-  justify-content: center;
-  padding: 40px 0;
-}
-
-.others-card {
-  width: min(1940px, 100%);
-  height: min(1080px, calc(100vh - 138px));
-  min-height: 0;
-  padding: clamp(24px, 4vw, 48px);
-  display: flex;
-  flex-direction: column;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 28px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  min-width: 0;
+  border: 0;
+  outline: 0;
   color: #f8fafc;
-  overflow: hidden;
+  background: transparent;
+  font: inherit;
 }
 
-.others-header {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 28px;
+.search-box input::placeholder {
+  color: rgba(248, 250, 252, 0.5);
 }
 
-.eyebrow {
-  margin: 0 0 8px;
-  color: rgba(253, 230, 138, 0.9);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+.search-box input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
-.others-card h1,
-.others-summary {
-  margin: 0;
+.search-clear {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(248, 250, 252, 0.85);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.16s ease, color 0.16s ease;
 }
 
-.others-card h1 {
-  font-size: clamp(32px, 4vw, 44px);
-}
-
-.others-summary {
-  margin-top: 10px;
-  color: rgba(248, 250, 252, 0.68);
+.search-clear:hover {
+  background: rgba(196, 181, 253, 0.28);
+  color: #fff;
 }
 
 .resource-list {
-  margin-top: 32px;
-  display: flex;
-  min-height: 0;
-  flex: 1;
-  flex-direction: column;
+  margin-top: 28px;
   gap: 14px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-right: 6px;
-  scrollbar-color: rgba(196, 181, 253, 0.58) transparent;
-  scrollbar-width: thin;
-}
-
-.resource-list::-webkit-scrollbar {
-  width: 8px;
-}
-
-.resource-list::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: rgba(196, 181, 253, 0.5);
 }
 
 .resource-item {
@@ -197,7 +222,7 @@ export default {
 
 .resource-note {
   margin: 0;
-  color: rgba(248, 250, 252, 0.7);
+  color: rgba(248, 250, 252, 0.72);
   font-size: 14px;
   line-height: 1.65;
 }
@@ -237,14 +262,57 @@ export default {
   color: #fff;
 }
 
-@media (max-width: 720px) {
-  .others-content {
-    padding: 0;
+.empty-state {
+  flex: 1;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: rgba(248, 250, 252, 0.72);
+  text-align: center;
+}
+
+.empty-state > span {
+  margin-bottom: 12px;
+  color: rgba(196, 181, 253, 0.8);
+  font-size: 54px;
+}
+
+.empty-state h2,
+.empty-state p {
+  margin: 0;
+}
+
+.empty-state h2 {
+  color: #fff;
+  font-size: 22px;
+}
+
+.empty-state p {
+  margin-top: 8px;
+}
+
+.empty-state button {
+  margin-top: 20px;
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: rgba(248, 250, 252, 0.9);
+  background: rgba(255, 255, 255, 0.08);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .glass-panel-header {
+    align-items: stretch;
+    flex-direction: column;
   }
 
-  .others-card {
-    height: calc(100vh - 120px);
-    border-radius: 22px;
+  .search-box {
+    width: 100%;
   }
 
   .resource-item {

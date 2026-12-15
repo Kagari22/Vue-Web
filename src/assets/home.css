@@ -21,27 +21,10 @@
   transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 
-.logo {
-  height: 100%;
-  max-width: 140px;
-  display: flex;
-  align-items: center;
-  overflow: hidden;
-}
-
-.logo img {
-  display: block;
-  height: 50px;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-}
-
 .nav-links {
   position: absolute;
   left: 50%;
-  transform: 
-  translateX(-50%);
+  transform: translateX(-50%);
   display: flex;
   list-style: none;
   gap: 16px;
@@ -91,16 +74,6 @@
   transform: translateY(-1px);
 }
 
-.nav-links a.router-link-active {
-  color: #ffffff;
-  background: linear-gradient(135deg, rgba(244, 114, 182, 0.2), rgba(96, 165, 250, 0.22));
-  border-color: rgba(147, 197, 253, 0.42);
-  box-shadow:
-    0 0 22px rgba(244, 114, 182, 0.24),
-    0 0 40px rgba(96, 165, 250, 0.22),
-    inset 0 0 18px rgba(255, 255, 255, 0.06);
-}
-
 .nav-links a.active {
   color: #ffffff;
   background: linear-gradient(135deg, rgba(244, 114, 182, 0.2), rgba(96, 165, 250, 0.22));
@@ -134,7 +107,7 @@
 }
 
 .bg-layer {
-  background-image: url('/wallpaper/daniya.webp');
+  background-image: url('./images/wallpaper-light.webp');
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -147,7 +120,7 @@
 .bg-layer-dark {
   z-index: 1;
   opacity: 0;
-  background-image: url('/images/达妮娅黑色背景图.webp');
+  background-image: url('./images/wallpaper-dark.webp');
   filter: saturate(0.86) brightness(0.72);
   transition: opacity 0.92s cubic-bezier(0.22, 0.75, 0.22, 1);
 }
@@ -211,6 +184,82 @@
   opacity: 0;
 }
 
+/* 通用玻璃列表面板（LinksView / OthersView 共享） */
+.glass-panel-page {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+  text-align: left;
+}
+
+.glass-panel {
+  width: min(1680px, 100%);
+  height: min(960px, calc(100vh - 138px));
+  min-height: 0;
+  padding: clamp(22px, 3.6vw, 44px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 28px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  color: #f8fafc;
+  overflow: hidden;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.glass-panel-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.glass-eyebrow {
+  margin: 0 0 8px;
+  color: rgba(253, 230, 138, 0.9);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.glass-panel h1,
+.glass-summary {
+  margin: 0;
+}
+
+.glass-panel h1 {
+  font-size: clamp(30px, 4vw, 42px);
+}
+
+.glass-summary {
+  margin-top: 10px;
+  color: rgba(248, 250, 252, 0.72);
+}
+
+.glass-scroll-list {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 8px;
+  scrollbar-color: rgba(196, 181, 253, 0.58) transparent;
+  scrollbar-width: thin;
+}
+
+.glass-scroll-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.glass-scroll-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(196, 181, 253, 0.5);
+}
+
+/* 首页卡片 */
 .card-container {
   display: flex;
   align-items: center;
@@ -219,6 +268,7 @@
 }
 
 .card {
+  position: relative;
   border-radius: 30px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
@@ -254,7 +304,7 @@
   width: 600px;
   height: 300px;
   padding: 28px 32px;
-  font-family: "Cinzel", "LXGW WenKai", serif;
+  font-family: "Cinzel", "LXGW WenKai", Georgia, "Noto Serif SC", "Microsoft YaHei", serif;
 }
 
 .profile-card-content {
@@ -280,7 +330,7 @@
 .card-small {
   width: 500px;
   height: 300px;
-  font-family: "Cinzel", "LXGW WenKai", serif;
+  font-family: "Cinzel", "LXGW WenKai", Georgia, "Noto Serif SC", "Microsoft YaHei", serif;
 }
 
 .card-title-row {
@@ -330,6 +380,7 @@
 }
 
 .social-button {
+  position: relative;
   width: 54px;
   height: 54px;
   border-radius: 18px;
@@ -342,6 +393,32 @@
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
   text-decoration: none;
   transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.social-button::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translate(-50%, 4px);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #f8fafc;
+  font-family: "LXGW WenKai", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.social-button:hover::after,
+.social-button:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 .social-button:hover {
@@ -367,12 +444,6 @@
   fill: currentColor;
 }
 
-.brand-svg rect {
-  fill: rgba(255, 255, 255, 0.14);
-  stroke: rgba(255, 255, 255, 0.32);
-  stroke-width: 1.2;
-}
-
 .time-panel {
   display: flex;
   flex-direction: column;
@@ -392,6 +463,7 @@
   font-size: 70px;
   line-height: 1;
   letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
 }
 
 .time-date {
@@ -400,13 +472,14 @@
   color: rgba(255, 255, 255, 0.86);
 }
 
+/* 左下角工具栏 */
 .tool-dock {
   position: fixed;
   left: 24px;
   bottom: 24px;
   z-index: 1200;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 14px;
 }
 
@@ -423,6 +496,12 @@
   justify-content: center;
   gap: 5px;
   cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tool-toggle:hover {
+  transform: scale(1.04);
+  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.36);
 }
 
 .tool-toggle span {
@@ -433,28 +512,34 @@
 }
 
 .tool-panel {
-  min-width: 196px;
+  min-width: 204px;
   padding: 12px;
   border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.18);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
-  transition: background 0.25s ease, box-shadow 0.25s ease;
+  transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
 .tool-item {
   width: 100%;
-  padding: 12px 14px;
+  padding: 11px 14px;
   border: 0;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.24);
   color: #f8fafc;
+  font: inherit;
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.16s ease;
+}
+
+.tool-item:hover {
+  background: rgba(255, 255, 255, 0.32);
 }
 
 .tool-item + .tool-item {
@@ -470,6 +555,10 @@
   color: #fde68a;
 }
 
+.tool-item strong.is-off {
+  color: rgba(248, 250, 252, 0.56);
+}
+
 .tool-panel-enter-active,
 .tool-panel-leave-active {
   transition: opacity 0.22s ease, transform 0.22s ease;
@@ -481,6 +570,7 @@
   transform: translateX(-16px) scale(0.96);
 }
 
+/* 深色模式 */
 .page-shell.dark-mode {
   background: #05060b;
   color: #f8fafc;
@@ -507,7 +597,7 @@
 }
 
 .dark-mode .bg-layer-blur {
-  background-image: url('/images/达妮娅黑色背景图.webp');
+  background-image: url('./images/wallpaper-dark.webp');
   filter: blur(8px) saturate(0.8) brightness(0.58);
 }
 
@@ -518,14 +608,15 @@
 }
 
 .dark-mode .card,
-.dark-mode .links-card {
+.dark-mode .glass-panel {
   background: linear-gradient(145deg, rgba(11, 16, 28, 0.8), rgba(22, 18, 39, 0.58));
-  border-color: rgba(167, 139, 250, 0.2);
+  border-color: rgba(167, 139, 250, 0.22);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
 }
 
 .dark-mode .tool-panel {
-  background: rgba(8, 11, 21, 0.72);
+  background: rgba(8, 11, 21, 0.78);
+  border-color: rgba(167, 139, 250, 0.2);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42);
 }
 
@@ -534,10 +625,19 @@
   color: #f8fafc;
 }
 
+.dark-mode .tool-item:hover {
+  background: rgba(51, 65, 85, 0.78);
+}
+
 .dark-mode .tool-item strong {
   color: #c4b5fd;
 }
 
+.dark-mode .tool-item strong.is-off {
+  color: rgba(148, 163, 184, 0.68);
+}
+
+/* 主题切换液态波纹 */
 .theme-liquid {
   --liquid-x: 50vw;
   --liquid-y: 50vh;
@@ -551,7 +651,7 @@
   background:
     radial-gradient(circle at 30% 25%, rgba(129, 140, 248, 0.42), transparent 24%),
     linear-gradient(135deg, rgba(2, 4, 10, 0.76), rgba(9, 8, 22, 0.92)),
-    url('/images/达妮娅黑色背景图.webp') center / cover no-repeat;
+    url('./images/wallpaper-dark.webp') center / cover no-repeat;
 }
 
 .theme-liquid-active {
@@ -562,7 +662,7 @@
   background:
     radial-gradient(circle at 68% 30%, rgba(255, 255, 255, 0.44), transparent 26%),
     linear-gradient(135deg, rgba(255, 224, 240, 0.45), rgba(172, 213, 255, 0.28)),
-    url('/wallpaper/daniya.webp') center / cover no-repeat;
+    url('./images/wallpaper-light.webp') center / cover no-repeat;
 }
 
 .theme-liquid-glow,
@@ -649,7 +749,6 @@
   .card-container {
     flex-direction: column;
   }
-
 }
 
 @media (max-width: 768px) {
@@ -681,12 +780,22 @@
     padding: 16px;
   }
 
+  .glass-panel-page {
+    padding: 0;
+  }
+
+  .glass-panel {
+    height: calc(100vh - 116px);
+    border-radius: 22px;
+  }
+
   .card-title-row {
     max-width: 100%;
     gap: 12px;
   }
 
   .meme1 {
+    transform: translateX(0);
     width: 64px;
     height: 64px;
     flex-basis: 64px;
@@ -702,6 +811,10 @@
 
   .card-small h3 {
     font-size: 42px;
+  }
+
+  .time-date {
+    font-size: 22px;
   }
 
   .tool-dock {

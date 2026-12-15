@@ -1,8 +1,37 @@
 <template>
+  <canvas
+    v-show="active"
+    ref="canvas"
+    class="cursor-trail-canvas"
+    aria-hidden="true"
+  ></canvas>
 </template>
 
 <script>
+const PALETTES = {
+  sky: {
+    core: 'rgba(255, 255, 255, 0.96)',
+    mid: 'rgba(156, 230, 255, 0.85)',
+    glow: 'rgba(125, 211, 252, 0.9)',
+  },
+  pink: {
+    core: 'rgba(255, 255, 255, 0.96)',
+    mid: 'rgba(255, 203, 229, 0.85)',
+    glow: 'rgba(244, 114, 182, 0.9)',
+  },
+  gold: {
+    core: 'rgba(255, 255, 255, 0.96)',
+    mid: 'rgba(255, 233, 163, 0.85)',
+    glow: 'rgba(251, 191, 36, 0.9)',
+  },
+}
+
+const PALETTE_KEYS = Object.keys(PALETTES)
+const MAX_PARTICLES = 150
+const LIFETIME_MS = 950
+
 export default {
+  name: 'CursorTrail',
   props: {
     enabled: {
       type: Boolean,
@@ -10,169 +39,251 @@ export default {
     },
     throttleMs: {
       type: Number,
-      default: 40,
+      default: 36,
     },
   },
   data() {
     return {
+      prefersReducedMotion: false,
+      isCoarsePointer: false,
       lastTrailAt: 0,
+      particles: [],
+      rafId: null,
+      ctx: null,
+      dpr: 1,
+      width: 0,
+      height: 0,
+      reducedMotionQuery: null,
+      coarsePointerQuery: null,
     }
   },
-  mounted() {
-    if (this.enabled) {
-      this.bindTrail()
-    }
+  computed: {
+    active() {
+      return this.enabled && !this.prefersReducedMotion && !this.isCoarsePointer
+    },
   },
   watch: {
-    enabled(next) {
+    active(next) {
       if (next) {
-        this.bindTrail()
+        this.$nextTick(() => {
+          this.resizeCanvas()
+          this.bindListeners()
+        })
+      } else {
+        this.unbindListeners()
+        this.stopAndClear()
+      }
+    },
+  },
+  mounted() {
+    this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    this.coarsePointerQuery = window.matchMedia('(pointer: coarse)')
+    this.prefersReducedMotion = this.reducedMotionQuery.matches
+    this.isCoarsePointer = this.coarsePointerQuery.matches
+
+    this.reducedMotionQuery.addEventListener?.('change', this.handleMediaChange)
+    this.coarsePointerQuery.addEventListener?.('change', this.handleMediaChange)
+
+    if (this.active) {
+      this.$nextTick(() => {
+        this.resizeCanvas()
+        this.bindListeners()
+      })
+    }
+  },
+  beforeUnmount() {
+    this.unbindListeners()
+    this.stopAndClear()
+    this.reducedMotionQuery?.removeEventListener?.('change', this.handleMediaChange)
+    this.coarsePointerQuery?.removeEventListener?.('change', this.handleMediaChange)
+  },
+  methods: {
+    handleMediaChange() {
+      this.prefersReducedMotion = Boolean(this.reducedMotionQuery?.matches)
+      this.isCoarsePointer = Boolean(this.coarsePointerQuery?.matches)
+    },
+    bindListeners() {
+      this.unbindListeners()
+      window.addEventListener('mousemove', this.handleMouseMove, { passive: true })
+      window.addEventListener('resize', this.resizeCanvas, { passive: true })
+      document.addEventListener('visibilitychange', this.handleVisibilityChange)
+    },
+    unbindListeners() {
+      window.removeEventListener('mousemove', this.handleMouseMove)
+      window.removeEventListener('resize', this.resizeCanvas)
+      document.removeEventListener('visibilitychange', this.handleVisibilityChange)
+    },
+    handleVisibilityChange() {
+      if (document.hidden) {
+        this.stopAndClear()
+      }
+    },
+    resizeCanvas() {
+      const canvas = this.$refs.canvas
+      if (!canvas) {
+        return
+      }
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2)
+      this.width = window.innerWidth
+      this.height = window.innerHeight
+      canvas.width = Math.floor(this.width * this.dpr)
+      canvas.height = Math.floor(this.height * this.dpr)
+      this.ctx = canvas.getContext('2d')
+      if (this.ctx) {
+        this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+      }
+    },
+    handleMouseMove(event) {
+      if (!this.active || document.hidden) {
         return
       }
 
-      this.unbindTrail()
-      document.querySelectorAll('.trail').forEach((node) => node.remove())
-    },
-  },
-  methods: {
-    bindTrail() {
-      document.removeEventListener('mousemove', this.createTrail)
-      document.addEventListener('mousemove', this.createTrail)
-    },
-    unbindTrail() {
-      document.removeEventListener('mousemove', this.createTrail)
-    },
-    createTrail(e) {
-      const now = Date.now()
+      const now = performance.now()
       if (now - this.lastTrailAt < this.throttleMs) {
         return
       }
-
       this.lastTrailAt = now
-      const variants = ['sky', 'pink', 'gold']
 
       for (let i = 0; i < 3; i += 1) {
-        const dot = document.createElement('div')
-        const size = 5 + Math.random() * 2
-        const rotation = Math.random() * 360
-        const offsetX = (Math.random() - 0.5) * 22
-        const offsetY = (Math.random() - 0.5) * 18
-        const driftX = (Math.random() - 0.5) * 42
-        const driftY = -20 - Math.random() * 34
-        const hue = variants[Math.floor(Math.random() * variants.length)]
+        const key = PALETTE_KEYS[Math.floor(Math.random() * PALETTE_KEYS.length)]
         const shape = Math.random() > 0.5 ? 'petal' : 'star'
+        this.particles.push({
+          x: event.clientX + (Math.random() - 0.5) * 22,
+          y: event.clientY + (Math.random() - 0.5) * 18,
+          driftX: (Math.random() - 0.5) * 42,
+          driftY: -20 - Math.random() * 34,
+          size: shape === 'petal' ? 6.5 + Math.random() * 2.5 : 5 + Math.random() * 2.5,
+          rotation: Math.random() * Math.PI * 2,
+          targetScale: 1.4 + Math.random() * 1.4,
+          palette: PALETTES[key],
+          shape,
+          bornAt: now,
+        })
+      }
 
-        dot.className = `trail trail-${hue} trail-${shape}`
-        dot.style.left = `${e.clientX + offsetX}px`
-        dot.style.top = `${e.clientY + offsetY}px`
-        dot.style.width = `${size}px`
-        dot.style.height = `${size}px`
-        dot.style.setProperty('--trail-rotate', `${rotation}deg`)
-        dot.style.setProperty('--trail-x', `${driftX}px`)
-        dot.style.setProperty('--trail-y', `${driftY}px`)
-        dot.style.setProperty('--trail-scale', `${1.4 + Math.random() * 1.4}`)
+      if (this.particles.length > MAX_PARTICLES) {
+        this.particles.splice(0, this.particles.length - MAX_PARTICLES)
+      }
 
-        document.body.appendChild(dot)
-
-        setTimeout(() => {
-          dot.remove()
-        }, 950)
+      if (!this.rafId) {
+        this.rafId = window.requestAnimationFrame(this.renderFrame)
       }
     },
-  },
-  beforeUnmount() {
-    this.unbindTrail()
+    renderFrame(now) {
+      const ctx = this.ctx
+      if (!ctx) {
+        this.rafId = null
+        return
+      }
+
+      ctx.clearRect(0, 0, this.width, this.height)
+
+      const alive = []
+      for (let i = 0; i < this.particles.length; i += 1) {
+        const p = this.particles[i]
+        const progress = (now - p.bornAt) / LIFETIME_MS
+        if (progress >= 1) {
+          continue
+        }
+
+        // ease-out 曲线
+        const eased = 1 - Math.pow(1 - progress, 2.2)
+        const alpha = progress < 0.2 ? progress / 0.2 : 1 - (progress - 0.2) / 0.8
+        const scale = 0.35 + (p.targetScale - 0.35) * eased
+        const x = p.x + p.driftX * eased
+        const y = p.y + p.driftY * eased
+        const angle = p.rotation + 0.61 * eased
+
+        this.drawParticle(ctx, p, x, y, scale, angle, alpha)
+        alive.push(p)
+      }
+
+      this.particles = alive
+
+      if (this.particles.length > 0 && this.active && !document.hidden) {
+        this.rafId = window.requestAnimationFrame(this.renderFrame)
+      } else {
+        this.rafId = null
+        ctx.clearRect(0, 0, this.width, this.height)
+      }
+    },
+    drawParticle(ctx, particle, x, y, scale, angle, alpha) {
+      const { palette, size, shape } = particle
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.rotate(angle)
+      ctx.scale(scale, scale)
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha))
+      ctx.shadowColor = palette.glow
+      ctx.shadowBlur = 10
+
+      if (shape === 'star') {
+        const half = size * 0.55
+        const thickness = 1.6
+        ctx.fillStyle = palette.core
+        ctx.beginPath()
+        ctx.roundRect?.(-thickness / 2, -half, thickness, half * 2, thickness)
+        if (!ctx.roundRect) {
+          ctx.rect(-thickness / 2, -half, thickness, half * 2)
+        }
+        ctx.fill()
+
+        ctx.beginPath()
+        ctx.roundRect?.(-half, -thickness / 2, half * 2, thickness, thickness)
+        if (!ctx.roundRect) {
+          ctx.rect(-half, -thickness / 2, half * 2, thickness)
+        }
+        ctx.fill()
+      } else {
+        const rx = size * 0.48
+        const ry = size * 0.28
+        const grad = ctx.createLinearGradient(0, -rx, 0, rx)
+        grad.addColorStop(0, palette.core)
+        grad.addColorStop(0.5, palette.mid)
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)')
+        ctx.fillStyle = grad
+
+        ctx.save()
+        ctx.rotate(0.38)
+        ctx.beginPath()
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
+
+        ctx.save()
+        ctx.globalAlpha *= 0.7
+        ctx.rotate(-0.38)
+        ctx.scale(0.72, 0.72)
+        ctx.beginPath()
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.restore()
+      }
+
+      ctx.restore()
+    },
+    stopAndClear() {
+      if (this.rafId) {
+        window.cancelAnimationFrame(this.rafId)
+        this.rafId = null
+      }
+      this.particles = []
+      if (this.ctx) {
+        this.ctx.clearRect(0, 0, this.width, this.height)
+      }
+    },
   },
 }
 </script>
 
-<style>
-.trail {
-  --trail-rotate: 0deg;
-  --trail-x: 0px;
-  --trail-y: -24px;
-  --trail-scale: 1.8;
+<style scoped>
+.cursor-trail-canvas {
   position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
   pointer-events: none;
-  transform: translate(-50%, -50%) rotate(var(--trail-rotate));
   z-index: 3000;
   mix-blend-mode: screen;
-  animation: sparkle 0.95s ease-out forwards;
-}
-
-.trail::before,
-.trail::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.trail-star::before,
-.trail-star::after {
-  left: 50%;
-  top: 50%;
-  width: 2px;
-  height: 100%;
-  border-radius: 999px;
-  transform-origin: center;
-}
-
-.trail-star::before {
-  transform: translate(-50%, -50%) rotate(0deg);
-}
-
-.trail-star::after {
-  transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.trail-petal {
-  width: 14px;
-  height: 14px;
-}
-
-.trail-petal::before {
-  border-radius: 70% 30% 70% 30% / 35% 65% 35% 65%;
-  transform: rotate(22deg);
-}
-
-
-.trail-petal::after {
-  border-radius: 30% 70% 30% 70% / 65% 35% 65% 35%;
-  transform: rotate(-22deg) scale(0.72);
-  opacity: 0.7;
-}
-
-.trail-sky::before,
-.trail-sky::after {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(156, 230, 255, 0.82) 45%, rgba(59, 130, 246, 0));
-  box-shadow: 0 0 10px rgba(125, 211, 252, 0.95), 0 0 22px rgba(125, 211, 252, 0.45);
-}
-
-.trail-pink::before,
-.trail-pink::after {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 203, 229, 0.82) 45%, rgba(244, 114, 182, 0));
-  box-shadow: 0 0 10px rgba(244, 114, 182, 0.95), 0 0 22px rgba(244, 114, 182, 0.42);
-}
-
-.trail-gold::before,
-.trail-gold::after {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(255, 233, 163, 0.82) 45%, rgba(251, 191, 36, 0));
-  box-shadow: 0 0 10px rgba(251, 191, 36, 0.95), 0 0 22px rgba(251, 191, 36, 0.42);
-}
-
-@keyframes sparkle {
-  0% {
-    opacity: 0;
-    transform: translate(-50%, -50%) rotate(var(--trail-rotate)) scale(0.35);
-  }
-
-  20% {
-    opacity: 1;
-  }
-
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--trail-x)), calc(-50% + var(--trail-y))) rotate(calc(var(--trail-rotate) + 35deg)) scale(var(--trail-scale));
-  }
 }
 </style>

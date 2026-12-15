@@ -1,46 +1,18 @@
 <template>
   <div :class="['page-shell', { 'dark-mode': darkMode }]">
     <CursorTrail :enabled="trailEnabled" />
-    <SakuraRain />
+    <SakuraRain :enabled="sakuraEnabled" />
 
     <nav class="navbar">
-      <div class="logo">
-        <img
-          src="/images/BgSub_Kagari_logo.webp"
-          alt="Kagari logo"
-          width="1740"
-          height="904"
-          decoding="async"
-          fetchpriority="high"
-        />
-      </div>
-
       <ul class="nav-links" :class="{ 'nav-links-locked': routeLocked }">
-        <li>
+        <li v-for="item in navItems" :key="item.path">
           <a
-            :href="baseUrl"
-            :class="{ active: $route.path === '/' }"
-            @click.prevent="handleNavClick('/')"
+            :href="item.href"
+            :class="{ active: $route.path === item.path }"
+            :aria-current="$route.path === item.path ? 'page' : undefined"
+            @click.prevent="handleNavClick(item.path)"
           >
-            首页
-          </a>
-        </li>
-        <li>
-          <a
-            :href="baseUrl + 'links'"
-            :class="{ active: $route.path === '/links' }"
-            @click.prevent="handleNavClick('/links')"
-          >
-            常用链接
-          </a>
-        </li>
-        <li>
-          <a
-            :href="baseUrl + 'others'"
-            :class="{ active: $route.path === '/others' }"
-            @click.prevent="handleNavClick('/others')"
-          >
-            其他资料
+            {{ item.label }}
           </a>
         </li>
       </ul>
@@ -55,7 +27,12 @@
       <section class="overlay">
         <div class="route-stage">
           <router-view v-slot="{ Component, route }">
-            <transition name="route-fade" mode="out-in">
+            <transition
+              name="route-fade"
+              mode="out-in"
+              @after-enter="unlockRoute"
+              @enter-cancelled="unlockRoute"
+            >
               <component :is="Component" :key="route.fullPath" />
             </transition>
           </router-view>
@@ -78,26 +55,37 @@
       <span class="theme-liquid-ripple theme-liquid-ripple-two"></span>
     </div>
 
-    <div class="tool-dock">
-      <button class="tool-toggle" type="button" @click="toolsOpen = !toolsOpen" aria-label="切换工具栏">
+    <div ref="toolDock" class="tool-dock">
+      <button
+        class="tool-toggle"
+        type="button"
+        :aria-expanded="toolsOpen"
+        aria-controls="kagari-tool-panel"
+        aria-label="切换工具栏"
+        @click="toolsOpen = !toolsOpen"
+      >
         <span></span>
         <span></span>
         <span></span>
       </button>
 
       <transition name="tool-panel">
-        <section v-if="toolsOpen" class="tool-panel">
-          <button class="tool-item" type="button" @click="trailEnabled = !trailEnabled">
+        <section v-if="toolsOpen" id="kagari-tool-panel" class="tool-panel" aria-label="界面外观控制">
+          <button class="tool-item" type="button" @click="togglePreference('trailEnabled')">
             <span>拖尾效果</span>
-            <strong>{{ trailEnabled ? '开启' : '关闭' }}</strong>
+            <strong :class="{ 'is-off': !trailEnabled }">{{ trailEnabled ? '开启' : '关闭' }}</strong>
           </button>
-          <button class="tool-item" type="button" @click="glassEnabled = !glassEnabled">
+          <button class="tool-item" type="button" @click="togglePreference('sakuraEnabled')">
+            <span>樱花飘落</span>
+            <strong :class="{ 'is-off': !sakuraEnabled }">{{ sakuraEnabled ? '开启' : '关闭' }}</strong>
+          </button>
+          <button class="tool-item" type="button" @click="togglePreference('glassEnabled')">
             <span>背景毛玻璃</span>
-            <strong>{{ glassEnabled ? '开启' : '关闭' }}</strong>
+            <strong :class="{ 'is-off': !glassEnabled }">{{ glassEnabled ? '开启' : '关闭' }}</strong>
           </button>
           <button class="tool-item" type="button" @click="toggleDarkMode($event)">
             <span>深色模式</span>
-            <strong>{{ darkMode ? '开启' : '关闭' }}</strong>
+            <strong :class="{ 'is-off': !darkMode }">{{ darkMode ? '开启' : '关闭' }}</strong>
           </button>
         </section>
       </transition>
@@ -108,7 +96,35 @@
 <script>
 import CursorTrail from './components/CursorTrail.vue'
 import SakuraRain from './components/SakuraRain.vue'
+import wallpaperLight from './assets/images/wallpaper-light.webp'
+import wallpaperDark from './assets/images/wallpaper-dark.webp'
+import { readStorage, writeStorage } from './utils/storage'
 import './assets/home.css'
+
+const UI_PREFS_STORAGE_KEY = 'kagari-ui-preferences'
+
+function loadInitialPreferences() {
+  const prefersDark =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-color-scheme: dark)').matches
+  const saved = readStorage(UI_PREFS_STORAGE_KEY, null)
+
+  if (saved && typeof saved === 'object') {
+    return {
+      trailEnabled: typeof saved.trailEnabled === 'boolean' ? saved.trailEnabled : true,
+      sakuraEnabled: typeof saved.sakuraEnabled === 'boolean' ? saved.sakuraEnabled : true,
+      glassEnabled: typeof saved.glassEnabled === 'boolean' ? saved.glassEnabled : true,
+      darkMode: typeof saved.darkMode === 'boolean' ? saved.darkMode : Boolean(prefersDark),
+    }
+  }
+
+  return {
+    trailEnabled: true,
+    sakuraEnabled: true,
+    glassEnabled: true,
+    darkMode: Boolean(prefersDark),
+  }
+}
 
 export default {
   name: 'App',
@@ -117,12 +133,20 @@ export default {
     SakuraRain,
   },
   data() {
+    const baseUrl = import.meta.env.BASE_URL
+    const prefs = loadInitialPreferences()
     return {
-      baseUrl: import.meta.env.BASE_URL,
+      baseUrl,
+      navItems: [
+        { path: '/', href: baseUrl, label: '首页' },
+        { path: '/links', href: `${baseUrl}links`, label: '常用链接' },
+        { path: '/others', href: `${baseUrl}others`, label: '其他资料' },
+      ],
       toolsOpen: false,
-      trailEnabled: true,
-      glassEnabled: true,
-      darkMode: false,
+      trailEnabled: prefs.trailEnabled,
+      sakuraEnabled: prefs.sakuraEnabled,
+      glassEnabled: prefs.glassEnabled,
+      darkMode: prefs.darkMode,
       liquidActive: false,
       liquidTargetDark: false,
       liquidX: '50vw',
@@ -130,19 +154,7 @@ export default {
       themeModeTimer: null,
       liquidCleanupTimer: null,
       routeLocked: false,
-      routeLockTimer: null,
-      routeLockMs: 300,
-    }
-  },
-  beforeUnmount() {
-    if (this.routeLockTimer) {
-      clearTimeout(this.routeLockTimer)
-    }
-    if (this.themeModeTimer) {
-      clearTimeout(this.themeModeTimer)
-    }
-    if (this.liquidCleanupTimer) {
-      clearTimeout(this.liquidCleanupTimer)
+      routeLockFallbackTimer: null,
     }
   },
   computed: {
@@ -153,9 +165,65 @@ export default {
       }
     },
   },
+  mounted() {
+    this.preloadWallpapers()
+    document.addEventListener('pointerdown', this.handleOutsidePointerDown)
+    document.addEventListener('keydown', this.handleGlobalKeydown)
+  },
+  beforeUnmount() {
+    document.removeEventListener('pointerdown', this.handleOutsidePointerDown)
+    document.removeEventListener('keydown', this.handleGlobalKeydown)
+    this.clearRouteFallbackTimer()
+    if (this.themeModeTimer) {
+      clearTimeout(this.themeModeTimer)
+    }
+    if (this.liquidCleanupTimer) {
+      clearTimeout(this.liquidCleanupTimer)
+    }
+  },
   methods: {
+    preloadWallpapers() {
+      ;[wallpaperLight, wallpaperDark].forEach((src) => {
+        const img = new Image()
+        img.decoding = 'async'
+        img.src = src
+      })
+    },
+    persistPreferences() {
+      writeStorage(UI_PREFS_STORAGE_KEY, {
+        trailEnabled: this.trailEnabled,
+        sakuraEnabled: this.sakuraEnabled,
+        glassEnabled: this.glassEnabled,
+        darkMode: this.darkMode,
+      })
+    },
+    togglePreference(key) {
+      this[key] = !this[key]
+      this.persistPreferences()
+    },
+    handleOutsidePointerDown(event) {
+      if (!this.toolsOpen) {
+        return
+      }
+      const dock = this.$refs.toolDock
+      if (dock && !dock.contains(event.target)) {
+        this.toolsOpen = false
+      }
+    },
+    handleGlobalKeydown(event) {
+      if (event.key === 'Escape' && this.toolsOpen) {
+        this.toolsOpen = false
+      }
+    },
     toggleDarkMode(event) {
       if (this.liquidActive) {
+        return
+      }
+
+      const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+      if (prefersReducedMotion) {
+        this.darkMode = !this.darkMode
+        this.persistPreferences()
         return
       }
 
@@ -168,6 +236,7 @@ export default {
 
       this.themeModeTimer = setTimeout(() => {
         this.darkMode = this.liquidTargetDark
+        this.persistPreferences()
         this.themeModeTimer = null
       }, 780)
 
@@ -176,21 +245,29 @@ export default {
         this.liquidCleanupTimer = null
       }, 1260)
     },
+    clearRouteFallbackTimer() {
+      if (this.routeLockFallbackTimer) {
+        clearTimeout(this.routeLockFallbackTimer)
+        this.routeLockFallbackTimer = null
+      }
+    },
+    unlockRoute() {
+      this.clearRouteFallbackTimer()
+      this.routeLocked = false
+    },
     handleNavClick(targetPath) {
       if (this.routeLocked || this.$route.path === targetPath) {
         return
       }
 
       this.routeLocked = true
-      this.$router.push(targetPath).finally(() => {
-        if (this.routeLockTimer) {
-          clearTimeout(this.routeLockTimer)
-        }
+      this.clearRouteFallbackTimer()
+      this.routeLockFallbackTimer = setTimeout(() => {
+        this.unlockRoute()
+      }, 500)
 
-        this.routeLockTimer = setTimeout(() => {
-          this.routeLocked = false
-          this.routeLockTimer = null
-        }, this.routeLockMs)
+      this.$router.push(targetPath).catch(() => {
+        this.unlockRoute()
       })
     },
   },
@@ -216,7 +293,7 @@ html {
 }
 
 body {
-  font-family: "LXGW WenKai", "Microsoft YaHei", sans-serif;
+  font-family: "LXGW WenKai", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   background: #070b14;
   overflow-x: hidden;
 }

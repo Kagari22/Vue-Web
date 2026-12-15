@@ -1,0 +1,18 @@
+export const RESOURCE_ITEMS = [
+  {
+    id: 'kaoyan-math2-review',
+    name: '考研数学二 · 全题型解法、公式与思路精讲手册',
+    url: '/materials/kaoyan_math2_review.html',
+    tag: '考研数学',
+    note: '高等数学 6 章 + 线性代数 5 章 + 考场高频避坑附录，KaTeX 公式排版，带章节锚点目录，适合按章查漏补缺。',
+    chips: ['高等数学', '线性代数', '公式速查', '考场避坑'],
+  },
+  {
+    id: 'cqupt-802-ds-compendium',
+    name: '重邮 802《数据结构》终极三合一复习宝典',
+    url: '/materials/802_ds_review_compendium.html',
+    tag: '考研 802',
+    note: '手册 + 交互实验室 + 292 空默写三合一：7 大模块、64 组核心考点（含 292 处高频挖空）、12 套严蔚敏 C 语言模板与 Top 20 致命避坑点。',
+    chips: ['数据结构', '交互实验室', '默写自测', '算法模板'],
+  },
+]

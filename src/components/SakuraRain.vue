@@ -1,5 +1,5 @@
 <template>
-  <div class="sakura-rain" aria-hidden="true">
+  <div v-if="enabled" class="sakura-rain" aria-hidden="true">
     <span
       v-for="petal in petals"
       :key="petal.id"
@@ -29,12 +29,38 @@ const createPetal = (index) => ({
   },
 })
 
+const getPetalCount = () => (typeof window !== 'undefined' && window.innerWidth <= 768 ? 16 : 32)
+
 export default {
   name: 'SakuraRain',
+  props: {
+    enabled: {
+      type: Boolean,
+      default: true,
+    },
+  },
   data() {
+    const count = getPetalCount()
     return {
-      petals: Array.from({ length: 32 }, (unusedValue, index) => createPetal(index)),
+      petalCount: count,
+      petals: Array.from({ length: count }, (_, index) => createPetal(index)),
     }
+  },
+  mounted() {
+    window.addEventListener('resize', this.handleResize, { passive: true })
+  },
+  beforeUnmount() {
+    window.removeEventListener('resize', this.handleResize)
+  },
+  methods: {
+    handleResize() {
+      const nextCount = getPetalCount()
+      if (nextCount === this.petalCount) {
+        return
+      }
+      this.petalCount = nextCount
+      this.petals = Array.from({ length: nextCount }, (_, index) => createPetal(index))
+    },
   },
 }
 </script>
