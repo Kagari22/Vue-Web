@@ -5,6 +5,24 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kagari's Web</title>
+    <style>
+      html,
+      body {
+        background-color: #f7efd9;
+      }
+      html.init-dark,
+      html.init-dark body {
+        background-color: #05060b;
+      }
+    </style>
+    <script>
+      try {
+        var raw = localStorage.getItem('kagari-ui-preferences')
+        if (raw && JSON.parse(raw).darkMode === true) {
+          document.documentElement.classList.add('init-dark')
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

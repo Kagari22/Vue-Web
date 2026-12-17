@@ -90,6 +90,16 @@
         </section>
       </transition>
     </div>
+
+    <transition name="update-toast">
+      <div v-if="updateAvailable" class="update-toast" role="status" aria-live="polite">
+        <span>发现新版本</span>
+        <button type="button" @click="reloadForUpdate">立即刷新</button>
+        <button class="update-toast-close" type="button" aria-label="关闭更新提示" @click="updateAvailable = false">
+          ×
+        </button>
+      </div>
+    </transition>
   </div>
 </template>
 
@@ -99,6 +109,7 @@ import SakuraRain from './components/SakuraRain.vue'
 import wallpaperLight from './assets/images/wallpaper-light.webp'
 import wallpaperDark from './assets/images/wallpaper-dark.webp'
 import { readStorage, writeStorage } from './utils/storage'
+import { applyPendingUpdate, hasPendingUpdate, onUpdateAvailable } from './utils/versionCheck'
 import './assets/home.css'
 
 const UI_PREFS_STORAGE_KEY = 'kagari-ui-preferences'
@@ -152,6 +163,8 @@ export default {
       liquidCleanupTimer: null,
       routeLocked: false,
       routeLockFallbackTimer: null,
+      updateAvailable: false,
+      unsubscribeUpdate: null,
     }
   },
   computed: {
@@ -163,11 +176,16 @@ export default {
     },
   },
   mounted() {
+    this.syncDocumentThemeClass()
     this.preloadWallpapers()
+    this.unsubscribeUpdate = onUpdateAvailable(() => {
+      this.updateAvailable = true
+    })
     document.addEventListener('pointerdown', this.handleOutsidePointerDown)
     document.addEventListener('keydown', this.handleGlobalKeydown)
   },
   beforeUnmount() {
+    this.unsubscribeUpdate?.()
     document.removeEventListener('pointerdown', this.handleOutsidePointerDown)
     document.removeEventListener('keydown', this.handleGlobalKeydown)
     this.clearRouteFallbackTimer()
@@ -186,7 +204,14 @@ export default {
         img.src = src
       })
     },
+    syncDocumentThemeClass() {
+      document.documentElement.classList.toggle('init-dark', this.darkMode)
+    },
+    reloadForUpdate() {
+      applyPendingUpdate()
+    },
     persistPreferences() {
+      this.syncDocumentThemeClass()
       writeStorage(UI_PREFS_STORAGE_KEY, {
         trailEnabled: this.trailEnabled,
         sakuraEnabled: this.sakuraEnabled,
@@ -257,6 +282,13 @@ export default {
         return
       }
 
+      // 已有待更新版本时，借用户切页的时机顺便整页加载到最新版
+      if (hasPendingUpdate()) {
+        const targetItem = this.navItems.find((item) => item.path === targetPath)
+        applyPendingUpdate(targetItem?.href)
+        return
+      }
+
       this.routeLocked = true
       this.clearRouteFallbackTimer()
       this.routeLockFallbackTimer = setTimeout(() => {
@@ -291,7 +323,7 @@ html {
 
 body {
   font-family: "LXGW WenKai", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  background: #070b14;
+  background: #f7efd9;
   overflow-x: hidden;
 }
 </style>

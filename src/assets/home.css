@@ -1,6 +1,6 @@
 .page-shell {
   min-height: 100vh;
-  background: #070b14;
+  background: #f7efd9;
   color: #ffffff;
   transition: background 0.25s ease, color 0.25s ease;
 }
@@ -96,7 +96,7 @@
   position: relative;
   min-height: 100vh;
   overflow: hidden;
-  background: #070b14;
+  background: #f7efd9;
   transition: background 0.25s ease;
 }
 
@@ -568,6 +568,69 @@
 .tool-panel-leave-to {
   opacity: 0;
   transform: translateX(-16px) scale(0.96);
+}
+
+.update-toast {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1250;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.28);
+  color: #f8fafc;
+  font-size: 14px;
+}
+
+.update-toast button {
+  border: 1px solid rgba(196, 181, 253, 0.65);
+  border-radius: 999px;
+  padding: 4px 12px;
+  background: rgba(167, 139, 250, 0.28);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.update-toast button:hover {
+  background: rgba(167, 139, 250, 0.44);
+  border-color: rgba(221, 214, 254, 0.9);
+}
+
+.update-toast .update-toast-close {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+  color: rgba(248, 250, 252, 0.72);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.update-toast .update-toast-close:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+.update-toast-enter-active,
+.update-toast-leave-active {
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.update-toast-enter-from,
+.update-toast-leave-to {
+  opacity: 0;
+  transform: translateY(12px);
 }
 
 /* 深色模式 */

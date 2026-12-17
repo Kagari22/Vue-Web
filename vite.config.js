@@ -3,16 +3,54 @@ import vue from '@vitejs/plugin-vue'
 
 const buildVersion = Date.now().toString(36)
 
-function buildVersionPlugin() {
+function buildEnhancementsPlugin() {
+  let resolvedBase = '/'
+
   return {
-    name: 'kagari-build-version',
+    name: 'kagari-build-enhancements',
     apply: 'build',
+    configResolved(config) {
+      resolvedBase = config.base || '/'
+    },
     generateBundle() {
       this.emitFile({
         type: 'asset',
         fileName: 'version.json',
         source: JSON.stringify({ version: buildVersion }),
       })
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const bundle = ctx.bundle
+        if (!bundle) {
+          return html
+        }
+
+        const lightWallpaperAsset = Object.keys(bundle).find((fileName) =>
+          /assets\/wallpaper-light-.*\.webp$/.test(fileName)
+        )
+        if (!lightWallpaperAsset) {
+          return html
+        }
+
+        const href = `${resolvedBase}${lightWallpaperAsset.replace(/^\//, '')}`
+        return {
+          html,
+          tags: [
+            {
+              tag: 'link',
+              attrs: {
+                rel: 'preload',
+                as: 'image',
+                href,
+                fetchpriority: 'high',
+              },
+              injectTo: 'head',
+            },
+          ],
+        }
+      },
     },
   }
 }
@@ -26,5 +64,5 @@ export default defineConfig({
   define: {
     __APP_BUILD_VERSION__: JSON.stringify(buildVersion),
   },
-  plugins: [vue(), buildVersionPlugin()],
+  plugins: [vue(), buildEnhancementsPlugin()],
 })
