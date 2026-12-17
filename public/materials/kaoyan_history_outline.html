@@ -1,0 +1,3415 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中国近现代史纲要 · 考研政治交互式图推复习系统</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 中文衬线与无衬线搭配 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F4',
+            paperWarm: '#F4EFE6',
+            paperBorder: '#E5DFD3',
+            ink: '#1E293B',
+            cinnabar: '#B91C1C',
+          },
+          fontFamily: {
+            serif: ['"Noto Serif SC"', '"Songti SC"', '"STSong"', '"SimSun"', 'serif'],
+            sans: ['"Noto Sans SC"', '"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 米白宣纸感浅格纹背景，呼应手绘复习图谱风格 */
+    body {
+      background-color: #FAF8F4;
+      background-image:
+        linear-gradient(to right, rgba(160, 145, 122, 0.13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(160, 145, 122, 0.13) 1px, transparent 1px);
+      background-size: 24px 24px;
+      color: #1E293B;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 背诵遮罩纸条效果 */
+    .recite-mask {
+      position: relative;
+      cursor: pointer;
+      border-radius: 0.375rem;
+      transition: all 0.22s ease;
+    }
+    .recite-mask.is-masked {
+      color: transparent !important;
+      user-select: none;
+      background: repeating-linear-gradient(
+        -45deg,
+        #EFE9DD,
+        #EFE9DD 6px,
+        #E6DEC9 6px,
+        #E6DEC9 12px
+      );
+      border: 1px dashed #C7B9A2;
+    }
+    .recite-mask.is-masked * {
+      color: transparent !important;
+      visibility: hidden;
+    }
+    .recite-mask.is-masked::after {
+      content: '点击或悬停揭晓';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #7C6A52;
+      letter-spacing: 0.05em;
+      pointer-events: none;
+    }
+    .recite-mask.is-masked.mask-compact::after {
+      content: '点击揭晓';
+      font-size: 0.7rem;
+    }
+    @media (hover: hover) {
+      .recite-mask.is-masked:hover {
+        color: inherit !important;
+        background: #FFFDF9;
+        border-color: #D6C7AE;
+      }
+      .recite-mask.is-masked:hover * {
+        color: inherit !important;
+        visibility: visible;
+      }
+      .recite-mask.is-masked:hover::after {
+        opacity: 0;
+      }
+    }
+
+    /* 3D 翻转记忆闪卡 */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* 细腻滚动条 */
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 134, 112, 0.35);
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 134, 112, 0.55);
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col">
+
+  <!-- ==================== 顶部总控栏 ==================== -->
+  <header class="bg-[#FCFBF7]/95 backdrop-blur-md border-b border-[#E5DFD3] shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-3.5">
+
+      <!-- 第一行：标题、朱砂印章、主线徽章与进度条 -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <!-- 朱砂印章徽记 -->
+          <div class="shrink-0 w-11 h-11 rounded-lg bg-[#B91C1C] text-[#FAF8F4] flex flex-col items-center justify-center font-serif font-bold leading-none shadow-sm border border-[#991B1B] select-none" aria-hidden="true">
+            <span class="text-sm tracking-widest">史纲</span>
+            <span class="text-[9px] tracking-wider opacity-90 mt-0.5">图推</span>
+          </div>
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-serif text-xl sm:text-2xl font-bold text-[#1E293B] tracking-tight">
+                中国近现代史纲要 · 交互式图推复习
+              </h1>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                考研政治专题
+              </span>
+            </div>
+            <!-- 核心主线徽章 -->
+            <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F4EFE6] text-[#7C2D12] border border-[#E5DFD3] font-medium">
+                <svg class="w-3.5 h-3.5 text-[#B91C1C] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                核心主线：民族独立、人民解放 <span class="text-[#B91C1C] font-bold">→</span> 国家富强、人民幸福
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 学习进度卡片 -->
+        <div class="bg-[#FAF8F4] border border-[#E5DFD3] rounded-xl px-4 py-2.5 min-w-[260px] lg:min-w-[300px] shadow-xs">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="font-semibold text-[#334155] flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-[#B91C1C]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              总掌握进度
+            </span>
+            <div class="flex items-center gap-2">
+              <span id="progress-text" class="font-bold text-[#B91C1C] tabular-nums">已掌握 0 / 121</span>
+              <button id="btn-reset-progress" type="button" class="text-[11px] text-[#64748B] hover:text-[#B91C1C] underline decoration-dotted underline-offset-2 transition-colors px-1 py-0.5 rounded">
+                重置
+              </button>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-[#E8E2D5] rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-[#B91C1C] to-[#DC2626] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="progress-subtext" class="flex items-center justify-between text-[11px] text-[#64748B] mt-1 tabular-nums">
+            <span>时间轴事件 0 / 79</span>
+            <span>重要会议 0 / 42</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第二行：核心方法论提示条 + 全图总钥匙展开按钮 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-[#F4EFE6]/90 border border-[#E5DFD3] rounded-xl px-3.5 py-2">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-[#334155]">
+          <span class="font-serif font-bold text-[#B91C1C] mr-1">图推心法</span>
+          <span class="px-2 py-0.5 rounded bg-white/80 border border-[#E5DFD3] font-medium">沿年份找事件</span>
+          <span class="text-[#B91C1C] font-bold">→</span>
+          <span class="px-2 py-0.5 rounded bg-white/80 border border-[#E5DFD3] font-medium">沿事件找阶段</span>
+          <span class="text-[#B91C1C] font-bold">→</span>
+          <span class="px-2 py-0.5 rounded bg-white/80 border border-[#E5DFD3] font-medium">沿阶段推历史结论</span>
+        </div>
+        <button id="btn-toggle-masterkey" type="button" aria-expanded="false" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-[#FEF2F2] text-[#B91C1C] border border-[#E5DFD3] hover:border-[#FCA5A5] transition-all shrink-0 shadow-2xs">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
+          <span>全图总钥匙</span>
+          <svg id="masterkey-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+      </div>
+
+      <!-- 可折叠的「全图总钥匙」卡片 -->
+      <div id="masterkey-panel" class="hidden overflow-hidden transition-all">
+        <div class="bg-white/95 border border-[#E2D6C3] rounded-xl p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-[#EFE9DD]">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-4 rounded-full bg-[#B91C1C]"></span>
+              <h2 class="font-serif font-bold text-base text-[#1E293B]">全图总钥匙 · 史纲底层逻辑框架</h2>
+            </div>
+            <span class="text-xs text-[#64748B]">抓纲举目 · 统摄全篇</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="rounded-lg bg-[#FAF8F4] border border-[#E5DFD3] p-3">
+              <div class="text-xs font-bold text-[#9A5B32] mb-1 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-[#FDF6F0] border border-[#E7CBB6] flex items-center justify-center text-[11px]">壹</span>
+                基本国情
+              </div>
+              <p class="text-sm font-semibold text-[#1E293B] leading-relaxed">半殖民地半封建社会</p>
+              <p class="text-xs text-[#64748B] mt-1">1840开始沦为、1901完全陷入；是认清近代中国一切革命问题的基本依据</p>
+            </div>
+            <div class="rounded-lg bg-[#FAF8F4] border border-[#E5DFD3] p-3">
+              <div class="text-xs font-bold text-[#9F1239] mb-1 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-[#FFF1F2] border border-[#FECDD3] flex items-center justify-center text-[11px]">贰</span>
+                主要矛盾
+              </div>
+              <p class="text-sm font-semibold text-[#1E293B] leading-relaxed">帝国主义和中华民族<br/>封建主义和人民大众</p>
+              <p class="text-xs text-[#64748B] mt-1">前者是最主要矛盾；新中国建立后转化为社会主义社会主要矛盾</p>
+            </div>
+            <div class="rounded-lg bg-[#FAF8F4] border border-[#E5DFD3] p-3">
+              <div class="text-xs font-bold text-[#B91C1C] mb-1 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[11px]">叁</span>
+                两大历史任务
+              </div>
+              <p class="text-sm font-semibold text-[#1E293B] leading-relaxed">先争取民族独立、人民解放，再实现国家富强、人民幸福</p>
+              <p class="text-xs text-[#64748B] mt-1">前者是后者的必要前提，后者是前者的必然要求与最终目的</p>
+            </div>
+            <div class="rounded-lg bg-[#FAF8F4] border border-[#E5DFD3] p-3">
+              <div class="text-xs font-bold text-[#1D4ED8] mb-1 flex items-center gap-1.5">
+                <span class="w-5 h-5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center text-[11px]">肆</span>
+                四个选择
+              </div>
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                <span class="px-2 py-0.5 rounded bg-white border border-[#DBEAFE] text-xs font-semibold text-[#1E3A8A]">马克思主义</span>
+                <span class="px-2 py-0.5 rounded bg-white border border-[#FECACA] text-xs font-semibold text-[#991B1B]">中国共产党</span>
+                <span class="px-2 py-0.5 rounded bg-white border border-[#BBF7D0] text-xs font-semibold text-[#166534]">社会主义道路</span>
+                <span class="px-2 py-0.5 rounded bg-white border border-[#DDD6FE] text-xs font-semibold text-[#5B21B6]">改革开放</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主导航标签页 -->
+      <nav aria-label="主功能导航" class="grid grid-cols-2 md:grid-cols-4 gap-2 pt-1">
+        <button data-tab="timeline" type="button" class="nav-tab flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="truncate">全景时间轴与图谱</span>
+        </button>
+        <button data-tab="meetings" type="button" class="nav-tab flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/></svg>
+          <span class="truncate">重要会议全览 (42)</span>
+        </button>
+        <button data-tab="chains" type="button" class="nav-tab flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          <span class="truncate">横向防混 · 政策链</span>
+        </button>
+        <button data-tab="practice" type="button" class="nav-tab flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          <span class="truncate">图推自测与闪卡</span>
+          <span id="nav-wrong-badge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] font-bold">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== 主内容区域 ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
+
+    <!-- ========== 标签页 1：全景时间轴与阶段图谱 ========== -->
+    <section id="tab-timeline" class="tab-section space-y-4">
+      <!-- 控制条：搜索 + 背诵遮罩开关 -->
+      <div class="bg-white/90 backdrop-blur-sm border border-[#E5DFD3] rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- 即时搜索框 -->
+          <div class="relative flex-1 max-w-xl">
+            <svg class="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input id="timeline-search" type="text" placeholder="搜索年份（如 1935、1978）、事件、会议或关键词..." class="w-full pl-10 pr-9 py-2 rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] text-sm text-[#1E293B] placeholder-[#94A3B8] focus:outline-none focus:border-[#B91C1C] focus:bg-white transition-all" />
+            <button id="timeline-search-clear" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#475569] p-1" aria-label="清除搜索">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- 背诵遮罩开关 & 计数 -->
+          <div class="flex flex-wrap items-center justify-between md:justify-end gap-3">
+            <span id="timeline-match-count" class="text-xs text-[#64748B] tabular-nums">共 79 个关键节点</span>
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none px-3 py-1.5 rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] hover:border-[#D6C7AE] transition-colors">
+              <span class="text-xs font-semibold text-[#334155]">背诵遮罩模式</span>
+              <input id="toggle-recite-mode" type="checkbox" class="sr-only peer" />
+              <div class="relative w-9 h-5 bg-[#CBD5E1] rounded-full peer peer-checked:bg-[#B91C1C] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 10个历史阶段胶囊筛选栏 -->
+        <div id="stage-filter-pills" class="flex flex-wrap gap-1.5 pt-1">
+          <!-- 动态生成 -->
+        </div>
+      </div>
+
+      <!-- 主体双栏布局：左侧时间轴 + 右侧固定粘性面板 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- 左侧：时间轴列表 -->
+        <div id="timeline-list" class="lg:col-span-7 space-y-5">
+          <!-- 动态渲染 10 大阶段时间轴 -->
+        </div>
+
+        <!-- 右侧：固定粘性详情与阶段结论面板 (桌面端 Sticky，移动端内联展示) -->
+        <aside id="timeline-inspector-wrapper" class="lg:col-span-5 lg:sticky lg:top-5 space-y-4">
+          <div id="timeline-inspector" class="space-y-4">
+            <!-- 动态渲染阶段核心结论卡片 + 选中事件/会议详情 -->
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ========== 标签页 2：重要会议全览（42个核心会议） ========== -->
+    <section id="tab-meetings" class="tab-section hidden space-y-4">
+      <div class="bg-white/90 backdrop-blur-sm border border-[#E5DFD3] rounded-2xl p-4 shadow-xs space-y-3.5">
+        <!-- 专题分类筛选 + 搜索 -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div id="meeting-category-pills" class="flex flex-wrap gap-1.5">
+            <!-- 动态渲染分类胶囊 -->
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="relative flex-1 sm:w-56">
+              <svg class="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="meeting-search" type="text" placeholder="搜索会议名、年份、内容..." class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] text-xs sm:text-sm focus:outline-none focus:border-[#B91C1C] focus:bg-white" />
+            </div>
+            <select id="meeting-mastery-filter" class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] text-xs sm:text-sm text-[#334155] focus:outline-none focus:border-[#B91C1C]">
+              <option value="all">全部状态</option>
+              <option value="unmastered">仅未掌握</option>
+              <option value="mastered">仅已掌握</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 考前挖空模式切换栏 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-[#EFE9DD]">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-[#475569] flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 text-[#B91C1C]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              考前挖空模式：
+            </span>
+            <div id="blank-mode-group" class="inline-flex flex-wrap gap-1.5">
+              <button data-blank="none" type="button" class="blank-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all">正常浏览</button>
+              <button data-blank="year" type="button" class="blank-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all">隐藏年份</button>
+              <button data-blank="decision" type="button" class="blank-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all">隐藏提出与决定</button>
+              <button data-blank="meaning" type="button" class="blank-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all">隐藏定位与意义</button>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-reset-blanks" type="button" class="hidden text-xs font-medium text-[#B91C1C] hover:bg-[#FEF2F2] px-2.5 py-1 rounded-lg border border-[#FECACA] transition-colors">
+              重新全部遮罩
+            </button>
+            <span id="meeting-count-label" class="text-xs text-[#64748B] tabular-nums">显示 42 / 42 项</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 会议卡片网格 -->
+      <div id="meetings-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 动态渲染 42 个重要会议 -->
+      </div>
+    </section>
+
+    <!-- ========== 标签页 3：横向防混 · 专题政策链 ========== -->
+    <section id="tab-chains" class="tab-section hidden space-y-5">
+      <div class="bg-white/90 backdrop-blur-sm border border-[#E5DFD3] rounded-2xl px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div>
+          <h2 class="font-serif font-bold text-lg text-[#1E293B]">横向防混 · 九大高频专题政策链</h2>
+          <p class="text-xs text-[#64748B] mt-0.5">打通跨时期必考易混点：土地政策、统一战线、标志节点、条约救亡、理论党章、三个历史决议、毛泽东经典著作、主要矛盾转化与思想论战</p>
+        </div>
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none px-3 py-1.5 rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] hover:border-[#D6C7AE] shrink-0">
+          <span class="text-xs font-semibold text-[#334155]">关键考点遮罩自查</span>
+          <input id="toggle-chain-mask" type="checkbox" class="sr-only peer" />
+          <div class="relative w-9 h-5 bg-[#CBD5E1] rounded-full peer peer-checked:bg-[#B91C1C] transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+        </label>
+      </div>
+
+      <!-- 9 大专题政策链容器 -->
+      <div id="chains-container" class="space-y-5">
+        <!-- 动态渲染 -->
+      </div>
+    </section>
+
+    <!-- ========== 标签页 4：图推自测与闪卡刷题 ========== -->
+    <section id="tab-practice" class="tab-section hidden space-y-5">
+      <!-- 练习模式切换栏 -->
+      <div class="bg-white/90 backdrop-blur-sm border border-[#E5DFD3] rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div class="inline-flex bg-[#F4EFE6] p-1 rounded-xl border border-[#E5DFD3] self-start">
+          <button id="mode-quiz-btn" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            智能选择题刷题
+          </button>
+          <button id="mode-flashcard-btn" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+            3D 翻转记忆闪卡
+          </button>
+        </div>
+        <div class="flex items-center gap-3 text-xs text-[#64748B]">
+          <span id="practice-wrongbook-status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA] font-medium">
+            错题本：0 题
+          </span>
+          <button id="btn-clear-wrongbook" type="button" class="hidden text-xs text-[#64748B] hover:text-[#B91C1C] underline decoration-dotted">
+            清空错题本
+          </button>
+        </div>
+      </div>
+
+      <!-- 子视图 A：智能选择题刷题 -->
+      <div id="view-quiz" class="space-y-4">
+        <!-- 题型配置与状态栏 -->
+        <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-4 shadow-xs space-y-3.5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5" id="quiz-type-pills">
+              <button data-qtype="mixed" type="button" class="qtype-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">综合随机</button>
+              <button data-qtype="meeting" type="button" class="qtype-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">看会议选内容/意义</button>
+              <button data-qtype="stage" type="button" class="qtype-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">看事件判历史阶段</button>
+              <button data-qtype="chain" type="button" class="qtype-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">横向防混专题</button>
+              <button data-qtype="wrongbook" type="button" class="qtype-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">专练错题本</button>
+            </div>
+            <button id="btn-restart-quiz" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white transition-colors shrink-0 shadow-xs">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              换一组新题 (10题)
+            </button>
+          </div>
+
+          <!-- 刷题实时统计 -->
+          <div class="grid grid-cols-3 gap-2.5 pt-2.5 border-t border-[#EFE9DD] text-center">
+            <div class="rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] py-2 px-3">
+              <div class="text-[11px] text-[#64748B]">当前进度</div>
+              <div id="quiz-stat-progress" class="font-serif font-bold text-base sm:text-lg text-[#1E293B] tabular-nums">1 / 10</div>
+            </div>
+            <div class="rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] py-2 px-3">
+              <div class="text-[11px] text-[#64748B]">本组正确率</div>
+              <div id="quiz-stat-accuracy" class="font-serif font-bold text-base sm:text-lg text-[#166534] tabular-nums">0%</div>
+            </div>
+            <div class="rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] py-2 px-3">
+              <div class="text-[11px] text-[#64748B]">当前连击</div>
+              <div id="quiz-stat-streak" class="font-serif font-bold text-base sm:text-lg text-[#B91C1C] tabular-nums">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 题目展示卡片 -->
+        <div id="quiz-stage" class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-5 sm:p-7 shadow-sm">
+          <!-- 动态渲染当前题或结算页 -->
+        </div>
+      </div>
+
+      <!-- 子视图 B：3D 翻转记忆闪卡 -->
+      <div id="view-flashcard" class="hidden space-y-4">
+        <!-- 闪卡筛选与工具栏 -->
+        <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="fc-source-pills">
+            <button data-fcsource="all" type="button" class="fc-src-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">全部知识点 (121)</button>
+            <button data-fcsource="meetings" type="button" class="fc-src-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">42个重要会议</button>
+            <button data-fcsource="events" type="button" class="fc-src-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">79个时间轴事件</button>
+            <button data-fcsource="unmastered" type="button" class="fc-src-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all">仅看未掌握</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-fc-shuffle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#FAF8F4] hover:bg-[#F4EFE6] text-[#334155] border border-[#E5DFD3] transition-colors">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h4l3 7m0 0l3 7h4m-7-7l3-7h4M4 20h4l3-7"/></svg>
+              乱序洗牌
+            </button>
+            <span id="fc-counter" class="text-xs font-bold text-[#64748B] tabular-nums px-2">1 / 121</span>
+          </div>
+        </div>
+
+        <!-- 3D 闪卡主舞台 -->
+        <div class="max-w-2xl mx-auto space-y-4">
+          <div id="fc-container" class="perspective-1000 w-full cursor-pointer select-none">
+            <!-- 动态渲染 3D 翻转卡片 -->
+          </div>
+
+          <!-- 底部操作按钮 -->
+          <div id="fc-controls" class="flex flex-wrap items-center justify-between gap-3">
+            <button id="btn-fc-prev" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-[#FAF8F4] text-[#334155] border border-[#E5DFD3] transition-all">
+              ← 上一张
+            </button>
+            <div class="flex items-center gap-2.5">
+              <button id="btn-fc-again" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#FFF7ED] hover:bg-[#FFEDD5] text-[#C2410C] border border-[#FDBA74] transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9"/></svg>
+                再看一遍
+              </button>
+              <button id="btn-fc-known" type="button" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#166534] hover:bg-[#14532D] text-white shadow-xs transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                记住了
+              </button>
+            </div>
+            <button id="btn-fc-next" type="button" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white hover:bg-[#FAF8F4] text-[#334155] border border-[#E5DFD3] transition-all">
+              下一张 →
+            </button>
+          </div>
+          <p class="text-center text-[11px] text-[#94A3B8]">提示：点击卡片翻转，桌面端支持空格键翻转、左右方向键切换</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 移动端详情抽屉 (仅小屏点击事件/会议时弹出) ==================== -->
+  <div id="mobile-drawer-overlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-40 hidden lg:hidden flex items-end justify-center">
+    <div id="mobile-drawer-sheet" class="w-full max-h-[82vh] bg-[#FAF8F4] rounded-t-2xl border-t border-[#E5DFD3] shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 bg-white border-b border-[#E5DFD3]">
+        <span class="font-serif font-bold text-sm text-[#1E293B]">节点详情与阶段结论</span>
+        <button id="btn-close-mobile-drawer" type="button" class="p-1.5 rounded-lg text-[#64748B] hover:bg-[#F4EFE6]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="mobile-drawer-content" class="p-4 overflow-y-auto thin-scroll space-y-4">
+        <!-- 动态填充 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 自定义确认弹窗 (替代 confirm/alert) ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white border border-[#E5DFD3] rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-9 h-9 rounded-full bg-[#FEF2F2] text-[#B91C1C] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="font-serif font-bold text-base text-[#1E293B]">确认操作</h3>
+          <p id="confirm-desc" class="text-xs text-[#64748B] mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="confirm-cancel" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-[#475569] bg-[#F4EFE6] hover:bg-[#E8E2D5] transition-colors">取消</button>
+        <button id="confirm-ok" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-[#B91C1C] hover:bg-[#991B1B] transition-colors">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 轻量提示条 (Toast) ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+    <div id="toast-inner" class="px-4 py-2 rounded-full bg-[#1E293B] text-[#FAF8F4] text-xs font-medium shadow-lg border border-slate-700"></div>
+  </div>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 text-center text-xs text-[#94A3B8] border-t border-[#E5DFD3]/70 mt-6">
+    中国近现代史纲要 · 考研政治图推复习系统 · 进度与错题本已自动保存在本地浏览器
+  </footer>
+
+  <!-- ==================== 完整数据与交互脚本 ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * 一、核心数据层：10大历史阶段 + 79个时间轴事件 + 42个重要会议 + 9大专题链
+       * ===================================================================== */
+
+      const STAGES = [
+        {
+          id: 'st_1',
+          order: 1,
+          name: '近代前夜与早期探索',
+          shortName: '早期探索',
+          span: '1840—1912',
+          color: '#9A5B32',      // 赭石
+          bg: '#FDF6F0',
+          border: '#E7CBB6',
+          badgeText: '#7C4320',
+          conclusionTitle: '近代救亡方案的历史检验',
+          conclusions: [
+            '资本—帝国主义侵略是近代中国贫穷落后的总根源；半殖民地半封建社会是认清一切革命问题的基本依据。',
+            '太平天国、洋务运动、戊戌维新、辛亥革命相继探索救国道路：维新派与守旧派论战是近代第一次思想解放潮流，辛亥革命推翻君主专制并颁布《中华民国临时约法》。',
+            '失败主因：农民阶级和地主阶级有阶级局限，资产阶级软弱妥协，缺乏彻底反帝反封建纲领、广泛群众基础和坚强革命政党，均未能改变半殖民地半封建社会性质。'
+          ]
+        },
+        {
+          id: 'st_2',
+          order: 2,
+          name: '觉醒与建党时期',
+          shortName: '觉醒建党',
+          span: '1915—1923',
+          color: '#B45309',      // 琥珀
+          bg: '#FFFBEB',
+          border: '#FDE68A',
+          badgeText: '#92400E',
+          conclusionTitle: '思想觉醒与建党开天辟地',
+          conclusions: [
+            '新文化运动高举“民主”“科学”大旗；十月革命后李大钊率先举起马克思主义旗帜。',
+            '五四运动中工人阶级首次以独立政治力量登上历史舞台，促进马克思主义同中国工人运动相结合，标志新民主主义革命开端。',
+            '中共一大宣告党成立（开天辟地的大事变）；中共二大首次明确反帝反封建民主革命纲领；中共三大决定建立国共合作统一战线。'
+          ]
+        },
+        {
+          id: 'st_3',
+          order: 3,
+          name: '大革命时期',
+          shortName: '大革命',
+          span: '1924—1927',
+          color: '#C2410C',      // 丹红
+          bg: '#FFF7ED',
+          border: '#FDBA74',
+          badgeText: '#9A3412',
+          conclusionTitle: '国共合作高潮与失败教训',
+          conclusions: [
+            '国民党一大确立联俄、联共、扶助农工三大政策，标志第一次国共合作和国民革命联合战线正式形成。',
+            '中共四大首次明确无产阶级在民主革命中的领导权和工农联盟问题；北伐基本摧毁北洋军阀主力。',
+            '大革命失败客观上是反革命力量过于强大，主观上是陈独秀右倾机会主义放弃领导权；深刻教训促使党认识到掌握革命领导权、武装力量和农民同盟军的极端重要性。'
+          ]
+        },
+        {
+          id: 'st_4',
+          order: 4,
+          name: '土地革命战争时期',
+          shortName: '土地革命',
+          span: '1927—1937',
+          color: '#9F1239',      // 绛红
+          bg: '#FFF1F2',
+          border: '#FECDD3',
+          badgeText: '#881337',
+          conclusionTitle: '革命新道路：从城市转向农村',
+          conclusions: [
+            '1927年南昌起义打响武装反抗第一枪；八七会议确定土地革命和武装反抗总方针；秋收起义、三湾改编（支部建在连上）后创建井冈山根据地；1929年古田会议确立思想建党、政治建军原则。',
+            '《星星之火，可以燎原》标志农村包围城市、武装夺取政权道路理论初步形成：土地革命是基本内容，武装斗争是主要形式，根据地是战略依托。',
+            '1931年九一八事变是中国人民抗日战争起点与世界反法西斯战争序幕；1935年遵义会议是生死攸关转折，开始确立以毛泽东为主要代表的马克思主义正确路线在党中央的领导地位。',
+            '瓦窑堡会议提出抗日民族统一战线；1936年西安事变和平解决成为时局转换枢纽，十年内战基本结束。'
+          ]
+        },
+        {
+          id: 'st_5',
+          order: 5,
+          name: '全面抗战时期',
+          shortName: '全面抗战',
+          span: '1937—1945',
+          color: '#991B1B',      // 赤铜红
+          bg: '#FEF2F2',
+          border: '#FECACA',
+          badgeText: '#7F1D1D',
+          conclusionTitle: '抗战制胜逻辑与理论成熟',
+          conclusions: [
+            '1937年七七事变标志全民族抗战开始，洛川会议制定全面抗战路线，9月抗日民族统一战线正式形成；平型关大捷是全民族抗战以来首个重大胜利。',
+            '《论持久战》科学预见战略防御—战略相持—战略反攻三阶段；相持阶段敌后战场逐步成为主战场；根据地实行三三制、减租减息与大生产。',
+            '1938年六届六中全会提出“马克思主义中国化”；《〈共产党人〉发刊词》提出“三大法宝”，《新民主主义论》标志毛泽东思想成熟；延安整风最主要任务是反对主观主义。',
+            '1945年六届七中全会通过第一个历史决议，中共七大将毛泽东思想写入党章并概括“三大作风”；中国共产党发挥中流砥柱作用，抗战是近代反外敌入侵第一次完全胜利。'
+          ]
+        },
+        {
+          id: 'st_6',
+          order: 6,
+          name: '解放战争时期',
+          shortName: '解放战争',
+          span: '1945—1949',
+          color: '#B91C1C',      // 朱砂红
+          bg: '#FEF2F2',
+          border: '#FCA5A5',
+          badgeText: '#991B1B',
+          conclusionTitle: '争取和平民主与新中国诞生',
+          conclusions: [
+            '1945年重庆谈判与1946年旧政协争和平民主；1946年6月全面内战爆发；1947年战略进攻、《中国土地法大纲》（耕者有其田）、十二月会议提出三大经济纲领及国统区“第二条战线”。',
+            '1948年《在晋绥干部会议上的讲话》完整表述新民主主义革命总路线：无产阶级领导的、人民大众的、反帝反封建反官僚资本主义的革命；三大战役基本摧毁国民党主力。',
+            '1949年七届二中全会工作重心由乡村转向城市并提出“两个务必”；渡江战役解放南京终结国民党22年统治；政协一届通过起临时宪法作用的《共同纲领》；新中国成立标志新民主主义革命基本胜利。'
+          ]
+        },
+        {
+          id: 'st_7',
+          order: 7,
+          name: '社会主义革命时期',
+          shortName: '社会主义革命',
+          span: '1949—1956',
+          color: '#166534',      // 松绿
+          bg: '#F0FDF4',
+          border: '#BBF7D0',
+          badgeText: '#14532D',
+          conclusionTitle: '从新民主主义到社会主义过渡',
+          conclusions: [
+            '1950—1952年完成新解放区土改（《土地改革法》实行保存富农经济政策）、抗美援朝（1950—1953）、“三反”“五反”和国民经济恢复。',
+            '1953年提出过渡时期总路线“一化三改”并实施一五计划；1954年第一届全国人大通过首部社会主义类型宪法，确立人民代表大会制度。',
+            '资本主义工商业实行国家资本主义与和平赎买；1956年三大改造基本完成，标志社会主义基本制度在我国确立，进入社会主义初级阶段。'
+          ]
+        },
+        {
+          id: 'st_8',
+          order: 8,
+          name: '社会主义建设探索时期',
+          shortName: '建设探索',
+          span: '1956—1976',
+          color: '#0F766E',      // 青黛
+          bg: '#F0FDFA',
+          border: '#99F6E4',
+          badgeText: '#115E59',
+          conclusionTitle: '建设探索：成就、曲折与经验',
+          conclusions: [
+            '1956年《论十大关系》和中共八大是探索适合中国国情社会主义建设道路的良好开端；1957年《关于正确处理人民内部矛盾的问题》提出社会主义两类矛盾学说。',
+            '“大跃进”、人民公社化和“文化大革命”造成严重曲折；1961年八届九中全会正式决定“调整、巩固、充实、提高”八字方针，1962年七千人大会初步总结教训。',
+            '建成独立、较完整的工业体系和国民经济体系，取得“两弹一星”等成果，1971年恢复联合国合法席位，国际地位显著提升。',
+            '科学评价：不能因曲折否定成就，也不能因成就淡化错误；为改革开放提供根本政治前提、制度基础、物质条件和宝贵经验。'
+          ]
+        },
+        {
+          id: 'st_9',
+          order: 9,
+          name: '改革开放新时期',
+          shortName: '改革开放',
+          span: '1978—2012',
+          color: '#1D4ED8',      // 靛蓝
+          bg: '#EFF6FF',
+          border: '#BFDBFE',
+          badgeText: '#1E40AF',
+          conclusionTitle: '改革开放理论与实践线',
+          conclusions: [
+            '1978年真理标准问题大讨论是思想先导；十一届三中全会思想路线拨乱反正，工作中心转向经济建设，作出改革开放决策；1981年十一届六中全会通过第二个历史决议，指导思想拨乱反正胜利完成。',
+            '家庭联产承包责任制 → 1980四大经济特区 → 1984十二届三中全会提出“有计划的商品经济”改革转向城市 → 1992南方谈话与十四大确立市场经济体制目标 → 2001加入WTO。',
+            '理论接力与写入党章：十二大中国特色社会主义主题 → 十三大初级阶段基本路线 → 十五大邓小平理论写入党章 → 十六大“三个代表”写入党章 → 十六届三中全会提出、十七大写入党章并深入阐述科学发展观。',
+            '改革是社会主义制度的自我完善和发展，是决定当代中国命运的关键一招。'
+          ]
+        },
+        {
+          id: 'st_10',
+          order: 10,
+          name: '中国特色社会主义新时代',
+          shortName: '新时代',
+          span: '2012—至今',
+          color: '#6D28D9',      // 紫棠
+          bg: '#F5F3FF',
+          border: '#DDD6FE',
+          badgeText: '#5B21B6',
+          conclusionTitle: '新时代历史方位与复兴伟业',
+          conclusions: [
+            '十八大将科学发展观确立为党的指导思想，形成“五位一体”总体布局，提出全面建成小康社会；十八届三中、四中、五中全会分别部署全面深化改革、全面依法治国和提出新发展理念。',
+            '十九大作出中国特色社会主义进入新时代与社会主要矛盾转化论断，将习近平新时代中国特色社会主义思想写入党章，提出“两步走”战略安排。',
+            '2021年建党百年宣布全面建成小康社会，十九届六中全会通过第三个历史决议，总结百年成就和“十个坚持”，确立“两个确立”。',
+            '二十大明确以中国式现代化全面推进强国建设、民族复兴的中心任务；二十届三中全会部署进一步全面深化改革，二十届四中全会审议通过“十五五”规划建议。'
+          ]
+        }
+      ];
+
+      /* 42个核心重要会议完整数据（严格按时间排序，保留原有 mt_1..mt_32 ID 兼容本地进度） */
+      const MEETINGS = [
+        // 建党与大革命 (5)
+        {
+          id: 'mt_1', year: '1921', name: '中共一大', category: '建党与大革命', stageId: 'st_2',
+          decision: '确定党的名称为中国共产党、通过第一个纲领和决议，明确中心任务是领导工人运动，选举中央局。',
+          meaning: '宣告中国共产党正式成立，这是开天辟地的大事变，中国革命面貌焕然一新。'
+        },
+        {
+          id: 'mt_2', year: '1922', name: '中共二大', category: '建党与大革命', stageId: 'st_2',
+          decision: '制定党的最高纲领和最低纲领，在中国近代史上首次明确提出反帝反封建的民主革命纲领。',
+          meaning: '正确分析了近代中国半殖民地半封建社会性质及革命性质、对象与动力。'
+        },
+        {
+          id: 'mt_3', year: '1923', name: '中共三大', category: '建党与大革命', stageId: 'st_2',
+          decision: '正式决定共产党员以个人身份加入国民党（党内合作），建立革命统一战线，同时保持党的独立性。',
+          meaning: '为第一次国共合作作出了正式的组织准备和策略决定。'
+        },
+        {
+          id: 'mt_4', year: '1924', name: '国民党一大', category: '建党与大革命', stageId: 'st_3',
+          decision: '重新解释三民主义，事实上确立联俄、联共、扶助农工三大政策，确认共产党员可以个人身份加入国民党。',
+          meaning: '标志着第一次国共合作和国民革命联合战线正式形成，掀起国民革命高潮。'
+        },
+        {
+          id: 'mt_33', year: '1925', name: '中共四大', category: '建党与大革命', stageId: 'st_3',
+          decision: '首次明确提出无产阶级在民主革命中的领导权问题，首次明确提出工农联盟问题。',
+          meaning: '深化了党对新民主主义革命基本问题的认识，为大革命高潮到来作了思想和组织准备。'
+        },
+
+        // 革命时期 (12)
+        {
+          id: 'mt_5', year: '1927.8', name: '八七会议', category: '革命时期', stageId: 'st_4',
+          decision: '彻底清算大革命后期陈独秀右倾机会主义错误；确定土地革命和武装反抗国民党反动派总方针；决定秋收起义；毛泽东提出“政权是由枪杆子中取得的”。',
+          meaning: '是由大革命失败到土地革命战争兴起的历史性转折点。'
+        },
+        {
+          id: 'mt_34', year: '1928', name: '中共六大', category: '革命时期', stageId: 'st_4',
+          decision: '在莫斯科召开（唯一在国外召开的党代会）；明确中国社会仍是半殖民地半封建社会、革命性质仍是资产阶级民主革命，党在当时的中心任务是争取群众。',
+          meaning: '批判了“左”倾盲动主义和右倾机会主义错误，基本路线正确，但对农村根据地长期性认识不足。'
+        },
+        {
+          id: 'mt_6', year: '1929', name: '古田会议', category: '革命时期', stageId: 'st_4',
+          decision: '通过《古田会议决议》，确立思想建党、政治建军原则和党对军队绝对领导，规定红军是执行革命政治任务的武装集团。',
+          meaning: '创造性地解决了在农村战争环境中建设无产阶级政党和人民军队的根本问题。'
+        },
+        {
+          id: 'mt_7', year: '1935.1', name: '遵义会议', category: '革命时期', stageId: 'st_4',
+          decision: '集中全力解决当时具有决定意义的军事和组织问题（注意：未全面清算政治/思想路线）；取消“三人团”，增选毛泽东为中央政治局常委，开始确立以毛泽东为主要代表的马克思主义正确路线在党中央的领导地位。',
+          meaning: '在极其危急的关头挽救了党、挽救了红军、挽救了中国革命，是党的历史上生死攸关的转折点，标志着党在政治上开始走向成熟。'
+        },
+        {
+          id: 'mt_8', year: '1935.12', name: '瓦窑堡会议', category: '革命时期', stageId: 'st_4',
+          decision: '确定建立抗日民族统一战线的策略方针，批判党内长期存在的“左”倾关门主义，强调坚持无产阶级领导权和独立自主；将“工农共和国”改为“人民共和国”。',
+          meaning: '系统解决了党的政治策略问题，推动革命由土地革命战争向抗日民族战争转变。'
+        },
+        {
+          id: 'mt_9', year: '1937.8', name: '洛川会议', category: '革命时期', stageId: 'st_5',
+          decision: '制定全面抗战路线（动员全民族一切力量），通过《抗日救国十大纲领》，部署深入敌后开展独立自主的山地游击战争。',
+          meaning: '明确规定了中国共产党在全面抗战时期的纲领、任务和基本政策。'
+        },
+        {
+          id: 'mt_10', year: '1938', name: '六届六中全会', category: '革命时期', stageId: 'st_5',
+          decision: '基本纠正王明右倾错误，重申独立自主原则，毛泽东首次明确提出“马克思主义中国化”的重大命题。',
+          meaning: '进一步巩固了毛泽东在全党的领导地位，统一全党思想，开启马克思主义中国化自觉推进阶段。'
+        },
+        {
+          id: 'mt_35', year: '1945.4', name: '六届七中全会', category: '革命时期', stageId: 'st_5',
+          decision: '通过党的第一个历史决议《关于若干历史问题的决议》，系统总结建党以来历史经验，彻底清算土地革命时期特别是王明“左”倾教条主义错误。',
+          meaning: '使全党对中国革命基本问题达到高度一致，标志延安整风胜利结束，为中共七大召开奠定思想政治基础。'
+        },
+        {
+          id: 'mt_11', year: '1945.4—6', name: '中共七大', category: '革命时期', stageId: 'st_5',
+          decision: '将毛泽东思想确立为党的指导思想并写入党章；制定建立新民主主义中国的政治路线；概括“理论联系实际、密切联系群众、批评与自我批评”三大作风。',
+          meaning: '为争取抗日战争最后胜利和新民主主义革命在全国的胜利作了充分的政治、思想、组织准备。'
+        },
+        {
+          id: 'mt_36', year: '1947.12', name: '十二月会议', category: '革命时期', stageId: 'st_6',
+          decision: '毛泽东作《目前形势和我们的任务》报告，提出新民主主义三大经济纲领（没收封建阶级土地归农民、没收官僚资本归国家、保护民族工商业）与十大军事原则。',
+          meaning: '标志着中国革命已进入新的历史转折点，为夺取解放战争全国胜利作了政治、军事、经济准备。'
+        },
+        {
+          id: 'mt_12', year: '1949.3', name: '七届二中全会', category: '革命时期', stageId: 'st_6',
+          decision: '决定党的工作重心由乡村转移到城市；提出由农业国转变为工业国、由新民主主义社会转变为社会主义社会的总任务；提出“两个务必”（谦虚谨慎不骄不躁、艰苦奋斗）。',
+          meaning: '为夺取全国胜利和建设新中国作了政治、思想和理论上的全面准备。'
+        },
+        {
+          id: 'mt_13', year: '1949.9', name: '政协一届全体会议', category: '革命时期', stageId: 'st_6',
+          decision: '通过起临时宪法作用的《中国人民政治协商会议共同纲领》，选举中央人民政府委员会，确定国都、国旗、代国歌与公元纪年。',
+          meaning: '完成了创建新中国的筹备任务，正式确立中国共产党领导的多党合作和政治协商制度。'
+        },
+
+        // 社会主义革命、建设与转折 (7)
+        {
+          id: 'mt_14', year: '1954', name: '第一届全国人大', category: '社会主义革命、建设与转折', stageId: 'st_7',
+          decision: '制定并通过新中国第一部社会主义类型的宪法《中华人民共和国宪法》，正式确立人民代表大会制度。',
+          meaning: '为社会主义过渡和国家建设提供了根本大法与根本政治制度保障。'
+        },
+        {
+          id: 'mt_15', year: '1956', name: '中共八大', category: '社会主义革命、建设与转折', stageId: 'st_8',
+          decision: '正确判断社会主义制度建立后国内主要矛盾；提出集中力量发展社会生产力、在综合平衡中稳步前进的经济建设方针；陈云提出“三个主体、三个补充”。',
+          meaning: '是党在全国执政后探索适合中国国情社会主义建设道路的良好开端，路线完全正确。'
+        },
+        {
+          id: 'mt_37', year: '1961', name: '八届九中全会', category: '社会主义革命、建设与转折', stageId: 'st_8',
+          decision: '正式决定对国民经济实行“调整、巩固、充实、提高”的八字方针，号召大兴调查研究之风。',
+          meaning: '标志着国民经济建设指导思想开始纠偏，国民经济转入全面调整与恢复轨道。'
+        },
+        {
+          id: 'mt_16', year: '1962', name: '七千人大会', category: '社会主义革命、建设与转折', stageId: 'st_8',
+          decision: '初步总结“大跃进”以来的经验教训，开展批评和自我批评，强调恢复和发扬党的民主集中制。',
+          meaning: '对于统一全党认识、恢复党内民主生活、推动国民经济调整和恢复发挥了重要积极作用。'
+        },
+        {
+          id: 'mt_17', year: '1978.11', name: '中央工作会议', category: '社会主义革命、建设与转折', stageId: 'st_9',
+          decision: '冲破原定议题，深入讨论工作重点转移与历史遗留问题；邓小平作《解放思想，实事求是，团结一致向前看》重要讲话。',
+          meaning: '这篇讲话实际上成为党的十一届三中全会的主题报告，是开辟新时期新道路的宣言书。'
+        },
+        {
+          id: 'mt_18', year: '1978.12', name: '十一届三中全会', category: '社会主义革命、建设与转折', stageId: 'st_9',
+          decision: '冲破“两个凡是”束缚，停止使用“以阶级斗争为纲”口号；重新确立马克思主义思想、政治、组织路线；作出把工作中心转移到经济建设上来、实行改革开放的历史性决策。',
+          meaning: '新中国成立以来党的历史上具有深远意义的伟大转折，开启了改革开放和社会主义现代化建设新时期。'
+        },
+        {
+          id: 'mt_19', year: '1981', name: '十一届六中全会', category: '社会主义革命、建设与转折', stageId: 'st_9',
+          decision: '通过党的第二个历史决议《关于建国以来党的若干历史问题的决议》，科学评价毛泽东和毛泽东思想历史地位，彻底否定“文化大革命”，明确社会主义初级阶段主要矛盾。',
+          meaning: '标志着党在指导思想上的拨乱反正胜利完成。'
+        },
+
+        // 改革开放与新时代 (18)
+        {
+          id: 'mt_20', year: '1982', name: '中共十二大', category: '改革开放与新时代', stageId: 'st_9',
+          decision: '邓小平在开幕词中首次明确提出“走自己的道路，建设有中国特色的社会主义”的重大命题。',
+          meaning: '鲜明确立了改革开放和社会主义现代化建设的主题，“中国特色社会主义”成为全部理论和实践的主题。'
+        },
+        {
+          id: 'mt_38', year: '1984', name: '十二届三中全会', category: '改革开放与新时代', stageId: 'st_9',
+          decision: '通过《中共中央关于经济体制改革的决定》，突破计划经济同商品经济对立的传统观念，首次提出社会主义经济是“公有制基础上的有计划的商品经济”。',
+          meaning: '标志着我国经济体制改革的重点从农村转向城市，进入以城市为重点的全面改革阶段。'
+        },
+        {
+          id: 'mt_21', year: '1987', name: '中共十三大', category: '改革开放与新时代', stageId: 'st_9',
+          decision: '系统阐述社会主义初级阶段理论；完整概括“一个中心、两个基本点”的党在社会主义初级阶段的基本路线；制定现代化建设“三步走”发展战略。',
+          meaning: '为中国特色社会主义提供了科学的阶段判断、基本路线和长期发展战略。'
+        },
+        {
+          id: 'mt_22', year: '1992', name: '中共十四大', category: '改革开放与新时代', stageId: 'st_9',
+          decision: '正式确立建立社会主义市场经济体制的改革目标，系统概括邓小平建设有中国特色社会主义理论的主要内容。',
+          meaning: '以邓小平南方谈话和十四大为标志，中国改革开放和现代化建设进入新的阶段。'
+        },
+        {
+          id: 'mt_23', year: '1993', name: '十四届三中全会', category: '改革开放与新时代', stageId: 'st_9',
+          decision: '通过《中共中央关于建立社会主义市场经济体制若干问题的决定》，勾画了社会主义市场经济体制的基本框架。',
+          meaning: '把中共十四大确定的改革目标和基本原则加以系统化、具体化，转化为总体规划。'
+        },
+        {
+          id: 'mt_24', year: '1997', name: '中共十五大', category: '改革开放与新时代', stageId: 'st_9',
+          decision: '将邓小平理论确立为党的指导思想并写入党章；提出初级阶段基本纲领、公有制为主体多种所有制经济共同发展的基本经济制度，首次把“依法治国”确立为基本方略。',
+          meaning: '高举邓小平理论伟大旗帜，全面部署把中国特色社会主义事业推向21世纪。'
+        },
+        {
+          id: 'mt_25', year: '2002', name: '中共十六大', category: '改革开放与新时代', stageId: 'st_9',
+          decision: '将“三个代表”重要思想确立为党的指导思想并写入党章；提出“全面建设小康社会”的奋斗目标。',
+          meaning: '开启了全面建设小康社会、加快推进社会主义现代化的新阶段。'
+        },
+        {
+          id: 'mt_39', year: '2003', name: '十六届三中全会', category: '改革开放与新时代', stageId: 'st_9',
+          decision: '通过完善社会主义市场经济体制若干问题的决定，首次提出“坚持以人为本，树立全面、协调、可持续的发展观”（科学发展观正式提出）。',
+          meaning: '推动我国发展理念重大创新，完善社会主义市场经济体制迈出关键步伐。'
+        },
+        {
+          id: 'mt_26', year: '2007', name: '中共十七大', category: '改革开放与新时代', stageId: 'st_9',
+          decision: '将科学发展观首次写入党章并进行深入阐述（注意：此时尚未确立为党的指导思想）；首次提出“中国特色社会主义理论体系”科学概念；提出全面建设小康社会新要求与生态文明建设目标。',
+          meaning: '高举中国特色社会主义伟大旗帜，丰富和发展了中国特色社会主义理论体系。'
+        },
+        {
+          id: 'mt_27', year: '2012', name: '中共十八大', category: '改革开放与新时代', stageId: 'st_10',
+          decision: '将科学发展观正式确立为党必须长期坚持的指导思想；形成经济、政治、文化、社会、生态文明建设“五位一体”总体布局；提出到2020年“全面建成小康社会”目标。',
+          meaning: '标志着中国特色社会主义进入新时代，为新时代党和国家事业发展奠定坚实基础。'
+        },
+        {
+          id: 'mt_28', year: '2013', name: '十八届三中全会', category: '改革开放与新时代', stageId: 'st_10',
+          decision: '部署全面深化改革；提出改革总目标是完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化；首次提出使市场在资源配置中起“决定性作用”和更好发挥政府作用。',
+          meaning: '开启了新时代全面深化改革、系统整体设计推进改革的新阶段。'
+        },
+        {
+          id: 'mt_29', year: '2014', name: '十八届四中全会', category: '改革开放与新时代', stageId: 'st_10',
+          decision: '提出全面推进依法治国总目标是建设中国特色社会主义法治体系、建设社会主义法治国家；部署科学立法、严格执法、公正司法、全民守法。',
+          meaning: '是党的历史上首次由中央全会专题研究依法治国问题。'
+        },
+        {
+          id: 'mt_40', year: '2015', name: '十八届五中全会', category: '改革开放与新时代', stageId: 'st_10',
+          decision: '审议通过“十三五”规划建议，首次系统提出创新、协调、绿色、开放、共享的新发展理念。',
+          meaning: '是关系我国发展全局的一场深刻变革，为全面建成小康社会决胜阶段指明方向。'
+        },
+        {
+          id: 'mt_30', year: '2017', name: '中共十九大', category: '改革开放与新时代', stageId: 'st_10',
+          decision: '作出中国特色社会主义进入新时代、社会主要矛盾转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾等重大论断；习近平新时代中国特色社会主义思想写入党章；提出“两步走”战略安排。',
+          meaning: '确立了新时代党的历史方位、行动指南和全面建设社会主义现代化强国战略安排。'
+        },
+        {
+          id: 'mt_31', year: '2021', name: '十九届六中全会', category: '改革开放与新时代', stageId: 'st_10',
+          decision: '通过党的第三个历史决议《中共中央关于党的百年奋斗重大成就和历史经验的决议》，总结百年重大成就与“十个坚持”历史经验，确立“两个确立”。',
+          meaning: '是统一思想、凝聚共识、开启全面建设社会主义现代化国家新征程的重要里程碑。'
+        },
+        {
+          id: 'mt_32', year: '2022', name: '中共二十大', category: '改革开放与新时代', stageId: 'st_10',
+          decision: '明确新时代新征程党的中心任务（以中国式现代化全面推进中华民族伟大复兴），系统阐述中国式现代化的中国特色、本质要求和重大原则，阐明“两个结合”和“六个必须坚持”。',
+          meaning: '为全面建设社会主义现代化国家、全面推进中华民族伟大复兴擘画了宏伟蓝图。'
+        },
+        {
+          id: 'mt_41', year: '2024.7', name: '二十届三中全会', category: '改革开放与新时代', stageId: 'st_10',
+          decision: '审议通过《中共中央关于进一步全面深化改革、推进中国式现代化的决定》，明确继续完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化的总目标，部署到2029年新中国成立80周年完成改革任务、到2035年全面建成高水平社会主义市场经济体制。',
+          meaning: '是在以中国式现代化全面推进强国建设、民族复兴伟业关键时期召开的一次十分重要的会议，是新时代新征程推动全面深化改革向广度和深度进军的总动员。'
+        },
+        {
+          id: 'mt_42', year: '2025.10', name: '二十届四中全会', category: '改革开放与新时代', stageId: 'st_10',
+          decision: '审议通过《中共中央关于制定国民经济和社会发展第十五个五年规划的建议》，明确“十五五”时期（2026—2030年）是基本实现社会主义现代化夯实基础、全面发力的关键时期，突出强化高水平科技自立自强、引领发展新质生产力、扩大内需与统筹发展和安全。',
+          meaning: '对乘势而上接续推进中国式现代化作出顶层设计与战略擘画，为2035年基本实现社会主义现代化奠定决定性基础。'
+        }
+      ];
+
+      /* 79个时间轴关键事件完整数据（按时间严格排序，保留原有 ev_1..ev_59 ID 兼容本地进度） */
+      const EVENTS = [
+        // 1. 近代前夜与早期探索（1840—1912）
+        { id: 'ev_1', stageId: 'st_1', year: '1840', title: '鸦片战争', detail: '中国近代史的起点；中国开始沦为半殖民地半封建社会，社会主要矛盾和历史任务发生根本变化。', meetingIds: [] },
+        { id: 'ev_60', stageId: 'st_1', year: '1841—1843', title: '三元里抗英 / 林则徐与魏源', detail: '三元里人民抗英是近代中国人民第一次大规模反侵略武装斗争；林则徐是睁眼看世界第一人，魏源编《海国图志》提出“师夷长技以制夷”。', meetingIds: [] },
+        { id: 'ev_2', stageId: 'st_1', year: '1842—1901', title: '近代不平等条约链', detail: '《南京条约》（1842开始沦为）→《马关条约》（1895大大加深、侵略由商品输出扩展到资本输出）→《辛丑条约》（1901完全陷入深渊，清政府沦为帝国主义统治工具）。', meetingIds: [] },
+        { id: 'ev_3', stageId: 'st_1', year: '1851—1864', title: '太平天国农民战争', detail: '《天朝田亩制度》是最能体现农民起义特色的纲领（绝对平均主义空想性）；《资政新篇》是中国近代史上第一个比较系统的发展资本主义的方案。', meetingIds: [] },
+        { id: 'ev_4', stageId: 'st_1', year: '1860s—1890s', title: '洋务运动', detail: '指导思想“中学为体，西学为用”，口号“自强”“求富”，兴办近代军用/民用工业、新式海军与学堂；甲午战争北洋水师全军覆没标志破产。', meetingIds: [] },
+        { id: 'ev_5', stageId: 'st_1', year: '1898', title: '戊戌维新运动（百日维新）', detail: '维新派与守旧派论战是近代第一次思想解放潮流；是一场爱国救亡、资产阶级政治改良和思想启蒙运动；因资产阶级软弱、依赖皇帝、脱离群众而失败。', meetingIds: [] },
+        { id: 'ev_61', stageId: 'st_1', year: '1905', title: '中国同盟会成立与三民主义', detail: '近代中国第一个领导资产阶级革命的全国性政党，机关报《民报》；纲领概括为民族、民权、民生三民主义（局限：未明确反帝、未彻底解决土地问题）。', meetingIds: [] },
+        { id: 'ev_6', stageId: 'st_1', year: '1911', title: '辛亥革命（武昌起义）', detail: '推翻清王朝统治，结束统治中国两千多年的君主专制制度，建立资产阶级共和国；但未能改变半殖民地半封建社会性质和人民悲惨境遇。', meetingIds: [] },
+        { id: 'ev_62', stageId: 'st_1', year: '1912', title: '中华民国成立 / 《中华民国临时约法》', detail: '1912年1月孙中山在南京就任临时大总统，建立中华民国临时政府；3月颁布中国历史上第一部具有资产阶级共和国宪法性质的法典《中华民国临时约法》。', meetingIds: [] },
+
+        // 2. 觉醒与建党时期（1915—1923）
+        { id: 'ev_7', stageId: 'st_2', year: '1915', title: '新文化运动兴起', detail: '陈独秀创办《青年杂志》（后改名《新青年》），高举“民主”与“科学”旗帜，猛烈冲击封建思想礼教，为马克思主义传播创造思想条件。', meetingIds: [] },
+        { id: 'ev_63', stageId: 'st_2', year: '1918—1919', title: '马克思主义在中国的早期传播', detail: '十月革命一声炮响给中国送来马克思列宁主义；李大钊发表《法俄革命之比较观》《庶民的胜利》《我的马克思主义观》，率先举起马克思主义旗帜。', meetingIds: [] },
+        { id: 'ev_8', stageId: 'st_2', year: '1919', title: '五四运动', detail: '直接导火索是巴黎和会外交失败；工人阶级首次以独立政治力量登上历史舞台，促进马克思主义同中国工人运动相结合，标志中国新民主主义革命开端。', meetingIds: [] },
+        { id: 'ev_64', stageId: 'st_2', year: '1920', title: '共产党早期组织成立 / 《共产党宣言》全译本', detail: '陈独秀在上海建立中国第一个共产党早期组织，李大钊在北京成立早期组织；陈望道翻译的《共产党宣言》首个中文全译本出版。', meetingIds: [] },
+        { id: 'ev_9', stageId: 'st_2', year: '1921', title: '中共一大（中国共产党成立）', detail: '宣告中国共产党正式成立，这是开天辟地的大事变，中国革命面貌焕然一新。', meetingIds: ['mt_1'] },
+        { id: 'ev_10', stageId: 'st_2', year: '1922', title: '中共二大', detail: '制定最高纲领与最低纲领，在中国近代史上首次明确提出反帝反封建的民主革命纲领。', meetingIds: ['mt_2'] },
+        { id: 'ev_11', stageId: 'st_2', year: '1923', title: '中共三大', detail: '正式决定共产党员以个人身份加入国民党，建立革命统一战线，同时坚持党的独立性。', meetingIds: ['mt_3'] },
+
+        // 3. 大革命时期（1924—1927）
+        { id: 'ev_12', stageId: 'st_3', year: '1924', title: '国民党一大', detail: '重新解释三民主义，事实上确立联俄、联共、扶助农工三大政策，标志第一次国共合作和国民革命联合战线正式形成。', meetingIds: ['mt_4'] },
+        { id: 'ev_65', stageId: 'st_3', year: '1925.1', title: '中共四大', detail: '首次明确提出无产阶级在民主革命中的领导权和工农联盟问题，为大革命高潮到来作了思想与组织准备。', meetingIds: ['mt_33'] },
+        { id: 'ev_13', stageId: 'st_3', year: '1925', title: '五卅运动 / 省港大罢工 / 《中国社会各阶级的分析》', detail: '五卅运动掀起全国范围大革命高潮，省港大罢工历时16个月；毛泽东发表《中国社会各阶级的分析》，指出分清敌友是革命的首要问题。', meetingIds: [] },
+        { id: 'ev_14', stageId: 'st_3', year: '1926', title: '北伐战争开始', detail: '国民革命军出师北伐，以推翻帝国主义和封建军阀统治为目标，基本摧毁吴佩孚、孙传芳等北洋军阀主力。', meetingIds: [] },
+        { id: 'ev_15', stageId: 'st_3', year: '1927', title: '四一二、七一五反革命政变', detail: '蒋介石发动“四一二”政变、汪精卫发动“七一五”政变，第一次国共合作全面破裂，大革命失败。', meetingIds: [] },
+
+        // 4. 土地革命战争时期（1927—1937）
+        { id: 'ev_16', stageId: 'st_4', year: '1927.8', title: '南昌起义 / 八七会议', detail: '8月1日南昌起义打响武装反抗国民党反动派第一枪；8月7日八七会议清算右倾错误，确定土地革命和武装反抗总方针，提出“枪杆子里面出政权”。', meetingIds: ['mt_5'] },
+        { id: 'ev_66', stageId: 'st_4', year: '1927.9—10', title: '秋收起义 / 三湾改编 / 创建井冈山根据地', detail: '秋收起义公开打出“工农革命军”旗帜；三湾改编确立“支部建在连上”和党对军队的绝对领导；10月进军井冈山创建第一个农村革命根据地。', meetingIds: [] },
+        { id: 'ev_17', stageId: 'st_4', year: '1928', title: '井冈山会师 / 中共六大 / 工农武装割据思想', detail: '4月井冈山会师组建红四军；6—7月中共六大在莫斯科召开；毛泽东撰写《中国的红色政权为什么能够存在？》《井冈山的斗争》，阐明“工农武装割据”思想。', meetingIds: ['mt_34'] },
+        { id: 'ev_18', stageId: 'st_4', year: '1929', title: '古田会议', detail: '确立思想建党、政治建军原则和党对军队绝对领导，解决在农村战争环境中建设党和人民军队的根本问题。', meetingIds: ['mt_6'] },
+        { id: 'ev_67', stageId: 'st_4', year: '1930', title: '《星星之火，可以燎原》 / 《反对本本主义》', detail: '《星星之火，可以燎原》标志农村包围城市、武装夺取政权道路理论初步形成；《反对本本主义》首次提出“没有调查，没有发言权”，是党的思想路线的萌芽。', meetingIds: [] },
+        { id: 'ev_19', stageId: 'st_4', year: '1931', title: '九一八事变 / 中华苏维埃共和国成立', detail: '9月18日九一八事变成为中国人民抗日战争的起点、世界反法西斯战争的序幕；11月中华苏维埃一大召开，成立中华苏维埃共和国临时中央政府。', meetingIds: [] },
+        { id: 'ev_20', stageId: 'st_4', year: '1934', title: '红军长征开始', detail: '由于王明“左”倾教条主义导致第五次反“围剿”失利，中央红军于1934年10月被迫实行战略转移，开始长征。', meetingIds: [] },
+        { id: 'ev_21', stageId: 'st_4', year: '1935', title: '遵义会议 / 一二·九运动 / 瓦窑堡会议', detail: '1月遵义会议集中解决军事和组织问题，成为生死攸关的转折点；12月一二·九运动掀起全国抗日救亡新高潮；12月瓦窑堡会议确定建立抗日民族统一战线。', meetingIds: ['mt_7', 'mt_8'] },
+        { id: 'ev_22', stageId: 'st_4', year: '1936', title: '红军长征胜利 / 西安事变和平解决', detail: '10月红一、二、四方面军在会宁、将台堡会师，标志长征胜利结束；12月西安事变和平解决成为时局转换的枢纽，十年内战基本结束。', meetingIds: [] },
+        { id: 'ev_23', stageId: 'st_4', year: '1937.7', title: '七七事变（卢沟桥事变）', detail: '日本发动全面侵华战争，中国全民族抗战由此开始，开辟了世界反法西斯战争的东方主战场。', meetingIds: [] },
+
+        // 5. 全面抗战时期（1937—1945）
+        { id: 'ev_24', stageId: 'st_5', year: '1937.8—9', title: '洛川会议 / 抗日民族统一战线正式形成 / 平型关大捷', detail: '8月洛川会议制定全面抗战路线与《抗日救国十大纲领》；9月《国共合作宣言》发表标志抗日民族统一战线正式形成；9月平型关大捷是全民族抗战以来首个重大胜利。', meetingIds: ['mt_9'] },
+        { id: 'ev_25', stageId: 'st_5', year: '1938', title: '《论持久战》 / 六届六中全会', detail: '《论持久战》科学预见防御—相持—反攻三阶段，批驳亡国论与速胜论；六届六中全会首次明确提出“马克思主义中国化”。', meetingIds: ['mt_10'] },
+        { id: 'ev_68', stageId: 'st_5', year: '1939—1940', title: '《〈共产党人〉发刊词》 / 《新民主主义论》', detail: '《发刊词》首次提出统一战线、武装斗争、党的建设“三大法宝”及党建“伟大工程”；《新民主主义论》系统阐明新民主主义理论，标志毛泽东思想走向成熟。', meetingIds: [] },
+        { id: 'ev_26', stageId: 'st_5', year: '1940', title: '百团大战', detail: '八路军在华北敌后发动大规模破袭战，沉重打击日军侵略气焰，振奋全国军民抗战信心。', meetingIds: [] },
+        { id: 'ev_27', stageId: 'st_5', year: '1941.1', title: '皖南事变', detail: '国民党顽固派制造皖南事变；中共坚持“有理、有利、有节”原则和“发展进步势力、争取中间势力、孤立顽固势力”策略总方针，打退反共高潮。', meetingIds: [] },
+        { id: 'ev_69', stageId: 'st_5', year: '1941—1945', title: '延安整风运动 / 六届七中全会（第一个历史决议）', detail: '延安整风反对主观主义（最主要任务）、宗派主义、党八股，实事求是思想路线在全党确立；1945年4月六届七中全会通过第一个历史决议《关于若干历史问题的决议》。', meetingIds: ['mt_35'] },
+        { id: 'ev_28', stageId: 'st_5', year: '1945.4—9', title: '中共七大 / 抗日战争伟大胜利', detail: '中共七大将毛泽东思想写入党章并概括“三大作风”；8月15日日本宣布无条件投降、9月2日签字，取得近代反外敌入侵第一次完全胜利，台湾光复。', meetingIds: ['mt_11'] },
+
+        // 6. 解放战争时期（1945—1949）
+        { id: 'ev_70', stageId: 'st_6', year: '1945.8—1946.1', title: '重庆谈判 / 《双十协定》 / 旧政协', detail: '毛泽东赴重庆谈判，签署《双十协定》；1946年1月政治协商会议在重庆召开，通过有利于和平民主的协议，展现党争取和平民主的诚意。', meetingIds: [] },
+        { id: 'ev_29', stageId: 'st_6', year: '1946.6', title: '全面内战爆发', detail: '国民党军队大举进攻中原解放区，全面内战爆发；毛泽东提出“一切反动派都是纸老虎”的著名论断。', meetingIds: [] },
+        { id: 'ev_30', stageId: 'st_6', year: '1947', title: '战略进攻 / 《中国土地法大纲》 / 十二月会议 / 第二条战线', detail: '刘邓大军千里跃进大别山揭开战略进攻序幕；颁布《中国土地法大纲》实行耕者有其田；十二月会议提出新民主主义三大经济纲领；国统区爱国民主运动形成“第二条战线”。', meetingIds: ['mt_36'] },
+        { id: 'ev_31', stageId: 'st_6', year: '1948', title: '《在晋绥干部会议上的讲话》 / 三大战役展开', detail: '4月完整提出新民主主义革命总路线与土改总路线；5月“五一口号”获民主党派响应；9月至1949年1月辽沈、淮海、平津三大战役基本摧毁国民党主力。', meetingIds: [] },
+        { id: 'ev_71', stageId: 'st_6', year: '1949.3—6', title: '七届二中全会 / 渡江战役 / 《论人民民主专政》', detail: '3月七届二中全会工作重心由乡村转向城市并提出“两个务必”；4月渡江战役解放南京宣告国民党22年反动统治覆灭；6月《论人民民主专政》奠定新中国政权理论基础。', meetingIds: ['mt_12'] },
+        { id: 'ev_32', stageId: 'st_6', year: '1949.9—10', title: '政协一届全体会议 / 新中国成立', detail: '9月政协一届通过起临时宪法作用的《共同纲领》；10月1日中华人民共和国成立，标志新民主主义革命基本胜利，开启中国历史新纪元。', meetingIds: ['mt_13'] },
+
+        // 7. 社会主义革命时期（1949—1956）
+        { id: 'ev_33', stageId: 'st_7', year: '1950—1953', title: '土地改革 / 抗美援朝 / 国民经济恢复', detail: '1950年颁布《中华人民共和国土地改革法》，实行“保存富农经济”政策，彻底废除封建土地制度；抗美援朝保家卫国；开展“三反”“五反”，1952年底完成国民经济恢复。', meetingIds: [] },
+        { id: 'ev_34', stageId: 'st_7', year: '1953', title: '过渡时期总路线（一化三改） / 一五计划', detail: '党正式提出“一化三改”过渡时期总路线（工业化为主体，三大改造为两翼）；开始执行第一个五年计划，优先发展重工业。', meetingIds: [] },
+        { id: 'ev_35', stageId: 'st_7', year: '1954', title: '第一届全国人大与首部社会主义类型宪法', detail: '第一届全国人大通过新中国第一部社会主义类型的宪法《中华人民共和国宪法》，正式确立人民代表大会制度这一根本政治制度。', meetingIds: ['mt_14'] },
+        { id: 'ev_36', stageId: 'st_7', year: '1956', title: '三大改造基本完成', detail: '农业、手工业合作化与资本主义工商业和平赎买改造基本完成，标志着社会主义基本制度在我国确立，中国进入社会主义初级阶段。', meetingIds: [] },
+
+        // 8. 社会主义建设探索时期（1956—1976）
+        { id: 'ev_37', stageId: 'st_8', year: '1956', title: '《论十大关系》与中共八大', detail: '4月《论十大关系》提出“以苏为鉴”、调动一切积极因素；9月中共八大正确分析主要矛盾和建设方针，共同构成探索中国社会主义建设道路的良好开端。', meetingIds: ['mt_15'] },
+        { id: 'ev_72', stageId: 'st_8', year: '1957', title: '《关于正确处理人民内部矛盾的问题》', detail: '系统阐明社会主义社会基本矛盾是非对抗性的，严格区分敌我矛盾和人民内部矛盾，把正确处理人民内部矛盾作为国家政治生活的主题。', meetingIds: [] },
+        { id: 'ev_38', stageId: 'st_8', year: '1958', title: '“大跃进”与人民公社化运动', detail: '忽视客观经济规律、急于求成，掀起“大跃进”和人民公社化运动，导致国民经济出现严重困难与曲折。', meetingIds: [] },
+        { id: 'ev_39', stageId: 'st_8', year: '1961', title: '八届九中全会与“八字方针”', detail: '正式决定对国民经济实行“调整、巩固、充实、提高”的八字方针，国民经济建设转入全面调整阶段。', meetingIds: ['mt_37'] },
+        { id: 'ev_40', stageId: 'st_8', year: '1962', title: '七千人大会', detail: '初步总结“大跃进”以来的经验教训，开展批评和自我批评，强调民主集中制，推动国民经济恢复调整。', meetingIds: ['mt_16'] },
+        { id: 'ev_73', stageId: 'st_8', year: '1964—1970', title: '“两弹一星”伟大成就', detail: '1964年成功爆炸第一颗原子弹、1967年第一颗氢弹爆炸成功、1970年“东方红一号”人造卫星发射成功，显著增强国防实力和国际地位。', meetingIds: [] },
+        { id: 'ev_41', stageId: 'st_8', year: '1966', title: '“文化大革命”开始', detail: '1966年5月至1976年10月持续十年的严重内乱，造成党、国家和人民新中国成立以来最严重的挫折和损失。', meetingIds: [] },
+        { id: 'ev_42', stageId: 'st_8', year: '1971—1972', title: '恢复联合国合法席位 / 中美关系正常化进程', detail: '1971年第26届联大通过2758号决议，恢复新中国在联合国一切合法权利；1972年尼克松访华发表《上海公报》、中日邦交正常化。', meetingIds: [] },
+        { id: 'ev_43', stageId: 'st_8', year: '1976', title: '粉碎“四人帮”', detail: '1976年10月粉碎江青反革命集团，结束“文化大革命”十年内乱，从危难中挽救了党、挽救了革命，为历史伟大转折打开大门。', meetingIds: [] },
+
+        // 9. 改革开放新时期（1978—2012）
+        { id: 'ev_74', stageId: 'st_9', year: '1978.5', title: '真理标准问题大讨论', detail: '《光明日报》发表《实践是检验真理的唯一标准》，冲破“两个凡是”禁锢，成为党的十一届三中全会的思想先导。', meetingIds: [] },
+        { id: 'ev_44', stageId: 'st_9', year: '1978.11—12', title: '中央工作会议 / 十一届三中全会', detail: '邓小平作《解放思想，实事求是，团结一致向前看》报告；十一届三中全会实现伟大历史转折，工作中心转向经济建设，作出实行改革开放的伟大决策。', meetingIds: ['mt_17', 'mt_18'] },
+        { id: 'ev_75', stageId: 'st_9', year: '1978—1980', title: '家庭联产承包责任制 / 设立四大经济特区', detail: '农村改革在安徽小岗村等地率先突破，推行家庭联产承包责任制；1980年决定兴办深圳、珠海、汕头、厦门四个经济特区。', meetingIds: [] },
+        { id: 'ev_45', stageId: 'st_9', year: '1981', title: '十一届六中全会（第二个历史决议）', detail: '通过《关于建国以来党的若干历史问题的决议》，科学评价毛泽东和毛泽东思想，彻底否定“文革”，标志党在指导思想上的拨乱反正胜利完成。', meetingIds: ['mt_19'] },
+        { id: 'ev_46', stageId: 'st_9', year: '1982', title: '中共十二大——中国特色社会主义', detail: '邓小平首次明确提出“走自己的道路，建设有中国特色的社会主义”，确立改革开放和现代化建设的主题。', meetingIds: ['mt_20'] },
+        { id: 'ev_76', stageId: 'st_9', year: '1984', title: '十二届三中全会——有计划的商品经济', detail: '通过《关于经济体制改革的决定》，首次提出社会主义经济是“公有制基础上的有计划的商品经济”，改革重点从农村转向城市。', meetingIds: ['mt_38'] },
+        { id: 'ev_47', stageId: 'st_9', year: '1987', title: '中共十三大——初级阶段基本路线', detail: '系统阐述社会主义初级阶段理论，完整概括“一个中心、两个基本点”基本路线，制定“三步走”现代化发展战略。', meetingIds: ['mt_21'] },
+        { id: 'ev_48', stageId: 'st_9', year: '1992', title: '邓小平南方谈话 / 中共十四大', detail: '南方谈话阐明社会主义本质、“三个有利于”标准、计划和市场都是经济手段；十四大正式确立建立社会主义市场经济体制的改革目标。', meetingIds: ['mt_22'] },
+        { id: 'ev_49', stageId: 'st_9', year: '1993', title: '十四届三中全会', detail: '通过《关于建立社会主义市场经济体制若干问题的决定》，勾画社会主义市场经济体制基本框架。', meetingIds: ['mt_23'] },
+        { id: 'ev_50', stageId: 'st_9', year: '1997—1999', title: '中共十五大 / 香港、澳门回归', detail: '十五大将邓小平理论写入党章并确立依法治国基本方略；1997年香港回归、1999年澳门回归，“一国两制”成功实践。', meetingIds: ['mt_24'] },
+        { id: 'ev_51', stageId: 'st_9', year: '2001', title: '中国加入世界贸易组织（WTO）', detail: '标志着我国对外开放进入新阶段，在更大范围、更广领域、更高层次上参与国际经济技术合作与竞争。', meetingIds: [] },
+        { id: 'ev_52', stageId: 'st_9', year: '2002—2003', title: '中共十六大 / 十六届三中全会', detail: '十六大将“三个代表”重要思想写入党章，提出全面建设小康社会；2003年十六届三中全会正式提出科学发展观。', meetingIds: ['mt_25', 'mt_39'] },
+        { id: 'ev_53', stageId: 'st_9', year: '2007', title: '中共十七大——科学发展观写入党章', detail: '首次将科学发展观写入党章并进行深入阐述，提出“中国特色社会主义理论体系”概念、全面建设小康社会新要求和生态文明建设。', meetingIds: ['mt_26'] },
+
+        // 10. 中国特色社会主义新时代（2012—至今）
+        { id: 'ev_54', stageId: 'st_10', year: '2012', title: '中共十八大——进入新时代', detail: '将科学发展观确立为党必须长期坚持的指导思想，形成“五位一体”总体布局，提出全面建成小康社会目标。', meetingIds: ['mt_27'] },
+        { id: 'ev_55', stageId: 'st_10', year: '2013', title: '十八届三中全会——全面深化改革', detail: '部署全面深化改革，提出改革总目标，明确市场在资源配置中起“决定性作用”和更好发挥政府作用。', meetingIds: ['mt_28'] },
+        { id: 'ev_56', stageId: 'st_10', year: '2014', title: '十八届四中全会——全面依法治国', detail: '首次由中央全会专题研究法治建设，提出建设中国特色社会主义法治体系、建设社会主义法治国家的总目标。', meetingIds: ['mt_29'] },
+        { id: 'ev_77', stageId: 'st_10', year: '2015', title: '十八届五中全会——新发展理念', detail: '提出创新、协调、绿色、开放、共享的新发展理念，引领全面建成小康社会决胜阶段高质量发展。', meetingIds: ['mt_40'] },
+        { id: 'ev_57', stageId: 'st_10', year: '2017', title: '中共十九大 / 社会主要矛盾转化', detail: '作出进入新时代与社会主要矛盾转化论断，习近平新时代中国特色社会主义思想写入党章，提出全面建设社会主义现代化强国“两步走”战略安排。', meetingIds: ['mt_30'] },
+        { id: 'ev_58', stageId: 'st_10', year: '2021', title: '建党百年全面小康 / 十九届六中全会（第三个历史决议）', detail: '7月1日庄严宣告全面建成小康社会；11月十九届六中全会通过第三个历史决议，总结百年成就与“十个坚持”，确立“两个确立”。', meetingIds: ['mt_31'] },
+        { id: 'ev_59', stageId: 'st_10', year: '2022', title: '中共二十大 / 中国式现代化', detail: '明确新时代新征程党的中心任务，系统阐述中国式现代化与“两个结合”“六个必须坚持”，擘画强国建设、民族复兴蓝图。', meetingIds: ['mt_32'] },
+        { id: 'ev_78', stageId: 'st_10', year: '2024.7', title: '二十届三中全会——进一步全面深化改革', detail: '通过《中共中央关于进一步全面深化改革、推进中国式现代化的决定》，锚定2035年目标，部署2029年新中国成立80周年完成改革任务。', meetingIds: ['mt_41'] },
+        { id: 'ev_79', stageId: 'st_10', year: '2025.10', title: '二十届四中全会——“十五五”规划建议', detail: '通过《中共中央关于制定国民经济和社会发展第十五个五年规划的建议》，明确“十五五”（2026—2030）是基本实现社会主义现代化夯实基础、全面发力的关键时期。', meetingIds: ['mt_42'] }
+      ];
+
+      /* 专题防混高频自测题库（30道真题级高频防混专项） */
+      const CHAIN_QUESTIONS = [
+        {
+          id: 'cq_1',
+          prompt: '在土地政策演进链中，“减租减息”土地政策实行的历史时期是？',
+          options: ['土地革命战争时期', '全面抗战时期', '解放战争时期', '社会主义革命时期'],
+          answerIndex: 1,
+          explanation: '【土地政策链】土地革命：没收地主土地 → 全面抗战：减租减息（地主减租减息、农民交租交息，团结抗日） → 解放战争：耕者有其田/《中国土地法大纲》 → 1950土改法（保存富农经济） → 农业合作化 → 家庭联产承包责任制。'
+        },
+        {
+          id: 'cq_2',
+          prompt: '颁布《中国土地法大纲》、实行“耕者有其田”土地政策对应的历史时期是？',
+          options: ['土地革命战争时期（1927—1937）', '全面抗战时期（1937—1945）', '解放战争时期（1945—1949）', '社会主义革命时期（1949—1956）'],
+          answerIndex: 2,
+          explanation: '【1947年·解放战争时期】人民解放军转入战略进攻的同时，颁布《中国土地法大纲》，废除封建性及半封建性剥削的土地制度，实行耕者有其田。'
+        },
+        {
+          id: 'cq_3',
+          prompt: '下列哪一项实现了中国农村土地由农民个体私有制向社会主义集体公有制的根本转变？',
+          options: ['1950年土地改革', '抗战时期减租减息', '1953—1956年农业合作化（三大改造）', '1947年《中国土地法大纲》'],
+          answerIndex: 2,
+          explanation: '【土地所有制演变】1950年土地改革后仍为农民个体土地所有制；1953—1956年农业合作化运动才实现农村土地向社会主义集体所有制的根本转变。'
+        },
+        {
+          id: 'cq_4',
+          prompt: '按照历史演进顺序，五条统一战线的正确排列是？',
+          options: [
+            '国民革命联合战线 → 工农民主统一战线 → 抗日民族统一战线 → 人民民主统一战线 → 爱国统一战线',
+            '工农民主统一战线 → 国民革命联合战线 → 抗日民族统一战线 → 爱国统一战线 → 人民民主统一战线',
+            '国民革命联合战线 → 抗日民族统一战线 → 工农民主统一战线 → 人民民主统一战线 → 爱国统一战线',
+            '人民民主统一战线 → 国民革命联合战线 → 工农民主统一战线 → 抗日民族统一战线 → 爱国统一战线'
+          ],
+          answerIndex: 0,
+          explanation: '【统一战线链】大革命（国民革命联合战线）→ 土地革命（工农民主统一战线）→ 抗战（抗日民族统一战线）→ 解放战争（人民民主统一战线）→ 改革开放以来（爱国统一战线）。'
+        },
+        {
+          id: 'cq_5',
+          prompt: '下列哪组“三大历史标志节点”与历史定性完全匹配？',
+          options: [
+            '1919五四运动（近代史起点）→ 1949新中国成立（社会主义制度确立）→ 1956三大改造（改革开放开端）',
+            '1919五四运动（新民主主义革命开端）→ 1949新中国成立（新民主主义革命基本胜利）→ 1956三大改造完成（社会主义基本制度确立）',
+            '1840鸦片战争（新民主主义革命开端）→ 1949新中国成立（社会主义基本制度确立）→ 1978三中全会（全面小康）',
+            '1921中共一大（新民主主义革命开端）→ 1945抗战胜利（新民主主义革命基本胜利）→ 1954宪法（社会主义制度确立）'
+          ],
+          answerIndex: 1,
+          explanation: '【核心标志节点防混】1840鸦片战争（近代史起点）；1919五四运动（新民主主义革命开端）；1949新中国成立（新民主主义革命基本胜利）；1956三大改造完成（社会主义基本制度确立）。'
+        },
+        {
+          id: 'cq_6',
+          prompt: '近代条约链《南京条约》→《马关条约》→《辛丑条约》反映的侵略趋势与清政府变化是？',
+          options: [
+            '侵略由资本输出转为商品输出，清政府开始洋务自强',
+            '侵略由商品输出扩展到资本输出，清政府沦为帝国主义统治工具',
+            '帝国主义放弃瓜分中国，清政府实现君主立宪',
+            '半殖民地化程度减轻，民族资本主义占据主导'
+          ],
+          answerIndex: 1,
+          explanation: '【1842—1901条约链】从《南京条约》开埠通商到《马关条约》允许设厂，侵略由商品输出扩展到资本输出；《辛丑条约》后清政府彻底沦为“洋人的朝廷”。'
+        },
+        {
+          id: 'cq_7',
+          prompt: '关于近代早期救亡方案，下列对应错误的一项是？',
+          options: [
+            '太平天国：《天朝田亩制度》绝对平均主义；《资政新篇》首个发展资本主义方案',
+            '洋务运动：“中体西用”，口号“自强”“求富”；甲午战败标志破产',
+            '戊戌维新：爱国救亡、政治改良、思想启蒙；依赖皇帝、脱离群众',
+            '辛亥革命：结束君主专制、建立共和，并彻底改变了半殖民地半封建社会性质'
+          ],
+          answerIndex: 3,
+          explanation: '【1911辛亥革命】结束了统治中国两千多年的君主专制制度、建立了资产阶级共和国，但并未改变中国半殖民地半封建的社会性质和人民的悲惨境遇。'
+        },
+        {
+          id: 'cq_8',
+          prompt: '在马克思主义中国化理论写入党章链中，“邓小平理论确立为党的指导思想并写入党章”发生在哪次党代会？',
+          options: ['中共十二大（1982）', '中共十四大（1992）', '中共十五大（1997）', '中共十六大（2002）'],
+          answerIndex: 2,
+          explanation: '【党代会防混】十二大提出“中国特色社会主义”主题；十四大确立市场经济目标；十五大（1997）将邓小平理论确立为指导思想并写入党章；十六大将“三个代表”写入党章。'
+        },
+        {
+          id: 'cq_9',
+          prompt: '关于“科学发展观”在党的会议中的历史演进，下列表述完全准确的是？',
+          options: [
+            '十六大正式提出并确立为党的指导思想',
+            '十六届三中全会正式提出，十七大首次写入党章并深入阐述，十八大正式确立为党的指导思想',
+            '十七大首次提出并直接确立为党的指导思想，十八大提出“三个代表”',
+            '十五大深入阐述科学发展观，十七大形成“五位一体”总体布局'
+          ],
+          answerIndex: 1,
+          explanation: '【高频防坑陷阱】2003年十六届三中全会提出科学发展观 → 2007年十七大首次写入党章并深入阐述 → 2012年十八大正式确立为党必须长期坚持的指导思想。切勿把“写入党章”和“确立为指导思想”混淆！'
+        },
+        {
+          id: 'cq_10',
+          prompt: '关于中国共产党历史上的“三个历史决议”，下列会议与决议对应完全正确的是？',
+          options: [
+            '中共七大（第一个）、十一届三中全会（第二个）、中共十九大（第三个）',
+            '1945年六届七中全会（第一个）、1981年十一届六中全会（第二个）、2021年十九届六中全会（第三个）',
+            '1935年遵义会议（第一个）、1981年十一届六中全会（第二个）、2022年中共二十大（第三个）',
+            '1945年六届七中全会（第一个）、1978年十一届三中全会（第二个）、2021年十九届六中全会（第三个）'
+          ],
+          answerIndex: 1,
+          explanation: '【三个历史决议】①1945.4六届七中全会《关于若干历史问题的决议》；②1981.6十一届六中全会《关于建国以来党的若干历史问题的决议》；③2021.11十九届六中全会《中共中央关于党的百年奋斗重大成就和历史经验的决议》。'
+        },
+        {
+          id: 'cq_11',
+          prompt: '提出“全面建设小康社会”与提出“全面建成小康社会”分别对应哪两次党的全国代表大会？',
+          options: [
+            '十五大（建设）与十七大（建成）',
+            '十六大（建设）与十八大（建成）',
+            '十四大（建设）与十九大（建成）',
+            '十七大（建设）与二十大（建成）'
+          ],
+          answerIndex: 1,
+          explanation: '【一字之差防混】2002年中共十六大提出全面“建设”小康社会；2012年中共十八大提出全面“建成”小康社会；2021年建党百年庄严宣告在中华大地上全面建成小康社会。'
+        },
+        {
+          id: 'cq_12',
+          prompt: '首次明确提出“马克思主义中国化”重大命题的会议是？',
+          options: ['1935年遵义会议', '1937年洛川会议', '1938年六届六中全会', '1945年中共七大'],
+          answerIndex: 2,
+          explanation: '【1938年六届六中全会】毛泽东作《论新阶段》报告，首次明确提出“马克思主义中国化”命题；1945年中共七大将毛泽东思想确立为党的指导思想并写入党章。'
+        },
+        {
+          id: 'cq_13',
+          prompt: '关于“农村包围城市、武装夺取政权”革命新道路的三大要素定位，准确的是？',
+          options: [
+            '武装斗争是基本内容，土地革命是主要形式，根据地是战略依托',
+            '土地革命是基本内容，武装斗争是主要形式，农村革命根据地是战略依托',
+            '根据地是基本内容，土地革命是主要形式，武装斗争是战略依托',
+            '统一战线是基本内容，党的建设是主要形式，武装斗争是战略依托'
+          ],
+          answerIndex: 1,
+          explanation: '【工农武装割据三要素】在中国共产党领导下，土地革命是基本内容，武装斗争是主要形式，农村革命根据地是战略阵地/战略依托。'
+        },
+        {
+          id: 'cq_14',
+          prompt: '党的历史上首次由中央全会专题研究法治建设、提出全面依法治国总目标的会议是？',
+          options: ['十八届三中全会（2013）', '十八届四中全会（2014）', '中共十九大（2017）', '十九届六中全会（2021）'],
+          answerIndex: 1,
+          explanation: '【2014年十八届四中全会】首次由中央全会专题研究依法治国，提出建设中国特色社会主义法治体系、建设社会主义法治国家的总目标；十八届三中全会部署全面深化改革。'
+        },
+        {
+          id: 'cq_15',
+          prompt: '1935年召开的遵义会议与瓦窑堡会议解决的核心问题分别是？',
+          options: [
+            '遵义会议彻底清算王明政治路线错误；瓦窑堡会议解决军事和组织问题',
+            '遵义会议集中解决军事和组织问题；瓦窑堡会议解决政治策略（抗日民族统一战线）问题',
+            '两者均只解决军事指挥问题',
+            '遵义会议确定全面抗战路线；瓦窑堡会议确立思想建党、政治建军'
+          ],
+          answerIndex: 1,
+          explanation: '【1935年双会防混】遵义会议只集中解决当时具有决定意义的军事和组织问题（思想路线清算在延安整风与六届七中全会）；瓦窑堡会议解决政治策略问题，确定建立抗日民族统一战线。'
+        },
+        {
+          id: 'cq_16',
+          prompt: '1950年颁布的《中华人民共和国土地改革法》与1947年《中国土地法大纲》相比，对待富农政策的重要变化是？',
+          options: ['没收富农全部土地财产', '征收富农多余土地财产', '保存富农经济', '把富农转为农业合作社社员'],
+          answerIndex: 2,
+          explanation: '【高频真题细节】1950年《中华人民共和国土地改革法》将解放战争时期征收富农多余土地财产的政策调整为“保存富农经济”，以利于孤立地主、保护中农、恢复和发展农业生产。'
+        },
+        {
+          id: 'cq_17',
+          prompt: '中国共产党历史上首次明确提出“无产阶级在民主革命中的领导权”和“工农联盟”问题的会议是？',
+          options: ['1925年中共四大', '1922年中共二大', '1923年中共三大', '1927年八七会议'],
+          answerIndex: 0,
+          explanation: '【一大至四大防混】一大建党；二大反帝反封建民主革命纲领；三大决定国共合作；四大（1925）首次明确提出无产阶级领导权和工农联盟问题。'
+        },
+        {
+          id: 'cq_18',
+          prompt: '分别标志着“中国人民抗日战争的起点（世界反法西斯战争序幕）”和“中国全民族抗战开始”的历史事件是？',
+          options: [
+            '一二·九运动（1935）与西安事变（1936）',
+            '九一八事变（1931）与七七事变（1937）',
+            '七七事变（1937）与平型关大捷（1937）',
+            '九一八事变（1931）与八一三淞沪会战（1937）'
+          ],
+          answerIndex: 1,
+          explanation: '【十四年抗战防混】1931年9月18日九一八事变是中国人民抗日战争的起点，揭开了世界反法西斯战争的序幕；1937年7月7日七七事变（卢沟桥事变）标志中国全民族抗战开始。'
+        },
+        {
+          id: 'cq_19',
+          prompt: '毛泽东首次提出“统一战线、武装斗争、党的建设”是中国共产党战胜敌人的“三大法宝”的著作是？',
+          options: ['《新民主主义论》（1940）', '《论持久战》（1938）', '《〈共产党人〉发刊词》（1939）', '《论人民民主专政》（1949）'],
+          answerIndex: 2,
+          explanation: '【毛泽东著作高频考点】1939年《〈共产党人〉发刊词》首次提出“三大法宝”，并把党的建设称为一项“伟大的工程”；1940年《新民主主义论》标志毛泽东思想走向成熟。'
+        },
+        {
+          id: 'cq_20',
+          prompt: '标志着“农村包围城市、武装夺取政权”中国革命新道路理论初步形成的毛泽东著作是？',
+          options: ['《中国社会各阶级的分析》（1925）', '《星星之火，可以燎原》（1930）', '《反对本本主义》（1930）', '《论十大关系》（1956）'],
+          answerIndex: 1,
+          explanation: '【道路理论演进】1928年《中国的红色政权为什么能够存在？》《井冈山的斗争》提出工农武装割据；1930年1月《星星之火，可以燎原》标志农村包围城市道路理论初步形成；1930年5月《反对本本主义》是思想路线萌芽。'
+        },
+        {
+          id: 'cq_21',
+          prompt: '第一次完整表述新民主主义革命总路线（无产阶级领导的、人民大众的、反帝反封建反官僚资本主义的革命）的文献是？',
+          options: ['1948年《在晋绥干部会议上的讲话》', '1939年《中国革命和中国共产党》', '1940年《新民主主义论》', '1949年《论人民民主专政》'],
+          answerIndex: 0,
+          explanation: '【总路线演进】1939年《中国革命和中国共产党》首次提出“新民主主义革命”科学概念；1948年《在晋绥干部会议上的讲话》增加“反对官僚资本主义”，首次完整表述新民主主义革命总路线。'
+        },
+        {
+          id: 'cq_22',
+          prompt: '标志着中国共产党开始探索适合中国国情的社会主义建设道路“良好开端”的是？',
+          options: [
+            '1953年过渡时期总路线与一五计划',
+            '1954年第一届全国人大与“五四宪法”',
+            '1961年八届九中全会与“八字方针”',
+            '1956年《论十大关系》与中共八大'
+          ],
+          answerIndex: 3,
+          explanation: '【探索开端必背】1956年毛泽东作《论十大关系》报告（提出“以苏为鉴”、调动一切积极因素）以及同年9月召开的中共八大，是党探索中国社会主义建设道路的良好开端。'
+        },
+        {
+          id: 'cq_23',
+          prompt: '首次提出社会主义经济是“公有制基础上的有计划的商品经济”、推动改革重点由农村转向城市的会议是？',
+          options: ['1978年十一届三中全会', '1984年十二届三中全会', '1992年中共十四大', '2013年十八届三中全会'],
+          answerIndex: 1,
+          explanation: '【经济体制改革三步跳】1984年十二届三中全会（有计划的商品经济、转向城市）→ 1992年十四大（确立社会主义市场经济体制目标）→ 2013年十八届三中全会（市场在资源配置中起决定性作用）。'
+        },
+        {
+          id: 'cq_24',
+          prompt: '1961年正式决定对国民经济实行“调整、巩固、充实、提高”八字方针的会议是？',
+          options: ['中共八大（1956）', '七千人大会（1962）', '八届九中全会（1961）', '十一届三中全会（1978）'],
+          answerIndex: 2,
+          explanation: '【1961年八届九中全会】正式决定对国民经济实行“调整、巩固、充实、提高”的八字方针，同时号召大兴调查研究之风；1962年七千人大会则是初步总结“大跃进”教训。'
+        },
+        {
+          id: 'cq_25',
+          prompt: '1947年十二月会议（《目前形势和我们的任务》）提出的新民主主义三大经济纲领，准确内容是？',
+          options: [
+            '没收封建阶级的土地归农民所有、没收官僚资本归新民主主义国家所有、保护民族工商业',
+            '减租减息、没收外国在华企业、发展重工业',
+            '平均分配土地、实行农业合作化、对资本主义工商业和平赎买',
+            '耕者有其田、保存富农经济、建立社会主义市场经济'
+          ],
+          answerIndex: 0,
+          explanation: '【新民主主义三大经济纲领】没收封建地主阶级的土地归农民所有（主要内容）；没收官僚资产阶级的垄断资本归新民主主义国家所有（具有民主革命和社会主义革命双重性质）；保护民族工商业（极具特色的内容）。'
+        },
+        {
+          id: 'cq_26',
+          prompt: '近代中国历史上第一次思想解放潮流是指？',
+          options: ['洋务派与顽固派的争论', '新文化运动', '维新派与守旧派的论战', '革命派与改良派的论战'],
+          answerIndex: 2,
+          explanation: '【近代论战防混】戊戌维新时期维新派与守旧派的论战（要不要变法、要不要兴民权设议院实行君主立宪、要不要废八股改科举兴西学）实质上是资产阶级思想与封建主义思想在中国的第一次正面交锋，是近代第一次思想解放潮流。'
+        },
+        {
+          id: 'cq_27',
+          prompt: '中国历史上第一部具有资产阶级共和国宪法性质的法典是？',
+          options: ['《钦定宪法大纲》（1908）', '《中华民国临时约法》（1912）', '《中国人民政治协商会议共同纲领》（1949）', '《中华人民共和国宪法》（1954）'],
+          answerIndex: 1,
+          explanation: '【宪法文献防混】1912年《中华民国临时约法》是第一部资产阶级共和国宪法性质法典；1949年《共同纲领》起临时宪法作用；1954年宪法是新中国第一部社会主义类型的宪法。'
+        },
+        {
+          id: 'cq_28',
+          prompt: '从组织上确立党对军队绝对领导（“支部建在连上”）和从思想政治上确立“思想建党、政治建军”原则分别对应？',
+          options: [
+            '三湾改编（1927）与古田会议（1929）',
+            '南昌起义（1927）与遵义会议（1935）',
+            '八七会议（1927）与洛川会议（1937）',
+            '秋收起义（1927）与中共七大（1945）'
+          ],
+          answerIndex: 0,
+          explanation: '【建军节点精准区分】南昌起义（1927.8）打响第一枪、创建人民军队开端；三湾改编（1927.9）“支部建在连上”，从组织上确立党对军队的绝对领导；古田会议（1929.12）确立思想建党、政治建军原则。'
+        },
+        {
+          id: 'cq_29',
+          prompt: '2017年中共十九大作出的新时代我国社会主要矛盾转化的科学论断是？',
+          options: [
+            '人民对于建立先进的工业国的要求同落后的农业国的现实之间的矛盾',
+            '人民日益增长的物质文化需要同落后的社会生产之间的矛盾',
+            '无产阶级同资产阶级、社会主义道路同资本主义道路之间的矛盾',
+            '人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾'
+          ],
+          answerIndex: 3,
+          explanation: '【主要矛盾三次表述】1956年八大（先进工业国要求同落后农业国现实等）；1981年十一届六中全会（物质文化需要同落后社会生产）；2017年十九大（美好生活需要和不平衡不充分的发展）。'
+        },
+        {
+          id: 'cq_30',
+          prompt: '关于2024年党的二十届三中全会与2025年党的二十届四中全会，下列表述准确的是？',
+          options: [
+            '二十届三中全会审议通过“十五五”规划建议；二十届四中全会部署全面依法治国',
+            '二十届三中全会部署进一步全面深化改革、推进中国式现代化；二十届四中全会审议通过“十五五”规划建议',
+            '两次全会均只讨论党内人事安排，不涉及经济社会发展战略',
+            '二十届三中全会首次提出新发展理念；二十届四中全会首次提出“两个确立”'
+          ],
+          answerIndex: 1,
+          explanation: '【新时代最新全会】2024年7月二十届三中全会通过《关于进一步全面深化改革、推进中国式现代化的决定》；2025年10月二十届四中全会通过“十五五”规划建议（2026—2030年）。'
+        }
+      ];
+
+      /* 索引辅助映射 */
+      const STAGE_MAP = Object.fromEntries(STAGES.map(s => [s.id, s]));
+      const MEETING_MAP = Object.fromEntries(MEETINGS.map(m => [m.id, m]));
+      const EVENT_MAP = Object.fromEntries(EVENTS.map(e => [e.id, e]));
+      const TOTAL_ITEMS = EVENTS.length + MEETINGS.length; // 79 + 42 = 121
+
+      /* =====================================================================
+       * 二、本地持久化状态管理 (localStorage + try/catch 容错)
+       * ===================================================================== */
+      const LS_MASTERED_KEY = 'shigang_mastered_v1';
+      const LS_WRONGBOOK_KEY = 'shigang_wrongbook_v1';
+
+      function loadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch (err) {
+          return fallback;
+        }
+      }
+
+      function saveStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          // 忽略沙盒存储限制
+        }
+      }
+
+      const persistedMastered = loadStorage(LS_MASTERED_KEY, { events: [], meetings: [] });
+      const state = {
+        activeTab: 'timeline',
+        masterkeyOpen: false,
+
+        // 已掌握集合
+        masteredEvents: new Set(Array.isArray(persistedMastered.events) ? persistedMastered.events : []),
+        masteredMeetings: new Set(Array.isArray(persistedMastered.meetings) ? persistedMastered.meetings : []),
+
+        // 错题本数组
+        wrongBook: loadStorage(LS_WRONGBOOK_KEY, []),
+
+        // Tab 1 状态
+        selectedStageFilter: 'all',
+        timelineSearch: '',
+        reciteMode: false,
+        inspectedStageId: 'st_1',
+        inspectedEventId: 'ev_1',
+        inspectedMeetingId: null,
+
+        // Tab 2 状态
+        meetingCategory: '全部',
+        meetingSearch: '',
+        meetingMasteryFilter: 'all',
+        blankMode: 'none', // none | year | decision | meaning
+
+        // Tab 3 状态
+        chainMaskMode: false,
+
+        // Tab 4 状态
+        practiceMode: 'quiz', // quiz | flashcard
+        quizType: 'mixed',    // mixed | meeting | stage | chain | wrongbook
+        quizSession: null,
+
+        // 闪卡状态
+        fcSource: 'all',      // all | meetings | events | unmastered
+        fcDeck: [],
+        fcIndex: 0,
+        fcFlipped: false
+      };
+
+      function persistMastery() {
+        saveStorage(LS_MASTERED_KEY, {
+          events: Array.from(state.masteredEvents),
+          meetings: Array.from(state.masteredMeetings)
+        });
+        updateGlobalProgressUI();
+      }
+
+      function persistWrongBook() {
+        saveStorage(LS_WRONGBOOK_KEY, state.wrongBook);
+        updateWrongBookUI();
+      }
+
+      /* =====================================================================
+       * 三、通用工具函数（Toast、确认弹窗、洗牌、安全转义）
+       * ===================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const inner = document.getElementById('toast-inner');
+        inner.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100', 'translate-y-0');
+          el.classList.add('opacity-0', 'translate-y-2');
+        }, 2100);
+      }
+
+      let confirmCallback = null;
+      function openConfirmModal(title, desc, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-desc').textContent = desc;
+        confirmCallback = onConfirm;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+
+      function closeConfirmModal() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        confirmCallback = null;
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* 更新顶部总进度条与导航错题角标 */
+      function updateGlobalProgressUI() {
+        const evCount = state.masteredEvents.size;
+        const mtCount = state.masteredMeetings.size;
+        const totalDone = evCount + mtCount;
+        const pct = Math.round((totalDone / TOTAL_ITEMS) * 100);
+
+        document.getElementById('progress-text').textContent = `已掌握 ${totalDone} / ${TOTAL_ITEMS} (${pct}%)`;
+        document.getElementById('progress-bar').style.width = `${pct}%`;
+        document.getElementById('progress-subtext').innerHTML = `
+          <span>时间轴事件 ${evCount} / ${EVENTS.length}</span>
+          <span>重要会议 ${mtCount} / ${MEETINGS.length}</span>
+        `;
+      }
+
+      function updateWrongBookUI() {
+        const count = state.wrongBook.length;
+        const navBadge = document.getElementById('nav-wrong-badge');
+        const statusEl = document.getElementById('practice-wrongbook-status');
+        const clearBtn = document.getElementById('btn-clear-wrongbook');
+
+        if (count > 0) {
+          navBadge.textContent = count;
+          navBadge.classList.remove('hidden');
+          clearBtn.classList.remove('hidden');
+        } else {
+          navBadge.classList.add('hidden');
+          clearBtn.classList.add('hidden');
+        }
+        statusEl.textContent = `错题本：${count} 题`;
+
+        const wbBtn = document.querySelector('[data-qtype="wrongbook"]');
+        if (wbBtn) {
+          wbBtn.textContent = count > 0 ? `专练错题本 (${count})` : '专练错题本';
+        }
+      }
+
+      /* =====================================================================
+       * 四、主标签页切换逻辑
+       * ===================================================================== */
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.tab-section').forEach(sec => {
+          sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+        });
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          if (active) {
+            btn.className = 'nav-tab flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border bg-[#B91C1C] text-white border-[#991B1B] shadow-sm';
+          } else {
+            btn.className = 'nav-tab flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all border bg-white/90 text-[#334155] border-[#E5DFD3] hover:bg-[#FAF8F4] hover:border-[#D6C7AE]';
+          }
+        });
+
+        if (tabName === 'timeline') {
+          renderTimeline();
+          renderInspector();
+        } else if (tabName === 'meetings') {
+          renderMeetings();
+        } else if (tabName === 'chains') {
+          renderChains();
+        } else if (tabName === 'practice') {
+          renderPracticeMode();
+        }
+      }
+
+      /* =====================================================================
+       * 五、标签页 1：全景时间轴与阶段图谱
+       * ===================================================================== */
+      function renderStageFilterPills() {
+        const container = document.getElementById('stage-filter-pills');
+        const allActive = state.selectedStageFilter === 'all';
+        let html = `
+          <button data-stage="all" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+            allActive
+              ? 'bg-[#1E293B] text-white border-[#1E293B] shadow-xs'
+              : 'bg-[#FAF8F4] text-[#475569] border-[#E5DFD3] hover:bg-[#F4EFE6]'
+          }">全部 10 阶段</button>
+        `;
+
+        STAGES.forEach(st => {
+          const active = state.selectedStageFilter === st.id;
+          const style = active
+            ? `background-color:${st.color}; color:#FFFFFF; border-color:${st.color};`
+            : `background-color:${st.bg}; color:${st.badgeText}; border-color:${st.border};`;
+          html += `
+            <button data-stage="${st.id}" type="button" style="${style}" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all hover:opacity-90 flex items-center gap-1">
+              <span class="opacity-75 text-[10px]">${st.order}.</span>
+              <span>${escapeHtml(st.shortName)}</span>
+            </button>
+          `;
+        });
+        container.innerHTML = html;
+
+        container.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const stageId = btn.dataset.stage;
+            state.selectedStageFilter = stageId;
+            if (stageId !== 'all') {
+              state.inspectedStageId = stageId;
+              const firstEv = EVENTS.find(e => e.stageId === stageId);
+              if (firstEv) {
+                state.inspectedEventId = firstEv.id;
+                state.inspectedMeetingId = firstEv.meetingIds[0] || null;
+              }
+            }
+            renderStageFilterPills();
+            renderTimeline();
+            renderInspector();
+          });
+        });
+      }
+
+      function filterEvents() {
+        const q = state.timelineSearch.trim().toLowerCase();
+        return EVENTS.filter(ev => {
+          if (state.selectedStageFilter !== 'all' && ev.stageId !== state.selectedStageFilter) {
+            return false;
+          }
+          if (!q) return true;
+          const stage = STAGE_MAP[ev.stageId];
+          const meetingText = ev.meetingIds.map(mid => {
+            const m = MEETING_MAP[mid];
+            return m ? `${m.name} ${m.decision} ${m.meaning}` : '';
+          }).join(' ');
+          const haystack = `${ev.year} ${ev.title} ${ev.detail} ${stage.name} ${stage.conclusions.join(' ')} ${meetingText}`.toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function renderTimeline() {
+        const container = document.getElementById('timeline-list');
+        const matched = filterEvents();
+        document.getElementById('timeline-match-count').textContent = `共 ${matched.length} 个关键节点`;
+
+        if (matched.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-10 text-center space-y-2">
+              <div class="font-serif font-bold text-base text-[#334155]">未找到匹配的时间轴节点</div>
+              <p class="text-xs text-[#64748B]">请尝试更换年份、事件关键词或切换阶段筛选</p>
+            </div>
+          `;
+          return;
+        }
+
+        // 按阶段分组渲染
+        const grouped = new Map();
+        STAGES.forEach(st => grouped.set(st.id, []));
+        matched.forEach(ev => grouped.get(ev.stageId).push(ev));
+
+        let html = '';
+        STAGES.forEach(stage => {
+          const stageEvents = grouped.get(stage.id);
+          if (!stageEvents || stageEvents.length === 0) return;
+
+          const allStageEvents = EVENTS.filter(e => e.stageId === stage.id);
+          const doneInStage = allStageEvents.filter(e => state.masteredEvents.has(e.id)).length;
+          const isInspectedStage = state.inspectedStageId === stage.id;
+
+          html += `
+            <div class="bg-white/95 border rounded-2xl overflow-hidden shadow-xs transition-all ${isInspectedStage ? 'ring-1' : ''}" style="border-color:${isInspectedStage ? stage.color : '#E5DFD3'}; ${isInspectedStage ? `--tw-ring-color:${stage.color}33;` : ''}">
+              <!-- 阶段标题头 -->
+              <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b cursor-pointer stage-header-trigger" data-stage="${stage.id}" style="background-color:${stage.bg}; border-color:${stage.border};">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-6 h-6 rounded-lg text-white font-serif font-bold text-xs flex items-center justify-center shadow-2xs" style="background-color:${stage.color};">
+                    ${stage.order}
+                  </span>
+                  <div>
+                    <h3 class="font-serif font-bold text-sm sm:text-base text-[#1E293B] leading-tight">
+                      ${escapeHtml(stage.name)}
+                    </h3>
+                    <span class="text-[11px] font-semibold" style="color:${stage.badgeText};">${escapeHtml(stage.span)}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-white/80 border tabular-nums" style="border-color:${stage.border}; color:${stage.badgeText};">
+                    已掌握 ${doneInStage}/${allStageEvents.length}
+                  </span>
+                  <span class="text-[11px] font-semibold underline decoration-dotted underline-offset-2" style="color:${stage.color};">
+                    看阶段结论
+                  </span>
+                </div>
+              </div>
+
+              <!-- 阶段内时间轴节点 -->
+              <div class="p-4 sm:px-5 relative">
+                <!-- 垂直时间轴主线 -->
+                <div class="absolute left-[26px] sm:left-[30px] top-6 bottom-6 w-[2px]" style="background-color:${stage.border};"></div>
+
+                <div class="space-y-3">
+                  ${stageEvents.map(ev => {
+                    const isSelected = state.inspectedEventId === ev.id;
+                    const isMastered = state.masteredEvents.has(ev.id);
+                    const maskClass = state.reciteMode ? 'recite-mask is-masked' : '';
+                    return `
+                      <div class="relative pl-7 sm:pl-8 group">
+                        <!-- 时间节点圆点 -->
+                        <span class="absolute left-[4px] top-3.5 w-3 h-3 rounded-full border-2 bg-white transition-transform ${isSelected ? 'scale-125' : 'group-hover:scale-110'}" style="border-color:${stage.color}; ${isMastered ? `background-color:${stage.color};` : ''}"></span>
+
+                        <!-- 事件卡片 -->
+                        <div class="event-card rounded-xl border p-3 transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#FFFDF9] shadow-sm'
+                            : 'bg-[#FAF8F4]/70 hover:bg-white border-[#EAE4D8]'
+                        }" data-ev="${ev.id}" style="${isSelected ? `border-color:${stage.color}; box-shadow: 0 2px 10px ${stage.color}18;` : ''}">
+                          <div class="flex items-start justify-between gap-2.5">
+                            <div class="space-y-1 flex-1 min-w-0">
+                              <div class="flex flex-wrap items-center gap-2">
+                                <span class="font-serif font-bold text-xs px-2 py-0.5 rounded-md tabular-nums" style="background-color:${stage.bg}; color:${stage.badgeText}; border:1px solid ${stage.border};">
+                                  ${escapeHtml(ev.year)}
+                                </span>
+                                <h4 class="font-bold text-sm text-[#1E293B]">${escapeHtml(ev.title)}</h4>
+                              </div>
+                              <p class="text-xs sm:text-[13px] text-[#475569] leading-relaxed px-1.5 py-1 ${maskClass}" data-mask-toggle="true">
+                                ${escapeHtml(ev.detail)}
+                              </p>
+                              ${ev.meetingIds.length > 0 ? `
+                                <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                                  ${ev.meetingIds.map(mid => {
+                                    const m = MEETING_MAP[mid];
+                                    if (!m) return '';
+                                    const isMtSelected = state.inspectedMeetingId === mid && isSelected;
+                                    return `
+                                      <button type="button" class="meeting-pill inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-all ${
+                                        isMtSelected
+                                          ? 'bg-[#B91C1C] text-white border-[#991B1B]'
+                                          : 'bg-[#FEF2F2] text-[#B91C1C] border-[#FECACA] hover:bg-[#FEE2E2]'
+                                      }" data-ev="${ev.id}" data-mt="${mid}">
+                                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                                        ${escapeHtml(m.name)}
+                                      </button>
+                                    `;
+                                  }).join('')}
+                                </div>
+                              ` : ''}
+                            </div>
+
+                            <!-- 已掌握勾选按钮 -->
+                            <button type="button" class="btn-master-ev shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
+                              isMastered
+                                ? 'bg-[#F0FDF4] text-[#166534] border-[#86EFAC]'
+                                : 'bg-white text-[#94A3B8] border-[#E5DFD3] hover:text-[#475569] hover:border-[#CBD5E1]'
+                            }" data-ev="${ev.id}" title="标记是否已掌握">
+                              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                              <span class="hidden sm:inline">${isMastered ? '已掌握' : '掌握'}</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        container.innerHTML = html;
+
+        // 绑定事件：阶段标题点击
+        container.querySelectorAll('.stage-header-trigger').forEach(el => {
+          el.addEventListener('click', () => {
+            const stId = el.dataset.stage;
+            state.inspectedStageId = stId;
+            const firstEv = EVENTS.find(e => e.stageId === stId);
+            if (firstEv) {
+              state.inspectedEventId = firstEv.id;
+              state.inspectedMeetingId = firstEv.meetingIds[0] || null;
+            }
+            renderTimeline();
+            renderInspector();
+            if (window.innerWidth < 1024) openMobileDrawer();
+          });
+        });
+
+        // 绑定事件：事件卡片点击
+        container.querySelectorAll('.event-card').forEach(card => {
+          card.addEventListener('click', (e) => {
+            // 如果点击的是已掌握按钮或会议标签，交由各自处理器
+            if (e.target.closest('.btn-master-ev') || e.target.closest('.meeting-pill')) return;
+            // 如果处于背诵遮罩且点击了遮罩文本，先揭晓遮罩
+            const maskEl = e.target.closest('[data-mask-toggle="true"]');
+            if (maskEl && maskEl.classList.contains('is-masked')) {
+              maskEl.classList.remove('is-masked');
+              return;
+            }
+            const evId = card.dataset.ev;
+            const ev = EVENT_MAP[evId];
+            if (!ev) return;
+            state.inspectedEventId = ev.id;
+            state.inspectedStageId = ev.stageId;
+            state.inspectedMeetingId = ev.meetingIds[0] || null;
+            renderTimeline();
+            renderInspector();
+            if (window.innerWidth < 1024) openMobileDrawer();
+          });
+        });
+
+        // 绑定事件：会议徽章点击
+        container.querySelectorAll('.meeting-pill').forEach(pill => {
+          pill.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const evId = pill.dataset.ev;
+            const mtId = pill.dataset.mt;
+            const ev = EVENT_MAP[evId];
+            if (!ev) return;
+            state.inspectedEventId = ev.id;
+            state.inspectedStageId = ev.stageId;
+            state.inspectedMeetingId = mtId;
+            renderTimeline();
+            renderInspector();
+            if (window.innerWidth < 1024) openMobileDrawer();
+          });
+        });
+
+        // 绑定事件：事件已掌握切换
+        container.querySelectorAll('.btn-master-ev').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const evId = btn.dataset.ev;
+            if (state.masteredEvents.has(evId)) {
+              state.masteredEvents.delete(evId);
+            } else {
+              state.masteredEvents.add(evId);
+            }
+            persistMastery();
+            renderTimeline();
+            renderInspector();
+          });
+        });
+      }
+
+      /* 构建右侧粘性详情面板 HTML（同时复用于移动端抽屉） */
+      function buildInspectorHTML() {
+        const stage = STAGE_MAP[state.inspectedStageId] || STAGES[0];
+        const ev = EVENT_MAP[state.inspectedEventId] || EVENTS[0];
+        const linkedMeetings = ev ? ev.meetingIds.map(id => MEETING_MAP[id]).filter(Boolean) : [];
+        const activeMeeting = (state.inspectedMeetingId && MEETING_MAP[state.inspectedMeetingId])
+          ? MEETING_MAP[state.inspectedMeetingId]
+          : (linkedMeetings[0] || null);
+        const maskClass = state.reciteMode ? 'recite-mask is-masked' : '';
+
+        return `
+          <!-- 1. 阶段核心结论卡片 -->
+          <div class="bg-white/95 rounded-2xl border overflow-hidden shadow-sm" style="border-color:${stage.border};">
+            <div class="px-4 py-3 border-b flex items-center justify-between gap-2" style="background-color:${stage.bg}; border-color:${stage.border};">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-5 rounded-full" style="background-color:${stage.color};"></span>
+                <div>
+                  <div class="text-[11px] font-semibold opacity-80" style="color:${stage.badgeText};">
+                    第 ${stage.order} 阶段 · ${escapeHtml(stage.span)}
+                  </div>
+                  <h3 class="font-serif font-bold text-base text-[#1E293B]">
+                    ${escapeHtml(stage.conclusionTitle)}
+                  </h3>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white/80 border" style="border-color:${stage.border}; color:${stage.badgeText};">
+                阶段结论
+              </span>
+            </div>
+            <div class="p-4 space-y-2.5">
+              ${stage.conclusions.map(line => `
+                <div class="flex items-start gap-2 text-xs sm:text-[13px] text-[#334155] leading-relaxed">
+                  <span class="w-1.5 h-1.5 rounded-full mt-2 shrink-0" style="background-color:${stage.color};"></span>
+                  <span>${escapeHtml(line)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 2. 当前选中节点与关联会议详情 -->
+          ${ev ? `
+            <div class="bg-white/95 rounded-2xl border border-[#E5DFD3] p-4 shadow-sm space-y-3.5">
+              <div class="flex items-start justify-between gap-2 pb-2.5 border-b border-[#EFE9DD]">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="font-serif font-bold text-xs px-2 py-0.5 rounded-md" style="background-color:${stage.bg}; color:${stage.badgeText}; border:1px solid ${stage.border};">
+                      ${escapeHtml(ev.year)}
+                    </span>
+                    <span class="text-xs text-[#64748B]">${escapeHtml(stage.name)}</span>
+                  </div>
+                  <h4 class="font-serif font-bold text-lg text-[#1E293B]">${escapeHtml(ev.title)}</h4>
+                </div>
+                <button type="button" class="inspector-master-ev shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
+                  state.masteredEvents.has(ev.id)
+                    ? 'bg-[#F0FDF4] text-[#166534] border-[#86EFAC]'
+                    : 'bg-[#FAF8F4] text-[#64748B] border-[#E5DFD3] hover:border-[#B91C1C] hover:text-[#B91C1C]'
+                }" data-ev="${ev.id}">
+                  ${state.masteredEvents.has(ev.id) ? '✓ 事件已掌握' : '+ 标记掌握'}
+                </button>
+              </div>
+
+              <div class="space-y-1">
+                <div class="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">事件要点</div>
+                <p class="text-sm text-[#1E293B] leading-relaxed bg-[#FAF8F4] rounded-xl p-3 border border-[#EFE9DD] ${maskClass}" data-mask-toggle="true">
+                  ${escapeHtml(ev.detail)}
+                </p>
+              </div>
+
+              ${linkedMeetings.length > 0 ? `
+                <div class="space-y-2.5 pt-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-[#B91C1C] flex items-center gap-1">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                      关联重要会议（${linkedMeetings.length}）
+                    </span>
+                    ${linkedMeetings.length > 1 ? `
+                      <div class="flex gap-1">
+                        ${linkedMeetings.map(m => `
+                          <button type="button" class="inspector-switch-mt px-2 py-0.5 rounded text-[11px] font-semibold border transition-colors ${
+                            activeMeeting && activeMeeting.id === m.id
+                              ? 'bg-[#B91C1C] text-white border-[#991B1B]'
+                              : 'bg-[#FAF8F4] text-[#475569] border-[#E5DFD3]'
+                          }" data-mt="${m.id}">${escapeHtml(m.name)}</button>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  ${activeMeeting ? `
+                    <div class="rounded-xl bg-[#FEF2F2]/55 border border-[#FECACA] p-3.5 space-y-2.5">
+                      <div class="flex items-center justify-between gap-2">
+                        <div>
+                          <span class="font-serif font-bold text-sm text-[#991B1B]">${escapeHtml(activeMeeting.year)} · ${escapeHtml(activeMeeting.name)}</span>
+                          <span class="ml-1.5 text-[10px] px-1.5 py-0.5 rounded bg-white text-[#7F1D1D] border border-[#FECACA]">${escapeHtml(activeMeeting.category)}</span>
+                        </div>
+                        <button type="button" class="inspector-master-mt px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-all ${
+                          state.masteredMeetings.has(activeMeeting.id)
+                            ? 'bg-[#F0FDF4] text-[#166534] border-[#86EFAC]'
+                            : 'bg-white text-[#64748B] border-[#E5DFD3] hover:text-[#B91C1C]'
+                        }" data-mt="${activeMeeting.id}">
+                          ${state.masteredMeetings.has(activeMeeting.id) ? '✓ 会议已掌握' : '+ 掌握会议'}
+                        </button>
+                      </div>
+                      <div>
+                        <div class="text-[11px] font-bold text-[#991B1B] mb-0.5">提出 / 决定</div>
+                        <p class="text-xs sm:text-[13px] text-[#1E293B] leading-relaxed bg-white/85 rounded-lg p-2.5 border border-[#FEE2E2] ${maskClass}" data-mask-toggle="true">
+                          ${escapeHtml(activeMeeting.decision)}
+                        </p>
+                      </div>
+                      <div>
+                        <div class="text-[11px] font-bold text-[#991B1B] mb-0.5">定位 / 意义</div>
+                        <p class="text-xs sm:text-[13px] text-[#1E293B] leading-relaxed bg-white/85 rounded-lg p-2.5 border border-[#FEE2E2] ${maskClass}" data-mask-toggle="true">
+                          ${escapeHtml(activeMeeting.meaning)}
+                        </p>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : `
+                <div class="text-xs text-[#94A3B8] italic pt-1">该年份节点无独立对应的${MEETINGS.length}个核心会议卡片，请结合上方阶段结论记忆。</div>
+              `}
+            </div>
+          ` : ''}
+        `;
+      }
+
+      function bindInspectorEvents(rootEl) {
+        rootEl.querySelectorAll('[data-mask-toggle="true"]').forEach(el => {
+          el.addEventListener('click', () => {
+            if (el.classList.contains('is-masked')) {
+              el.classList.remove('is-masked');
+            }
+          });
+        });
+
+        rootEl.querySelectorAll('.inspector-master-ev').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.ev;
+            if (state.masteredEvents.has(id)) state.masteredEvents.delete(id);
+            else state.masteredEvents.add(id);
+            persistMastery();
+            renderTimeline();
+            renderInspector();
+          });
+        });
+
+        rootEl.querySelectorAll('.inspector-master-mt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.mt;
+            if (state.masteredMeetings.has(id)) state.masteredMeetings.delete(id);
+            else state.masteredMeetings.add(id);
+            persistMastery();
+            renderInspector();
+          });
+        });
+
+        rootEl.querySelectorAll('.inspector-switch-mt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.inspectedMeetingId = btn.dataset.mt;
+            renderTimeline();
+            renderInspector();
+          });
+        });
+      }
+
+      function renderInspector() {
+        const html = buildInspectorHTML();
+        const desktopEl = document.getElementById('timeline-inspector');
+        desktopEl.innerHTML = html;
+        bindInspectorEvents(desktopEl);
+
+        const mobileContent = document.getElementById('mobile-drawer-content');
+        if (!document.getElementById('mobile-drawer-overlay').classList.contains('hidden')) {
+          mobileContent.innerHTML = html;
+          bindInspectorEvents(mobileContent);
+        }
+      }
+
+      function openMobileDrawer() {
+        const overlay = document.getElementById('mobile-drawer-overlay');
+        const content = document.getElementById('mobile-drawer-content');
+        content.innerHTML = buildInspectorHTML();
+        bindInspectorEvents(content);
+        overlay.classList.remove('hidden');
+      }
+
+      function closeMobileDrawer() {
+        document.getElementById('mobile-drawer-overlay').classList.add('hidden');
+      }
+
+      /* =====================================================================
+       * 六、标签页 2：重要会议全览（42个核心会议 + 考前挖空模式）
+       * ===================================================================== */
+      const MEETING_CATEGORIES = [
+        { key: '全部', label: '全部', count: MEETINGS.length, color: '#1E293B' },
+        { key: '建党与大革命', label: '建党与大革命', count: MEETINGS.filter(m => m.category === '建党与大革命').length, color: '#B45309' },
+        { key: '革命时期', label: '革命时期', count: MEETINGS.filter(m => m.category === '革命时期').length, color: '#9F1239' },
+        { key: '社会主义革命、建设与转折', label: '社会主义革命、建设与转折', count: MEETINGS.filter(m => m.category === '社会主义革命、建设与转折').length, color: '#0F766E' },
+        { key: '改革开放与新时代', label: '改革开放与新时代', count: MEETINGS.filter(m => m.category === '改革开放与新时代').length, color: '#1D4ED8' }
+      ];
+
+      function renderMeetingCategoryPills() {
+        const container = document.getElementById('meeting-category-pills');
+        container.innerHTML = MEETING_CATEGORIES.map(cat => {
+          const active = state.meetingCategory === cat.key;
+          return `
+            <button data-mcat="${cat.key}" type="button" class="px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+              active
+                ? 'text-white shadow-xs'
+                : 'bg-[#FAF8F4] text-[#475569] border-[#E5DFD3] hover:bg-[#F4EFE6]'
+            }" style="${active ? `background-color:${cat.color}; border-color:${cat.color};` : ''}">
+              ${escapeHtml(cat.label)} <span class="opacity-75 ml-0.5">(${cat.count})</span>
+            </button>
+          `;
+        }).join('');
+
+        container.querySelectorAll('button').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.meetingCategory = btn.dataset.mcat;
+            renderMeetingCategoryPills();
+            renderMeetings();
+          });
+        });
+      }
+
+      function updateBlankModeButtons() {
+        document.querySelectorAll('.blank-btn').forEach(btn => {
+          const active = btn.dataset.blank === state.blankMode;
+          btn.className = `blank-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all ${
+            active
+              ? 'bg-[#B91C1C] text-white border-[#991B1B] shadow-2xs'
+              : 'bg-[#FAF8F4] text-[#475569] border-[#E5DFD3] hover:bg-[#F4EFE6]'
+          }`;
+        });
+        document.getElementById('btn-reset-blanks').classList.toggle('hidden', state.blankMode === 'none');
+      }
+
+      function renderMeetings() {
+        updateBlankModeButtons();
+        const q = state.meetingSearch.trim().toLowerCase();
+        const filtered = MEETINGS.filter(m => {
+          if (state.meetingCategory !== '全部' && m.category !== state.meetingCategory) return false;
+          const isMastered = state.masteredMeetings.has(m.id);
+          if (state.meetingMasteryFilter === 'mastered' && !isMastered) return false;
+          if (state.meetingMasteryFilter === 'unmastered' && isMastered) return false;
+          if (!q) return true;
+          return `${m.year} ${m.name} ${m.category} ${m.decision} ${m.meaning}`.toLowerCase().includes(q);
+        });
+
+        document.getElementById('meeting-count-label').textContent = `显示 ${filtered.length} / ${MEETINGS.length} 项`;
+        const grid = document.getElementById('meetings-grid');
+
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="md:col-span-2 bg-white/95 border border-[#E5DFD3] rounded-2xl p-10 text-center space-y-2">
+              <div class="font-serif font-bold text-base text-[#334155]">没有符合筛选条件的会议</div>
+              <p class="text-xs text-[#64748B]">请清除搜索词或切换掌握状态筛选</p>
+            </div>
+          `;
+          return;
+        }
+
+        const catColors = {
+          '建党与大革命': { bg: '#FFFBEB', text: '#92400E', border: '#FDE68A', accent: '#B45309' },
+          '革命时期': { bg: '#FFF1F2', text: '#881337', border: '#FECDD3', accent: '#9F1239' },
+          '社会主义革命、建设与转折': { bg: '#F0FDFA', text: '#115E59', border: '#99F6E4', accent: '#0F766E' },
+          '改革开放与新时代': { bg: '#EFF6FF', text: '#1E40AF', border: '#BFDBFE', accent: '#1D4ED8' }
+        };
+
+        grid.innerHTML = filtered.map((m, idx) => {
+          const c = catColors[m.category] || catColors['革命时期'];
+          const stage = STAGE_MAP[m.stageId];
+          const isMastered = state.masteredMeetings.has(m.id);
+          const maskYear = state.blankMode === 'year' ? 'recite-mask is-masked mask-compact' : '';
+          const maskDecision = state.blankMode === 'decision' ? 'recite-mask is-masked' : '';
+          const maskMeaning = state.blankMode === 'meaning' ? 'recite-mask is-masked' : '';
+          const num = MEETINGS.indexOf(m) + 1;
+
+          return `
+            <article class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-4 sm:p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-3.5 relative overflow-hidden">
+              <div class="absolute top-0 left-0 right-0 h-1" style="background-color:${c.accent};"></div>
+
+              <div class="space-y-3">
+                <!-- 头部：序号、年份、名称、分类 -->
+                <div class="flex items-start justify-between gap-2.5 pt-0.5">
+                  <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[11px] font-bold text-[#94A3B8] tabular-nums">#${String(num).padStart(2, '0')}</span>
+                      <span class="font-serif font-bold text-sm px-2.5 py-0.5 rounded-lg tabular-nums inline-block min-w-[58px] text-center ${maskYear}" data-blank-reveal="true" style="background-color:${c.bg}; color:${c.text}; border:1px solid ${c.border};">
+                        ${escapeHtml(m.year)}
+                      </span>
+                      <h3 class="font-serif font-bold text-base sm:text-lg text-[#1E293B]">
+                        ${escapeHtml(m.name)}
+                      </h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md border" style="background-color:${c.bg}; color:${c.text}; border-color:${c.border};">
+                        ${escapeHtml(m.category)}
+                      </span>
+                      ${stage ? `
+                        <span class="text-[11px] text-[#64748B] px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#EAE4D8]">
+                          ${escapeHtml(stage.name)}
+                        </span>
+                      ` : ''}
+                    </div>
+                  </div>
+
+                  <button type="button" class="btn-master-mt shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold border transition-all ${
+                    isMastered
+                      ? 'bg-[#F0FDF4] text-[#166534] border-[#86EFAC]'
+                      : 'bg-[#FAF8F4] text-[#64748B] border-[#E5DFD3] hover:text-[#166534] hover:border-[#86EFAC]'
+                  }" data-mt="${m.id}">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    ${isMastered ? '已掌握' : '掌握'}
+                  </button>
+                </div>
+
+                <!-- 提出/决定 -->
+                <div class="space-y-1">
+                  <div class="text-[11px] font-bold text-[#475569] flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full" style="background-color:${c.accent};"></span>
+                    提出 / 决定
+                  </div>
+                  <div class="text-xs sm:text-[13.5px] text-[#1E293B] leading-relaxed bg-[#FAF8F4] rounded-xl p-3 border border-[#EFE9DD] ${maskDecision}" data-blank-reveal="true">
+                    ${escapeHtml(m.decision)}
+                  </div>
+                </div>
+
+                <!-- 定位/意义 -->
+                <div class="space-y-1">
+                  <div class="text-[11px] font-bold text-[#B91C1C] flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#B91C1C]"></span>
+                    定位 / 意义
+                  </div>
+                  <div class="text-xs sm:text-[13.5px] text-[#1E293B] leading-relaxed bg-[#FEF2F2]/45 rounded-xl p-3 border border-[#FEE2E2] ${maskMeaning}" data-blank-reveal="true">
+                    ${escapeHtml(m.meaning)}
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        // 绑定点击翻开挖空
+        grid.querySelectorAll('[data-blank-reveal="true"]').forEach(el => {
+          el.addEventListener('click', () => {
+            if (el.classList.contains('is-masked')) {
+              el.classList.remove('is-masked');
+            }
+          });
+        });
+
+        // 绑定掌握切换
+        grid.querySelectorAll('.btn-master-mt').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.mt;
+            if (state.masteredMeetings.has(id)) state.masteredMeetings.delete(id);
+            else state.masteredMeetings.add(id);
+            persistMastery();
+            renderMeetings();
+          });
+        });
+      }
+
+      /* =====================================================================
+       * 七、标签页 3：横向防混 · 九大高频专题政策链
+       * ===================================================================== */
+      function renderChains() {
+        const container = document.getElementById('chains-container');
+        const mCls = state.chainMaskMode ? 'recite-mask is-masked' : '';
+
+        const landSteps = [
+          { stage: '土地革命时期', year: '1927—1937', policy: '没收地主土地', note: '靠贫雇农、联合中农、限制富农、保护中小工商业者、消灭地主阶级', color: '#9F1239', bg: '#FFF1F2', border: '#FECDD3' },
+          { stage: '全面抗战时期', year: '1937—1945', policy: '减租减息', note: '地主减租减息、农民交租交息，巩固抗日民族统一战线', color: '#991B1B', bg: '#FEF2F2', border: '#FECACA' },
+          { stage: '解放战争时期', year: '1947', policy: '耕者有其田 / 《中国土地法大纲》', note: '废除封建性及半封建性剥削土地制度，征收富农多余土地财产', color: '#B91C1C', bg: '#FEF2F2', border: '#FCA5A5' },
+          { stage: '社会主义革命初期', year: '1950', policy: '土地改革（保存富农经济）', note: '《土地改革法》新解放区土改，保存富农经济，仍为农民个体所有制', color: '#166534', bg: '#F0FDF4', border: '#BBF7D0' },
+          { stage: '三大改造时期', year: '1953—1956', policy: '农业合作化', note: '互助组→初级社→高级社，实现土地由私有转为社会主义集体公有制', color: '#0F766E', bg: '#F0FDFA', border: '#99F6E4' },
+          { stage: '改革开放新时期', year: '1978 至今', policy: '家庭联产承包责任制', note: '坚持土地集体所有制不变，实行统分结合、双层经营，所有权与承包经营权分离', color: '#1D4ED8', bg: '#EFF6FF', border: '#BFDBFE' }
+        ];
+
+        const frontSteps = [
+          { stage: '大革命时期', year: '1924—1927', name: '国民革命联合战线', note: '国民党一大标志正式形成（工、农、小资、民族资产阶级）', color: '#C2410C', bg: '#FFF7ED', border: '#FDBA74' },
+          { stage: '土地革命时期', year: '1927—1937', name: '工农民主统一战线', note: '以工农联盟为主体（含小资产阶级），反蒋反封建', color: '#9F1239', bg: '#FFF1F2', border: '#FECDD3' },
+          { stage: '全面抗战时期', year: '1937—1945', name: '抗日民族统一战线', note: '瓦窑堡会议提出、1937.9正式形成，最广泛全民族抗战（含亲英美派大地主大资产阶级）', color: '#991B1B', bg: '#FEF2F2', border: '#FECACA' },
+          { stage: '解放战争时期', year: '1945—1949', name: '人民民主统一战线', note: '团结各民主党派和人民大众，孤立国民党反动派，筹建新中国', color: '#B91C1C', bg: '#FEF2F2', border: '#FCA5A5' },
+          { stage: '改革开放与新时代', year: '1978 至今', name: '爱国统一战线', note: '全体社会主义劳动者、建设者、拥护社会主义和祖国统一的爱国者', color: '#1D4ED8', bg: '#EFF6FF', border: '#BFDBFE' }
+        ];
+
+        const theorySteps = [
+          { year: '1938', congress: '六届六中全会', highlight: '首次提出“马克思主义中国化”', note: '毛泽东作《论新阶段》报告，开启理论自觉', color: '#9F1239' },
+          { year: '1945', congress: '中共七大', highlight: '毛泽东思想写入党章', note: '确立为党的指导思想；概括三大作风', color: '#991B1B' },
+          { year: '1982', congress: '中共十二大', highlight: '中国特色社会主义主题', note: '走自己的道路，建设有中国特色的社会主义', color: '#1D4ED8' },
+          { year: '1997', congress: '中共十五大', highlight: '邓小平理论写入党章', note: '确立为指导思想；提出依法治国基本方略', color: '#1D4ED8' },
+          { year: '2002', congress: '中共十六大', highlight: '“三个代表”写入党章', note: '确立为指导思想；提出全面“建设”小康社会', color: '#1D4ED8' },
+          { year: '2007', congress: '中共十七大', highlight: '科学发展观首次写入党章', note: '十六届三中全会提出→十七大写入党章并深入阐述（未确立为指导思想）', color: '#0F766E' },
+          { year: '2012', congress: '中共十八大', highlight: '科学发展观确立为指导思想', note: '形成“五位一体”布局；提出全面“建成”小康社会', color: '#6D28D9' },
+          { year: '2017', congress: '中共十九大', highlight: '习近平新时代思想写入党章', note: '确立为指导思想；判断进入新时代与主要矛盾变化', color: '#6D28D9' },
+          { year: '2022', congress: '中共二十大', highlight: '中国式现代化与“两个结合”', note: '明确中心任务与“六个必须坚持”，推进民族复兴', color: '#B91C1C' }
+        ];
+
+        const maoWorks = [
+          { period: '大革命时期', year: '1925 / 1927', title: '《中国社会各阶级的分析》/《湖南农民运动考察报告》', point: '指出分清敌友是革命的首要问题；阐明农民问题在国民革命中的中心地位，是毛泽东思想萌芽代表作。', color: '#C2410C', bg: '#FFF7ED', border: '#FDBA74' },
+          { period: '土地革命时期', year: '1928', title: '《中国的红色政权为什么能够存在？》/《井冈山的斗争》', point: '科学论证红色政权存在发展的原因与条件，提出“工农武装割据”思想。', color: '#9F1239', bg: '#FFF1F2', border: '#FECDD3' },
+          { period: '土地革命时期', year: '1930.1 / 1930.5', title: '《星星之火，可以燎原》/《反对本本主义》', point: '前者标志农村包围城市道路理论初步形成；后者首次提出“没有调查，没有发言权”，是思想路线萌芽。', color: '#9F1239', bg: '#FFF1F2', border: '#FECDD3' },
+          { period: '全面抗战时期', year: '1937 / 1938', title: '《实践论》《矛盾论》/《论持久战》', point: '“两论”奠定实事求是哲学基础；《论持久战》预见防御—相持—反攻三阶段，提出“兵民是胜利之本”。', color: '#991B1B', bg: '#FEF2F2', border: '#FECACA' },
+          { period: '全面抗战时期', year: '1939 / 1940', title: '《〈共产党人〉发刊词》/《新民主主义论》', point: '前者提出“三大法宝”及党建“伟大工程”；后者系统阐明新民主主义理论，标志毛泽东思想走向成熟。', color: '#991B1B', bg: '#FEF2F2', border: '#FECACA' },
+          { period: '解放战争时期', year: '1947 / 1948 / 1949', title: '《目前形势和我们的任务》/《晋绥讲话》/《论人民民主专政》', point: '分别提出新民主主义三大经济纲领、完整表述新民主主义革命总路线、阐明新中国国家政权建设理论。', color: '#B91C1C', bg: '#FEF2F2', border: '#FCA5A5' },
+          { period: '社会主义建设时期', year: '1956 / 1957', title: '《论十大关系》/《关于正确处理人民内部矛盾的问题》', point: '前者提出“以苏为鉴”、调动一切积极因素（良好开端）；后者系统提出社会主义社会两类矛盾学说。', color: '#0F766E', bg: '#F0FDFA', border: '#99F6E4' }
+        ];
+
+        const contradictions = [
+          { tag: '近代社会（1840—1949）', node: '半殖民地半封建社会', content: '帝国主义和中华民族的矛盾（最主要矛盾）、封建主义和人民大众的矛盾。', task: '反帝反封建，争取民族独立、人民解放', color: '#9A5B32', bg: '#FDF6F0', border: '#E7CBB6' },
+          { tag: '社会主义建设初期（1956）', node: '中共八大', content: '人民对于建立先进的工业国的要求同落后的农业国的现实之间的矛盾；人民对于经济文化迅速发展的需要同当前经济文化不能满足人民需要的状况之间的矛盾。', task: '集中力量发展社会生产力，把我国尽快从落后农业国变为先进工业国', color: '#0F766E', bg: '#F0FDFA', border: '#99F6E4' },
+          { tag: '改革开放新时期（1981）', node: '十一届六中全会', content: '人民日益增长的物质文化需要同落后的社会生产之间的矛盾。', task: '以经济建设为中心，坚持四项基本原则，坚持改革开放', color: '#1D4ED8', bg: '#EFF6FF', border: '#BFDBFE' },
+          { tag: '中国特色社会主义新时代（2017）', node: '中共十九大', content: '人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。', task: '贯彻新发展理念、推动高质量发展，促进共同富裕（初级阶段基本国情没有变）', color: '#6D28D9', bg: '#F5F3FF', border: '#DDD6FE' }
+        ];
+
+        container.innerHTML = `
+          <!-- 1. 土地政策演进链 -->
+          <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFE9DD]">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#9F1239] text-white font-serif font-bold text-xs flex items-center justify-center">一</span>
+                <h3 class="font-serif font-bold text-base sm:text-lg text-[#1E293B]">土地政策演进链（6阶段全链路）</h3>
+              </div>
+              <span class="text-xs text-[#64748B]">高频易混：1947耕者有其田 vs 1950保存富农经济 vs 1956公有化 vs 1978包产到户</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${landSteps.map((s, i) => `
+                <div class="relative flex flex-col rounded-xl border p-3.5" style="background-color:${s.bg}; border-color:${s.border};">
+                  <div class="flex items-center justify-between text-[11px] font-bold mb-1.5" style="color:${s.color};">
+                    <span>${i + 1}. ${escapeHtml(s.stage)}</span>
+                    <span class="opacity-75">${escapeHtml(s.year)}</span>
+                  </div>
+                  <div class="font-serif font-bold text-sm text-[#1E293B] bg-white/90 rounded-lg px-2.5 py-2 border border-white/80 mb-2 ${mCls}" data-chain-reveal="true">
+                    ${escapeHtml(s.policy)}
+                  </div>
+                  <p class="text-xs text-[#475569] leading-relaxed mt-auto">${escapeHtml(s.note)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 2. 统一战线演进链 -->
+          <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFE9DD]">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#C2410C] text-white font-serif font-bold text-xs flex items-center justify-center">二</span>
+                <h3 class="font-serif font-bold text-base sm:text-lg text-[#1E293B]">统一战线演进链</h3>
+              </div>
+              <span class="text-xs text-[#64748B]">五大时期对应五种统一战线准确名称</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+              ${frontSteps.map((s, i) => `
+                <div class="relative flex flex-col rounded-xl border p-3.5" style="background-color:${s.bg}; border-color:${s.border};">
+                  <div class="flex items-center justify-between text-[11px] font-bold mb-1.5" style="color:${s.color};">
+                    <span>${escapeHtml(s.stage)}</span>
+                    <span class="opacity-75">${escapeHtml(s.year)}</span>
+                  </div>
+                  <div class="font-serif font-bold text-sm text-[#1E293B] bg-white/90 rounded-lg px-2.5 py-2 border border-white/80 mb-2 ${mCls}" data-chain-reveal="true">
+                    ${escapeHtml(s.name)}
+                  </div>
+                  <p class="text-xs text-[#475569] leading-relaxed mt-auto">${escapeHtml(s.note)}</p>
+                  ${i < frontSteps.length - 1 ? `
+                    <span class="hidden md:flex absolute -right-3 top-1/2 -translate-y-1/2 z-10 w-5 h-5 rounded-full bg-white border border-[#E5DFD3] items-center justify-center text-[#B91C1C] font-bold text-xs shadow-2xs">→</span>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 3. 历史标志与转折节点防混链 -->
+          <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFE9DD]">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#B91C1C] text-white font-serif font-bold text-xs flex items-center justify-center">三</span>
+                <h3 class="font-serif font-bold text-base sm:text-lg text-[#1E293B]">关键历史标志节点防混链</h3>
+              </div>
+              <span class="text-xs text-[#B91C1C] font-medium">必考防混：1840起点 / 1919开端 / 1931抗战起点 / 1937全民族抗战 / 1949基本胜利 / 1956制度确立</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div class="rounded-2xl bg-[#FDF6F0] border border-[#E7CBB6] p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-black text-2xl text-[#9A5B32]">1840</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#7C4320] border border-[#E7CBB6]">近代起点</span>
+                </div>
+                <div class="font-serif font-bold text-base text-[#1E293B]">鸦片战争</div>
+                <div class="text-xs sm:text-sm font-semibold text-[#7C4320] bg-white/90 rounded-lg px-3 py-2 border border-[#EFE2D4] ${mCls}" data-chain-reveal="true">
+                  中国近代史起点；开始沦为半殖民地半封建社会
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-black text-2xl text-[#B45309]">1919</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#92400E] border border-[#FDE68A]">革命开端</span>
+                </div>
+                <div class="font-serif font-bold text-base text-[#1E293B]">五四运动</div>
+                <div class="text-xs sm:text-sm font-semibold text-[#92400E] bg-white/90 rounded-lg px-3 py-2 border border-[#FEF3C7] ${mCls}" data-chain-reveal="true">
+                  中国新民主主义革命的开端
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-black text-2xl text-[#9F1239]">1931 / 1937</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#881337] border border-[#FECDD3]">抗战双节点</span>
+                </div>
+                <div class="font-serif font-bold text-base text-[#1E293B]">九一八事变 → 七七事变</div>
+                <div class="text-xs sm:text-sm font-semibold text-[#881337] bg-white/90 rounded-lg px-3 py-2 border border-[#FFE4E6] ${mCls}" data-chain-reveal="true">
+                  1931抗战起点与世界反法西斯序幕 → 1937全民族抗战开始
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#FEF2F2] border border-[#FECACA] p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-black text-2xl text-[#B91C1C]">1949</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#991B1B] border border-[#FECACA]">革命胜利</span>
+                </div>
+                <div class="font-serif font-bold text-base text-[#1E293B]">新中国成立</div>
+                <div class="text-xs sm:text-sm font-semibold text-[#991B1B] bg-white/90 rounded-lg px-3 py-2 border border-[#FEE2E2] ${mCls}" data-chain-reveal="true">
+                  新民主主义革命基本胜利（进入新民主主义社会）
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#F0FDF4] border border-[#BBF7D0] p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-black text-2xl text-[#166534]">1956</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#14532D] border border-[#BBF7D0]">制度确立</span>
+                </div>
+                <div class="font-serif font-bold text-base text-[#1E293B]">三大改造基本完成</div>
+                <div class="text-xs sm:text-sm font-semibold text-[#14532D] bg-white/90 rounded-lg px-3 py-2 border border-[#DCFCE7] ${mCls}" data-chain-reveal="true">
+                  社会主义基本制度在我国确立，进入社会主义初级阶段
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#EFF6FF] border border-[#BFDBFE] p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-black text-2xl text-[#1D4ED8]">1978 / 2012</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white text-[#1E40AF] border border-[#BFDBFE]">新时期与新时代</span>
+                </div>
+                <div class="font-serif font-bold text-base text-[#1E293B]">十一届三中全会 → 中共十八大</div>
+                <div class="text-xs sm:text-sm font-semibold text-[#1E40AF] bg-white/90 rounded-lg px-3 py-2 border border-[#DBEAFE] ${mCls}" data-chain-reveal="true">
+                  1978开启改革开放新时期 → 2012中国特色社会主义进入新时代
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. 近代不平等条约与早期救亡链 -->
+          <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFE9DD]">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#9A5B32] text-white font-serif font-bold text-xs flex items-center justify-center">四</span>
+                <h3 class="font-serif font-bold text-base sm:text-lg text-[#1E293B]">近代不平等条约与早期救亡链（1840—1912）</h3>
+              </div>
+              <span class="text-xs text-[#64748B]">沉沦与探索并行：四大救亡方案的历史检验</span>
+            </div>
+
+            <!-- 条约沉沦链 -->
+            <div class="rounded-xl bg-[#FDF6F0] border border-[#E7CBB6] p-3.5 space-y-2.5">
+              <div class="text-xs font-bold text-[#7C4320]">近代条约链（1842—1901）：侵略加深与社会性质演变</div>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                <div class="flex-1 bg-white rounded-lg px-3 py-2 border border-[#E7CBB6] text-xs sm:text-sm font-bold text-[#1E293B]">
+                  《南京条约》<span class="block text-[11px] font-normal text-[#64748B]">1842 · 开始沦为半殖民地半封建社会</span>
+                </div>
+                <span class="text-[#9A5B32] font-bold self-center">→</span>
+                <div class="flex-1 bg-white rounded-lg px-3 py-2 border border-[#E7CBB6] text-xs sm:text-sm font-bold text-[#1E293B]">
+                  《马关条约》<span class="block text-[11px] font-normal text-[#64748B]">1895 · 大大加深半殖民地化（允许设厂）</span>
+                </div>
+                <span class="text-[#9A5B32] font-bold self-center">→</span>
+                <div class="flex-1 bg-white rounded-lg px-3 py-2 border border-[#E7CBB6] text-xs sm:text-sm font-bold text-[#1E293B]">
+                  《辛丑条约》<span class="block text-[11px] font-normal text-[#64748B]">1901 · 完全陷入半殖民地半封建深渊</span>
+                </div>
+              </div>
+              <div class="text-xs text-[#7C4320] font-medium bg-white/80 rounded-lg px-3 py-2 border border-[#EFE2D4] ${mCls}" data-chain-reveal="true">
+                核心规律：侵略由商品输出扩展到资本输出，清政府彻底沦为帝国主义统治中国的工具（“洋人的朝廷”）。
+              </div>
+            </div>
+
+            <!-- 四大救亡方案对比卡片 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-bold text-sm text-[#1E293B]">太平天国</span>
+                  <span class="text-[11px] text-[#9A5B32] font-semibold">1851—1864</span>
+                </div>
+                <div class="text-[11px] px-2 py-0.5 rounded bg-white border border-[#E5DFD3] inline-block text-[#64748B]">农民阶级</div>
+                <p class="text-xs text-[#334155] leading-relaxed ${mCls}" data-chain-reveal="true">《天朝田亩制度》绝对平均主义（空想性）；《资政新篇》中国近代首个比较系统的发展资本主义方案。</p>
+              </div>
+
+              <div class="rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-bold text-sm text-[#1E293B]">洋务运动</span>
+                  <span class="text-[11px] text-[#9A5B32] font-semibold">1860s—1890s</span>
+                </div>
+                <div class="text-[11px] px-2 py-0.5 rounded bg-white border border-[#E5DFD3] inline-block text-[#64748B]">地主阶级洋务派</div>
+                <p class="text-xs text-[#334155] leading-relaxed ${mCls}" data-chain-reveal="true">“中体西用”，口号“自强”“求富”，办军/民用工业、海军、学堂；甲午战败标志破产。</p>
+              </div>
+
+              <div class="rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-bold text-sm text-[#1E293B]">戊戌维新</span>
+                  <span class="text-[11px] text-[#9A5B32] font-semibold">1898</span>
+                </div>
+                <div class="text-[11px] px-2 py-0.5 rounded bg-white border border-[#E5DFD3] inline-block text-[#64748B]">资产阶级改良派</div>
+                <p class="text-xs text-[#334155] leading-relaxed ${mCls}" data-chain-reveal="true">爱国救亡、君主立宪改良、近代首次思想解放潮流；因不敢否定封建主义、依赖皇帝、脱离群众失败。</p>
+              </div>
+
+              <div class="rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] p-3.5 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-bold text-sm text-[#1E293B]">辛亥革命</span>
+                  <span class="text-[11px] text-[#9A5B32] font-semibold">1911—1912</span>
+                </div>
+                <div class="text-[11px] px-2 py-0.5 rounded bg-white border border-[#E5DFD3] inline-block text-[#64748B]">资产阶级革命派</div>
+                <p class="text-xs text-[#334155] leading-relaxed ${mCls}" data-chain-reveal="true">同盟会三民主义；推翻清朝、结束君主专制、颁布《中华民国临时约法》；未改变社会性质和人民境遇。</p>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 text-xs sm:text-[13px] text-[#991B1B] leading-relaxed">
+              <span class="font-bold">失败主因总结：</span>农民阶级和地主阶级存在固有阶级局限，民族资产阶级软弱妥协，缺乏彻底反帝反封建的革命纲领、广泛群众基础和坚强政党；资产阶级共和国方案在中国行不通。
+            </div>
+          </div>
+
+          <!-- 5. 马克思主义中国化理论接力与党代会写入链 -->
+          <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFE9DD]">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#1D4ED8] text-white font-serif font-bold text-xs flex items-center justify-center">五</span>
+                <h3 class="font-serif font-bold text-base sm:text-lg text-[#1E293B]">马克思主义中国化理论接力与党代会写入链</h3>
+              </div>
+              <span class="text-xs text-[#1D4ED8] font-medium">精准区分：十七大“写入党章” vs 十八大“确立为指导思想”</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              ${theorySteps.map((t) => `
+                <div class="rounded-xl bg-[#FAF8F4] border border-[#E5DFD3] p-3.5 relative flex flex-col justify-between gap-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-serif font-bold text-sm text-[#1E293B]">${escapeHtml(t.congress)}</span>
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-md text-white tabular-nums" style="background-color:${t.color};">${escapeHtml(t.year)}</span>
+                  </div>
+                  <div class="font-bold text-xs sm:text-sm px-2.5 py-2 rounded-lg bg-white border border-[#E5DFD3] text-[#1E293B] ${mCls}" data-chain-reveal="true">
+                    ${escapeHtml(t.highlight)}
+                  </div>
+                  <p class="text-[11px] text-[#64748B] leading-relaxed">${escapeHtml(t.note)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 6. 党的三个历史决议完整对比 -->
+          <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFE9DD]">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#6D28D9] text-white font-serif font-bold text-xs flex items-center justify-center">六</span>
+                <h3 class="font-serif font-bold text-base sm:text-lg text-[#1E293B]">党的三个历史决议完整对比（1945 vs 1981 vs 2021）</h3>
+              </div>
+              <span class="text-xs text-[#64748B]">考研必考：切勿混淆“六届七中”“十一届六中”“十九届六中”</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="rounded-2xl bg-[#FEF2F2]/75 border border-[#FECACA] p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-serif font-bold text-base text-[#991B1B]">1945.4 · 六届七中全会</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-[#B91C1C] border border-[#FECACA]">第一个历史决议</span>
+                </div>
+                <div class="text-xs font-semibold text-[#7F1D1D]">《关于若干历史问题的决议》</div>
+                <div class="space-y-2 text-xs sm:text-[13px] text-[#1E293B]">
+                  <div class="bg-white/90 rounded-xl p-3 border border-[#FEE2E2] ${mCls}" data-chain-reveal="true">
+                    <span class="font-bold text-[#B91C1C] block mb-0.5">核心内容：</span>
+                    系统总结建党以来历史经验，高度评价毛泽东贡献，彻底清算土地革命时期特别是王明“左”倾教条主义错误。
+                  </div>
+                  <div class="bg-white/90 rounded-xl p-3 border border-[#FEE2E2] ${mCls}" data-chain-reveal="true">
+                    <span class="font-bold text-[#B91C1C] block mb-0.5">历史定位：</span>
+                    标志延安整风胜利结束，统一全党思想，为中共七大胜利召开奠定思想政治基础。
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#EFF6FF]/75 border border-[#BFDBFE] p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-serif font-bold text-base text-[#1E40AF]">1981.6 · 十一届六中全会</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-[#1D4ED8] border border-[#BFDBFE]">第二个历史决议</span>
+                </div>
+                <div class="text-xs font-semibold text-[#1E3A8A]">《关于建国以来党的若干历史问题的决议》</div>
+                <div class="space-y-2 text-xs sm:text-[13px] text-[#1E293B]">
+                  <div class="bg-white/90 rounded-xl p-3 border border-[#DBEAFE] ${mCls}" data-chain-reveal="true">
+                    <span class="font-bold text-[#1D4ED8] block mb-0.5">核心内容：</span>
+                    科学评价毛泽东历史地位（功绩第一、错误第二）和毛泽东思想，彻底否定“文化大革命”，明确初级阶段主要矛盾。
+                  </div>
+                  <div class="bg-white/90 rounded-xl p-3 border border-[#DBEAFE] ${mCls}" data-chain-reveal="true">
+                    <span class="font-bold text-[#1D4ED8] block mb-0.5">历史定位：</span>
+                    标志着党在指导思想上的拨乱反正胜利完成。
+                  </div>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#F5F3FF]/80 border border-[#DDD6FE] p-4 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-serif font-bold text-base text-[#5B21B6]">2021.11 · 十九届六中全会</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-[#6D28D9] border border-[#DDD6FE]">第三个历史决议</span>
+                </div>
+                <div class="text-xs font-semibold text-[#4C1D95]">《中共中央关于党的百年奋斗重大成就和历史经验的决议》</div>
+                <div class="space-y-2 text-xs sm:text-[13px] text-[#1E293B]">
+                  <div class="bg-white/90 rounded-xl p-3 border border-[#EDE9FE] ${mCls}" data-chain-reveal="true">
+                    <span class="font-bold text-[#6D28D9] block mb-0.5">核心内容：</span>
+                    划分四个历史时期，重点总结新时代成就，凝练“十个坚持”百年历史经验，确立“两个确立”。
+                  </div>
+                  <div class="bg-white/90 rounded-xl p-3 border border-[#EDE9FE] ${mCls}" data-chain-reveal="true">
+                    <span class="font-bold text-[#6D28D9] block mb-0.5">历史定位：</span>
+                    新时代统一思想、以史为鉴、开创未来、开启现代化建设新征程的纲领性文献。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. 毛泽东经典著作与核心论断速查链 -->
+          <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFE9DD]">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#991B1B] text-white font-serif font-bold text-xs flex items-center justify-center">七</span>
+                <h3 class="font-serif font-bold text-base sm:text-lg text-[#1E293B]">毛泽东经典著作与核心论断速查链</h3>
+              </div>
+              <span class="text-xs text-[#991B1B] font-medium">考研选择题头号高频：按历史时期精准锁定著作与标志性论断</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              ${maoWorks.map(w => `
+                <div class="rounded-xl border p-3.5 space-y-2" style="background-color:${w.bg}; border-color:${w.border};">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-white border" style="color:${w.color}; border-color:${w.border};">${escapeHtml(w.period)}</span>
+                    <span class="text-xs font-bold tabular-nums" style="color:${w.color};">${escapeHtml(w.year)}</span>
+                  </div>
+                  <div class="font-serif font-bold text-sm text-[#1E293B]">${escapeHtml(w.title)}</div>
+                  <p class="text-xs text-[#334155] leading-relaxed bg-white/90 rounded-lg p-2.5 border border-white/80 ${mCls}" data-chain-reveal="true">
+                    ${escapeHtml(w.point)}
+                  </p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 8. 我国社会主要矛盾历次重大转化链 -->
+          <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFE9DD]">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#0F766E] text-white font-serif font-bold text-xs flex items-center justify-center">八</span>
+                <h3 class="font-serif font-bold text-base sm:text-lg text-[#1E293B]">我国社会主要矛盾历次重大转化链</h3>
+              </div>
+              <span class="text-xs text-[#64748B]">抓准节点：近代 → 1956八大 → 1981十一届六中 → 2017十九大</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${contradictions.map(item => `
+                <div class="rounded-xl border p-4 space-y-2" style="background-color:${item.bg}; border-color:${item.border};">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold" style="color:${item.color};">${escapeHtml(item.tag)}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-white border" style="color:${item.color}; border-color:${item.border};">${escapeHtml(item.node)}</span>
+                  </div>
+                  <div class="text-xs sm:text-[13px] font-semibold text-[#1E293B] bg-white/90 rounded-lg p-3 border border-white/80 leading-relaxed ${mCls}" data-chain-reveal="true">
+                    ${escapeHtml(item.content)}
+                  </div>
+                  <div class="text-xs text-[#475569] leading-relaxed">
+                    <span class="font-bold" style="color:${item.color};">对应任务：</span>${escapeHtml(item.task)}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 9. 近代中国三大思想大论战对比 -->
+          <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#EFE9DD]">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg bg-[#B45309] text-white font-serif font-bold text-xs flex items-center justify-center">九</span>
+                <h3 class="font-serif font-bold text-base sm:text-lg text-[#1E293B]">近代中国三大思想大论战防混对比</h3>
+              </div>
+              <span class="text-xs text-[#64748B]">区分论战双方、核心议题与历史地位</span>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+              <div class="rounded-xl bg-[#FDF6F0] border border-[#E7CBB6] p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-bold text-sm text-[#7C4320]">维新派 vs 守旧派</span>
+                  <span class="text-[11px] font-bold text-[#9A5B32]">1890s 戊戌时期</span>
+                </div>
+                <div class="text-xs text-[#334155] bg-white/90 rounded-lg p-3 border border-[#EFE2D4] leading-relaxed ${mCls}" data-chain-reveal="true">
+                  <strong>核心三议题：</strong>要不要变法；要不要兴民权、设议院、实行君主立宪；要不要废八股、改科举和兴西学。
+                </div>
+                <p class="text-[11px] text-[#7C4320] font-medium">历史地位：资产阶级思想与封建主义思想在中国的第一次正面交锋，近代第一次思想解放潮流。</p>
+              </div>
+
+              <div class="rounded-xl bg-[#FFF7ED] border border-[#FDBA74] p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-bold text-sm text-[#9A3412]">革命派 vs 改良派</span>
+                  <span class="text-[11px] font-bold text-[#C2410C]">1905—1907 《民报》vs《新民丛报》</span>
+                </div>
+                <div class="text-xs text-[#334155] bg-white/90 rounded-lg p-3 border border-[#FED7AA] leading-relaxed ${mCls}" data-chain-reveal="true">
+                  <strong>核心三议题：</strong>要不要以革命手段推翻清王朝（焦点）；要不要推翻帝制、实行共和；要不要进行社会革命。
+                </div>
+                <p class="text-[11px] text-[#9A3412] font-medium">历史地位：划清了革命与改良的界限，传播了民主革命思想，促进了革命形势发展。</p>
+              </div>
+
+              <div class="rounded-xl bg-[#FFFBEB] border border-[#FDE68A] p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-serif font-bold text-sm text-[#92400E]">马克思主义 vs 非马克思主义</span>
+                  <span class="text-[11px] font-bold text-[#B45309]">1919—1921 五四建党前夕</span>
+                </div>
+                <div class="text-xs text-[#334155] bg-white/90 rounded-lg p-3 border border-[#FEF3C7] leading-relaxed ${mCls}" data-chain-reveal="true">
+                  <strong>三次论战：</strong>①“问题与主义”之争（李大钊 vs 胡适）；②关于社会主义的论战（vs 梁启超、张东荪）；③同无政府主义的论战。
+                </div>
+                <p class="text-[11px] text-[#92400E] font-medium">历史地位：扩大了马克思主义阵营，划清科学社会主义同其他思潮界限，为建党作了思想准备。</p>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // 绑定政策链遮罩点击揭晓
+        container.querySelectorAll('[data-chain-reveal="true"]').forEach(el => {
+          el.addEventListener('click', () => {
+            if (el.classList.contains('is-masked')) {
+              el.classList.remove('is-masked');
+            }
+          });
+        });
+      }
+
+      /* =====================================================================
+       * 八、标签页 4：智能选择题刷题 + 错题本 + 3D 翻转闪卡
+       * ===================================================================== */
+      function buildMeetingQuestions() {
+        const pool = [];
+        MEETINGS.forEach(m => {
+          const stage = STAGE_MAP[m.stageId];
+          // 题型 A：给会议选「提出/决定」
+          const distractorsA = shuffleArray(MEETINGS.filter(x => x.id !== m.id)).slice(0, 3).map(x => x.decision);
+          const optsA = shuffleArray([m.decision, ...distractorsA]);
+          pool.push({
+            id: `qm_dec_${m.id}`,
+            tag: '重要会议 · 提出与决定',
+            prompt: `${m.year}年召开的【${m.name}】，其核心“提出 / 决定”是？`,
+            options: optsA,
+            answerIndex: optsA.indexOf(m.decision),
+            explanation: `【${m.year}年 · ${m.name}｜${stage ? stage.name : m.category}】提出/决定：${m.decision} 定位/意义：${m.meaning}`
+          });
+
+          // 题型 B：给会议选「定位/意义」
+          const distractorsB = shuffleArray(MEETINGS.filter(x => x.id !== m.id)).slice(0, 3).map(x => x.meaning);
+          const optsB = shuffleArray([m.meaning, ...distractorsB]);
+          pool.push({
+            id: `qm_mean_${m.id}`,
+            tag: '重要会议 · 定位与意义',
+            prompt: `关于【${m.name}】（${m.year}年）的历史定位或意义，下列最准确的是？`,
+            options: optsB,
+            answerIndex: optsB.indexOf(m.meaning),
+            explanation: `【${m.year}年 · ${m.name}｜${stage ? stage.name : m.category}】定位/意义：${m.meaning} 提出/决定：${m.decision}`
+          });
+
+          // 题型 C：看意义反选会议名称
+          const distractorsC = shuffleArray(MEETINGS.filter(x => x.id !== m.id)).slice(0, 3).map(x => `${x.name}（${x.year}）`);
+          const correctC = `${m.name}（${m.year}）`;
+          const optsC = shuffleArray([correctC, ...distractorsC]);
+          pool.push({
+            id: `qm_rev_${m.id}`,
+            tag: '重要会议 · 定位反推',
+            prompt: `下列哪次重要会议的历史定位/意义是：“${m.meaning}”？`,
+            options: optsC,
+            answerIndex: optsC.indexOf(correctC),
+            explanation: `【${m.year}年 · ${m.name}】提出/决定：${m.decision} 定位/意义：${m.meaning}`
+          });
+        });
+        return pool;
+      }
+
+      function buildStageQuestions() {
+        const pool = [];
+        // 排除标题直接包含阶段名（如“进入新时代”）以免泄题
+        const cleanEvents = EVENTS.filter(ev => ev.id !== 'ev_54');
+        cleanEvents.forEach(ev => {
+          const correctStage = STAGE_MAP[ev.stageId];
+          const otherStages = shuffleArray(STAGES.filter(s => s.id !== ev.stageId)).slice(0, 3);
+          const options = shuffleArray([correctStage, ...otherStages]).map(s => `${s.name}（${s.span}）`);
+          const correctText = `${correctStage.name}（${correctStage.span}）`;
+          pool.push({
+            id: `qs_${ev.id}`,
+            tag: '沿事件找阶段',
+            prompt: `历史事件【${ev.title}】属于中国近现代史纲要的哪一个历史阶段？`,
+            options,
+            answerIndex: options.indexOf(correctText),
+            explanation: `【${ev.year}年 · ${correctStage.name}（${correctStage.span}）】${ev.detail} 阶段结论：${correctStage.conclusions[0]}`
+          });
+        });
+        return pool;
+      }
+
+      function createQuizSession(type) {
+        state.quizType = type;
+        let questions = [];
+
+        if (type === 'wrongbook') {
+          questions = shuffleArray(state.wrongBook).slice(0, 10).map(q => ({ ...q }));
+        } else if (type === 'meeting') {
+          questions = shuffleArray(buildMeetingQuestions()).slice(0, 10);
+        } else if (type === 'stage') {
+          questions = shuffleArray(buildStageQuestions()).slice(0, 10);
+        } else if (type === 'chain') {
+          questions = shuffleArray(CHAIN_QUESTIONS).slice(0, 10).map(q => ({
+            ...q,
+            tag: '横向防混专题'
+          }));
+        } else {
+          // 综合随机：按比例抽取会议4 + 阶段3 + 防混3
+          const mQs = shuffleArray(buildMeetingQuestions()).slice(0, 4);
+          const sQs = shuffleArray(buildStageQuestions()).slice(0, 3);
+          const cQs = shuffleArray(CHAIN_QUESTIONS).slice(0, 3).map(q => ({ ...q, tag: '横向防混专题' }));
+          questions = shuffleArray([...mQs, ...sQs, ...cQs]);
+        }
+
+        state.quizSession = {
+          type,
+          questions,
+          currentIndex: 0,
+          answered: false,
+          selectedOption: null,
+          correctCount: 0,
+          answeredCount: 0,
+          streak: 0,
+          maxStreak: 0,
+          wrongInSession: []
+        };
+      }
+
+      function addToWrongBook(q) {
+        if (!state.wrongBook.some(item => item.id === q.id)) {
+          state.wrongBook.unshift({
+            id: q.id,
+            tag: q.tag || '错题重练',
+            prompt: q.prompt,
+            options: q.options,
+            answerIndex: q.answerIndex,
+            explanation: q.explanation
+          });
+          persistWrongBook();
+        }
+      }
+
+      function removeFromWrongBook(qId) {
+        const before = state.wrongBook.length;
+        state.wrongBook = state.wrongBook.filter(item => item.id !== qId);
+        if (state.wrongBook.length !== before) {
+          persistWrongBook();
+          showToast('已将该题移出错题本');
+        }
+      }
+
+      function renderQuiz() {
+        // 更新题型按钮高亮
+        document.querySelectorAll('.qtype-btn').forEach(btn => {
+          const active = btn.dataset.qtype === state.quizType;
+          btn.className = `qtype-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+            active
+              ? 'bg-[#1E293B] text-white border-[#1E293B] shadow-2xs'
+              : 'bg-[#FAF8F4] text-[#475569] border-[#E5DFD3] hover:bg-[#F4EFE6]'
+          }`;
+        });
+
+        if (!state.quizSession) {
+          createQuizSession(state.quizType);
+        }
+
+        const sess = state.quizSession;
+        const stageEl = document.getElementById('quiz-stage');
+
+        // 错题本为空时提示
+        if (sess.questions.length === 0) {
+          document.getElementById('quiz-stat-progress').textContent = '0 / 0';
+          document.getElementById('quiz-stat-accuracy').textContent = '—';
+          document.getElementById('quiz-stat-streak').textContent = '0';
+          stageEl.innerHTML = `
+            <div class="py-10 text-center space-y-3">
+              <div class="w-12 h-12 rounded-full bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0] mx-auto flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              </div>
+              <h3 class="font-serif font-bold text-lg text-[#1E293B]">错题本目前空空如也</h3>
+              <p class="text-xs text-[#64748B]">在刷题过程中答错的题目会自动收入错题本，快去综合随机或专题里自测吧！</p>
+              <button id="btn-go-mixed" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#B91C1C] text-white hover:bg-[#991B1B] transition-colors">
+                开始综合随机刷题
+              </button>
+            </div>
+          `;
+          document.getElementById('btn-go-mixed').addEventListener('click', () => {
+            createQuizSession('mixed');
+            renderQuiz();
+          });
+          return;
+        }
+
+        // 更新顶部统计
+        const total = sess.questions.length;
+        const acc = sess.answeredCount > 0 ? Math.round((sess.correctCount / sess.answeredCount) * 100) : 0;
+        const dispIdx = Math.min(sess.currentIndex + 1, total);
+        document.getElementById('quiz-stat-progress').textContent = `${dispIdx} / ${total}`;
+        document.getElementById('quiz-stat-accuracy').textContent = `${acc}%`;
+        document.getElementById('quiz-stat-streak').textContent = sess.streak > 0 ? `🔥 ${sess.streak}` : '0';
+
+        // 本组已完成：展示结算总结
+        if (sess.currentIndex >= total) {
+          stageEl.innerHTML = `
+            <div class="space-y-5">
+              <div class="text-center space-y-2 pb-4 border-b border-[#EFE9DD]">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                  本组自测完成
+                </div>
+                <h3 class="font-serif font-bold text-2xl text-[#1E293B]">
+                  答对 ${sess.correctCount} / ${total} 题 · 正确率 ${acc}%
+                </h3>
+                <p class="text-xs text-[#64748B]">最高连击：${sess.maxStreak} 次 ${sess.wrongInSession.length > 0 ? `· ${sess.wrongInSession.length} 道错题已自动加入错题本` : '· 全部准确掌握，继续保持！'}</p>
+              </div>
+
+              ${sess.wrongInSession.length > 0 ? `
+                <div class="space-y-2.5">
+                  <div class="text-xs font-bold text-[#991B1B]">本组错题速览</div>
+                  ${sess.wrongInSession.map(wq => `
+                    <div class="rounded-xl bg-[#FEF2F2]/60 border border-[#FECACA] p-3.5 space-y-1">
+                      <div class="text-xs sm:text-sm font-bold text-[#1E293B]">${escapeHtml(wq.prompt)}</div>
+                      <div class="text-xs text-[#166534] font-semibold">正确答案：${escapeHtml(wq.options[wq.answerIndex])}</div>
+                      <div class="text-xs text-[#475569] leading-relaxed">${escapeHtml(wq.explanation)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button id="btn-summary-again" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white shadow-xs transition-colors">
+                  再来一组新题
+                </button>
+                ${state.wrongBook.length > 0 ? `
+                  <button id="btn-summary-wb" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#FAF8F4] hover:bg-[#F4EFE6] text-[#B91C1C] border border-[#FECACA] transition-colors">
+                    专练错题本 (${state.wrongBook.length})
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+          document.getElementById('btn-summary-again').addEventListener('click', () => {
+            createQuizSession(state.quizType);
+            renderQuiz();
+          });
+          const wbBtn = document.getElementById('btn-summary-wb');
+          if (wbBtn) {
+            wbBtn.addEventListener('click', () => {
+              createQuizSession('wrongbook');
+              renderQuiz();
+            });
+          }
+          return;
+        }
+
+        // 渲染当前题目
+        const q = sess.questions[sess.currentIndex];
+        const letters = ['A', 'B', 'C', 'D'];
+        const isInWrongBook = state.wrongBook.some(w => w.id === q.id);
+
+        stageEl.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#F4EFE6] text-[#7C2D12] border border-[#E5DFD3]">
+                ${escapeHtml(q.tag || '综合自测')}
+              </span>
+              <span class="text-xs text-[#94A3B8] tabular-nums">第 ${sess.currentIndex + 1} 题 / 共 ${total} 题</span>
+            </div>
+
+            <h3 class="font-serif font-bold text-base sm:text-xl text-[#1E293B] leading-relaxed">
+              ${escapeHtml(q.prompt)}
+            </h3>
+
+            <div class="space-y-2.5">
+              ${q.options.map((opt, idx) => {
+                let cls = 'bg-[#FAF8F4] hover:bg-[#F4EFE6] border-[#E5DFD3] text-[#1E293B]';
+                let badgeCls = 'bg-white text-[#475569] border-[#E5DFD3]';
+                if (sess.answered) {
+                  if (idx === q.answerIndex) {
+                    cls = 'bg-[#F0FDF4] border-[#4ADE80] text-[#14532D] ring-1 ring-[#86EFAC]';
+                    badgeCls = 'bg-[#166534] text-white border-[#166534]';
+                  } else if (idx === sess.selectedOption) {
+                    cls = 'bg-[#FEF2F2] border-[#F87171] text-[#7F1D1D]';
+                    badgeCls = 'bg-[#B91C1C] text-white border-[#B91C1C]';
+                  } else {
+                    cls = 'bg-[#FAF8F4]/50 border-[#EFE9DD] text-[#94A3B8]';
+                  }
+                }
+                return `
+                  <button type="button" data-opt="${idx}" ${sess.answered ? 'disabled' : ''} class="quiz-opt-btn w-full text-left p-3.5 rounded-xl border transition-all flex items-start gap-3 ${cls}">
+                    <span class="w-6 h-6 rounded-lg text-xs font-bold border flex items-center justify-center shrink-0 mt-0.5 ${badgeCls}">
+                      ${letters[idx]}
+                    </span>
+                    <span class="text-xs sm:text-sm leading-relaxed font-medium">${escapeHtml(opt)}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${sess.answered ? `
+              <div class="rounded-2xl p-4 border space-y-2 ${
+                sess.selectedOption === q.answerIndex
+                  ? 'bg-[#F0FDF4]/80 border-[#BBF7D0]'
+                  : 'bg-[#FEF2F2]/80 border-[#FECACA]'
+              }">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-serif font-bold text-sm ${
+                    sess.selectedOption === q.answerIndex ? 'text-[#166534]' : 'text-[#B91C1C]'
+                  }">
+                    ${sess.selectedOption === q.answerIndex ? '✓ 回答正确！' : `✗ 回答错误，正确答案是 ${letters[q.answerIndex]}`}
+                  </span>
+                  ${isInWrongBook && sess.selectedOption === q.answerIndex ? `
+                    <button id="btn-remove-wb" type="button" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white text-[#166534] border border-[#86EFAC] hover:bg-[#DCFCE7] transition-colors">
+                      ✓ 已掌握，移出错题本
+                    </button>
+                  ` : ''}
+                </div>
+                <p class="text-xs sm:text-[13px] text-[#334155] leading-relaxed">
+                  ${escapeHtml(q.explanation)}
+                </p>
+              </div>
+
+              <div class="flex justify-end pt-1">
+                <button id="btn-next-question" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-[#1E293B] hover:bg-[#0F172A] text-white transition-colors shadow-xs">
+                  ${sess.currentIndex + 1 < total ? '下一题 →' : '查看本组成绩 →'}
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        // 绑定选项点击
+        stageEl.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (sess.answered) return;
+            const chosen = Number(btn.dataset.opt);
+            sess.answered = true;
+            sess.selectedOption = chosen;
+            sess.answeredCount += 1;
+            if (chosen === q.answerIndex) {
+              sess.correctCount += 1;
+              sess.streak += 1;
+              if (sess.streak > sess.maxStreak) sess.maxStreak = sess.streak;
+            } else {
+              sess.streak = 0;
+              sess.wrongInSession.push(q);
+              addToWrongBook(q);
+            }
+            renderQuiz();
+          });
+        });
+
+        const nextBtn = document.getElementById('btn-next-question');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            sess.currentIndex += 1;
+            sess.answered = false;
+            sess.selectedOption = null;
+            renderQuiz();
+          });
+        }
+
+        const rmBtn = document.getElementById('btn-remove-wb');
+        if (rmBtn) {
+          rmBtn.addEventListener('click', () => {
+            removeFromWrongBook(q.id);
+            renderQuiz();
+          });
+        }
+      }
+
+      /* ---------------- 3D 翻转记忆闪卡逻辑 ---------------- */
+      function buildFlashcardDeck(source, shouldShuffle = false) {
+        state.fcSource = source;
+        const allCards = [
+          ...MEETINGS.map(m => ({
+            kind: 'meeting',
+            id: m.id,
+            year: m.year,
+            title: m.name,
+            subtitle: m.category,
+            stageId: m.stageId,
+            decision: m.decision,
+            meaning: m.meaning
+          })),
+          ...EVENTS.map(ev => ({
+            kind: 'event',
+            id: ev.id,
+            year: ev.year,
+            title: ev.title,
+            subtitle: '时间轴关键节点',
+            stageId: ev.stageId,
+            detail: ev.detail
+          }))
+        ];
+
+        let deck = allCards;
+        if (source === 'meetings') deck = allCards.filter(c => c.kind === 'meeting');
+        else if (source === 'events') deck = allCards.filter(c => c.kind === 'event');
+        else if (source === 'unmastered') {
+          deck = allCards.filter(c => c.kind === 'meeting' ? !state.masteredMeetings.has(c.id) : !state.masteredEvents.has(c.id));
+        }
+
+        state.fcDeck = shouldShuffle ? shuffleArray(deck) : deck;
+        state.fcIndex = 0;
+        state.fcFlipped = false;
+      }
+
+      function renderFlashcard() {
+        document.querySelectorAll('.fc-src-btn').forEach(btn => {
+          const active = btn.dataset.fcsource === state.fcSource;
+          btn.className = `fc-src-btn px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+            active
+              ? 'bg-[#1E293B] text-white border-[#1E293B] shadow-2xs'
+              : 'bg-[#FAF8F4] text-[#475569] border-[#E5DFD3] hover:bg-[#F4EFE6]'
+          }`;
+        });
+
+        const container = document.getElementById('fc-container');
+        const controls = document.getElementById('fc-controls');
+        const counter = document.getElementById('fc-counter');
+
+        if (state.fcDeck.length === 0) {
+          counter.textContent = '0 / 0';
+          controls.classList.add('hidden');
+          container.innerHTML = `
+            <div class="bg-white/95 border border-[#E5DFD3] rounded-2xl p-12 text-center space-y-3 shadow-sm">
+              <h3 class="font-serif font-bold text-lg text-[#166534]">当前卡组已全部掌握！</h3>
+              <p class="text-xs text-[#64748B]">可以切换至“全部知识点”进行巩固复习。</p>
+              <button id="btn-fc-back-all" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#B91C1C] text-white">查看全部 ${TOTAL_ITEMS} 张闪卡</button>
+            </div>
+          `;
+          document.getElementById('btn-fc-back-all').addEventListener('click', () => {
+            buildFlashcardDeck('all', false);
+            renderFlashcard();
+          });
+          return;
+        }
+
+        controls.classList.remove('hidden');
+        if (state.fcIndex >= state.fcDeck.length) state.fcIndex = 0;
+        if (state.fcIndex < 0) state.fcIndex = state.fcDeck.length - 1;
+
+        const card = state.fcDeck[state.fcIndex];
+        const stage = STAGE_MAP[card.stageId] || STAGES[0];
+        const isMastered = card.kind === 'meeting'
+          ? state.masteredMeetings.has(card.id)
+          : state.masteredEvents.has(card.id);
+
+        counter.textContent = `${state.fcIndex + 1} / ${state.fcDeck.length}`;
+
+        container.innerHTML = `
+          <div id="fc-inner" class="flip-card-inner min-h-[340px] sm:min-h-[360px] ${state.fcFlipped ? 'is-flipped' : ''}">
+            <!-- 正面 -->
+            <div class="flip-card-face absolute inset-0 bg-white border-2 border-[#E5DFD3] rounded-3xl p-6 sm:p-8 shadow-md flex flex-col justify-between">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold border" style="background-color:${card.kind === 'meeting' ? '#FEF2F2' : '#FAF8F4'}; color:${card.kind === 'meeting' ? '#B91C1C' : '#475569'}; border-color:${card.kind === 'meeting' ? '#FECACA' : '#E5DFD3'};">
+                  ${card.kind === 'meeting' ? '重要会议' : '时间轴事件'} · ${escapeHtml(card.subtitle)}
+                </span>
+                ${isMastered ? `
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#F0FDF4] text-[#166534] border border-[#86EFAC]">✓ 已掌握</span>
+                ` : `
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FAF8F4] text-[#94A3B8] border border-[#E5DFD3]">待强化</span>
+                `}
+              </div>
+
+              <div class="text-center space-y-3 my-auto py-4">
+                <div class="font-serif font-black text-3xl sm:text-4xl text-[#B91C1C] tracking-tight tabular-nums">
+                  ${escapeHtml(card.year)}
+                </div>
+                <h3 class="font-serif font-bold text-2xl sm:text-3xl text-[#1E293B] leading-snug">
+                  ${escapeHtml(card.title)}
+                </h3>
+              </div>
+
+              <div class="text-center text-xs text-[#94A3B8] flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                点击卡片翻转查看所属阶段、核心决定与历史意义
+              </div>
+            </div>
+
+            <!-- 背面 -->
+            <div class="flip-card-face flip-card-back absolute inset-0 bg-[#FFFDF9] border-2 rounded-3xl p-6 sm:p-7 shadow-md flex flex-col justify-between overflow-y-auto thin-scroll" style="border-color:${stage.color};">
+              <div class="space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#EFE9DD]">
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-bold border" style="background-color:${stage.bg}; color:${stage.badgeText}; border-color:${stage.border};">
+                    ${escapeHtml(stage.name)}（${escapeHtml(stage.span)}）
+                  </span>
+                  <span class="font-serif font-bold text-sm text-[#1E293B]">${escapeHtml(card.year)} · ${escapeHtml(card.title)}</span>
+                </div>
+
+                ${card.kind === 'meeting' ? `
+                  <div class="space-y-1">
+                    <div class="text-[11px] font-bold text-[#475569]">提出 / 决定</div>
+                    <p class="text-xs sm:text-sm text-[#1E293B] leading-relaxed bg-white rounded-xl p-3 border border-[#EFE9DD]">
+                      ${escapeHtml(card.decision)}
+                    </p>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="text-[11px] font-bold text-[#B91C1C]">定位 / 意义</div>
+                    <p class="text-xs sm:text-sm text-[#1E293B] leading-relaxed bg-[#FEF2F2]/60 rounded-xl p-3 border border-[#FECACA]">
+                      ${escapeHtml(card.meaning)}
+                    </p>
+                  </div>
+                ` : `
+                  <div class="space-y-1">
+                    <div class="text-[11px] font-bold text-[#475569]">事件核心要点</div>
+                    <p class="text-sm text-[#1E293B] leading-relaxed bg-white rounded-xl p-3.5 border border-[#EFE9DD]">
+                      ${escapeHtml(card.detail)}
+                    </p>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="text-[11px] font-bold" style="color:${stage.badgeText};">所属阶段结论（${escapeHtml(stage.conclusionTitle)}）</div>
+                    <p class="text-xs text-[#475569] leading-relaxed rounded-xl p-3 border" style="background-color:${stage.bg}; border-color:${stage.border};">
+                      ${escapeHtml(stage.conclusions[0])}
+                    </p>
+                  </div>
+                `}
+              </div>
+
+              <div class="text-center text-[11px] text-[#94A3B8] pt-3">
+                点击任意处翻回正面 · 使用下方按钮标记掌握
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderPracticeMode() {
+        const isQuiz = state.practiceMode === 'quiz';
+        document.getElementById('view-quiz').classList.toggle('hidden', !isQuiz);
+        document.getElementById('view-flashcard').classList.toggle('hidden', isQuiz);
+
+        const qBtn = document.getElementById('mode-quiz-btn');
+        const fBtn = document.getElementById('mode-flashcard-btn');
+        if (isQuiz) {
+          qBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-[#B91C1C] text-white shadow-2xs';
+          fBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-[#475569] hover:text-[#1E293B]';
+          renderQuiz();
+        } else {
+          fBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-[#B91C1C] text-white shadow-2xs';
+          qBtn.className = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-[#475569] hover:text-[#1E293B]';
+          if (state.fcDeck.length === 0) buildFlashcardDeck(state.fcSource, false);
+          renderFlashcard();
+        }
+      }
+
+      /* =====================================================================
+       * 九、初始化与事件绑定
+       * ===================================================================== */
+      function init() {
+        // 顶部总钥匙折叠/展开
+        const btnMasterkey = document.getElementById('btn-toggle-masterkey');
+        const panelMasterkey = document.getElementById('masterkey-panel');
+        const chevronMasterkey = document.getElementById('masterkey-chevron');
+        btnMasterkey.addEventListener('click', () => {
+          state.masterkeyOpen = !state.masterkeyOpen;
+          panelMasterkey.classList.toggle('hidden', !state.masterkeyOpen);
+          btnMasterkey.setAttribute('aria-expanded', String(state.masterkeyOpen));
+          chevronMasterkey.style.transform = state.masterkeyOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+
+        // 重置总进度（自定义确认弹窗）
+        document.getElementById('btn-reset-progress').addEventListener('click', () => {
+          openConfirmModal(
+            '重置已掌握进度？',
+            `将清空所有时间轴事件（${EVENTS.length}项）与重要会议（${MEETINGS.length}项）的“已掌握”勾选状态，错题本不受影响。`,
+            () => {
+              state.masteredEvents.clear();
+              state.masteredMeetings.clear();
+              persistMastery();
+              renderTimeline();
+              renderInspector();
+              if (state.activeTab === 'meetings') renderMeetings();
+              if (state.activeTab === 'practice' && state.practiceMode === 'flashcard') renderFlashcard();
+              showToast('已重置全部掌握进度');
+            }
+          );
+        });
+
+        // 确认弹窗按钮
+        document.getElementById('confirm-cancel').addEventListener('click', closeConfirmModal);
+        document.getElementById('confirm-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'confirm-modal') closeConfirmModal();
+        });
+        document.getElementById('confirm-ok').addEventListener('click', () => {
+          if (typeof confirmCallback === 'function') confirmCallback();
+          closeConfirmModal();
+        });
+
+        // 主导航切换
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Tab 1：搜索与背诵遮罩开关
+        const tlSearch = document.getElementById('timeline-search');
+        const tlClear = document.getElementById('timeline-search-clear');
+        tlSearch.addEventListener('input', () => {
+          state.timelineSearch = tlSearch.value;
+          tlClear.classList.toggle('hidden', !tlSearch.value);
+          renderTimeline();
+        });
+        tlClear.addEventListener('click', () => {
+          tlSearch.value = '';
+          state.timelineSearch = '';
+          tlClear.classList.add('hidden');
+          renderTimeline();
+        });
+
+        document.getElementById('toggle-recite-mode').addEventListener('change', (e) => {
+          state.reciteMode = e.target.checked;
+          renderTimeline();
+          renderInspector();
+          showToast(state.reciteMode ? '已开启背诵遮罩：悬停或点击即可揭晓' : '已关闭背诵遮罩');
+        });
+
+        // 移动端抽屉关闭
+        document.getElementById('btn-close-mobile-drawer').addEventListener('click', closeMobileDrawer);
+        document.getElementById('mobile-drawer-overlay').addEventListener('click', (e) => {
+          if (e.target.id === 'mobile-drawer-overlay') closeMobileDrawer();
+        });
+
+        // Tab 2：会议搜索、筛选与挖空模式
+        document.getElementById('meeting-search').addEventListener('input', (e) => {
+          state.meetingSearch = e.target.value;
+          renderMeetings();
+        });
+        document.getElementById('meeting-mastery-filter').addEventListener('change', (e) => {
+          state.meetingMasteryFilter = e.target.value;
+          renderMeetings();
+        });
+        document.querySelectorAll('.blank-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.blankMode = btn.dataset.blank;
+            renderMeetings();
+          });
+        });
+        document.getElementById('btn-reset-blanks').addEventListener('click', () => {
+          renderMeetings();
+          showToast('已重新恢复全部挖空遮罩');
+        });
+
+        // Tab 3：政策链遮罩自查
+        document.getElementById('toggle-chain-mask').addEventListener('change', (e) => {
+          state.chainMaskMode = e.target.checked;
+          renderChains();
+        });
+
+        // Tab 4：刷题与闪卡交互
+        document.getElementById('mode-quiz-btn').addEventListener('click', () => {
+          state.practiceMode = 'quiz';
+          renderPracticeMode();
+        });
+        document.getElementById('mode-flashcard-btn').addEventListener('click', () => {
+          state.practiceMode = 'flashcard';
+          renderPracticeMode();
+        });
+
+        document.querySelectorAll('.qtype-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            createQuizSession(btn.dataset.qtype);
+            renderQuiz();
+          });
+        });
+        document.getElementById('btn-restart-quiz').addEventListener('click', () => {
+          createQuizSession(state.quizType);
+          renderQuiz();
+          showToast('已生成全新一组自测题');
+        });
+
+        document.getElementById('btn-clear-wrongbook').addEventListener('click', () => {
+          openConfirmModal(
+            '清空错题本？',
+            '将删除当前保存在错题本中的所有题目记录。',
+            () => {
+              state.wrongBook = [];
+              persistWrongBook();
+              if (state.quizType === 'wrongbook') {
+                createQuizSession('wrongbook');
+                renderQuiz();
+              }
+              showToast('错题本已清空');
+            }
+          );
+        });
+
+        // 闪卡控制
+        document.querySelectorAll('.fc-src-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            buildFlashcardDeck(btn.dataset.fcsource, false);
+            renderFlashcard();
+          });
+        });
+        document.getElementById('btn-fc-shuffle').addEventListener('click', () => {
+          if (state.fcDeck.length > 1) {
+            state.fcDeck = shuffleArray(state.fcDeck);
+            state.fcIndex = 0;
+            state.fcFlipped = false;
+            renderFlashcard();
+            showToast('已乱序洗牌');
+          }
+        });
+        document.getElementById('fc-container').addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          if (state.fcDeck.length === 0) return;
+          state.fcFlipped = !state.fcFlipped;
+          const inner = document.getElementById('fc-inner');
+          if (inner) inner.classList.toggle('is-flipped', state.fcFlipped);
+        });
+        document.getElementById('btn-fc-prev').addEventListener('click', () => {
+          if (state.fcDeck.length === 0) return;
+          state.fcIndex = (state.fcIndex - 1 + state.fcDeck.length) % state.fcDeck.length;
+          state.fcFlipped = false;
+          renderFlashcard();
+        });
+        document.getElementById('btn-fc-next').addEventListener('click', () => {
+          if (state.fcDeck.length === 0) return;
+          state.fcIndex = (state.fcIndex + 1) % state.fcDeck.length;
+          state.fcFlipped = false;
+          renderFlashcard();
+        });
+        document.getElementById('btn-fc-again').addEventListener('click', () => {
+          if (state.fcDeck.length === 0) return;
+          const current = state.fcDeck[state.fcIndex];
+          // 取消已掌握标记并将该卡移至队列靠后位置再次复习
+          if (current.kind === 'meeting') state.masteredMeetings.delete(current.id);
+          else state.masteredEvents.delete(current.id);
+          persistMastery();
+
+          if (state.fcDeck.length > 2) {
+            state.fcDeck.splice(state.fcIndex, 1);
+            const insertPos = Math.min(state.fcIndex + 3, state.fcDeck.length);
+            state.fcDeck.splice(insertPos, 0, current);
+          } else {
+            state.fcIndex = (state.fcIndex + 1) % state.fcDeck.length;
+          }
+          state.fcFlipped = false;
+          renderFlashcard();
+          showToast('已放回稍后再次复习');
+        });
+        document.getElementById('btn-fc-known').addEventListener('click', () => {
+          if (state.fcDeck.length === 0) return;
+          const current = state.fcDeck[state.fcIndex];
+          if (current.kind === 'meeting') state.masteredMeetings.add(current.id);
+          else state.masteredEvents.add(current.id);
+          persistMastery();
+
+          if (state.fcSource === 'unmastered') {
+            state.fcDeck.splice(state.fcIndex, 1);
+            if (state.fcIndex >= state.fcDeck.length) state.fcIndex = 0;
+          } else {
+            state.fcIndex = (state.fcIndex + 1) % state.fcDeck.length;
+          }
+          state.fcFlipped = false;
+          renderFlashcard();
+          showToast('已标记为掌握');
+        });
+
+        // 键盘快捷键支持（仅在闪卡界面生效）
+        document.addEventListener('keydown', (e) => {
+          if (state.activeTab !== 'practice' || state.practiceMode !== 'flashcard') return;
+          if (document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+          if (state.fcDeck.length === 0) return;
+          if (e.code === 'Space') {
+            e.preventDefault();
+            state.fcFlipped = !state.fcFlipped;
+            const inner = document.getElementById('fc-inner');
+            if (inner) inner.classList.toggle('is-flipped', state.fcFlipped);
+          } else if (e.code === 'ArrowRight') {
+            state.fcIndex = (state.fcIndex + 1) % state.fcDeck.length;
+            state.fcFlipped = false;
+            renderFlashcard();
+          } else if (e.code === 'ArrowLeft') {
+            state.fcIndex = (state.fcIndex - 1 + state.fcDeck.length) % state.fcDeck.length;
+            state.fcFlipped = false;
+            renderFlashcard();
+          }
+        });
+
+        // 首次渲染
+        updateGlobalProgressUI();
+        updateWrongBookUI();
+        renderStageFilterPills();
+        renderMeetingCategoryPills();
+        switchTab('timeline');
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
